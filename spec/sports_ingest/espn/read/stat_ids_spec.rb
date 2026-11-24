@@ -2,7 +2,7 @@
 
 require "sports_ingest/espn"
 
-RSpec.describe SportsIngest::ESPN::StatIds do
+RSpec.describe SportsIngest::ESPN::Read::StatIds do
   it "has a dictionary per sport, under either name" do
     expect(described_class.for(:football)).to equal(described_class::FOOTBALL)
     expect(described_class.for("ffl")).to equal(described_class::FOOTBALL)

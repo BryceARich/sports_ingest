@@ -2,7 +2,7 @@
 
 require "sports_ingest/espn"
 
-RSpec.describe SportsIngest::ESPN::LeagueSettings do
+RSpec.describe SportsIngest::ESPN::Read::LeagueSettings do
   subject(:league_settings) { described_class.new(client: client) }
 
   let(:config) { SportsIngest::Configuration.new(env: {}).tap { |c| c.raw_cache = :off } }
@@ -10,13 +10,13 @@ RSpec.describe SportsIngest::ESPN::LeagueSettings do
   let(:http) do
     SportsIngest::HTTP::Client.new(source: :espn, rate_limiter: limiter, max_retries: 0, configuration: config)
   end
-  let(:client) { SportsIngest::ESPN::Client.new(game: :football, http: http, configuration: config) }
+  let(:client) { SportsIngest::ESPN::Read::Client.new(game: :football, http: http, configuration: config) }
   let(:url) do
     "https://lm-api-reads.fantasy.espn.com/apis/v3/games/ffl/seasons/2026/segments/0/leagues/12345" \
       "?view=mSettings&view=mTeam"
   end
   # ESPN's default PPR league settings (public league defaults, 2026), with invented teams.
-  let(:body) { File.read(File.expand_path("../../fixtures/espn/ffl_league_settings.json", __dir__)) }
+  let(:body) { File.read(File.expand_path("../../../fixtures/espn/ffl_league_settings.json", __dir__)) }
   let(:payload) { JSON.parse(body) }
 
   describe ".new" do
@@ -57,12 +57,12 @@ RSpec.describe SportsIngest::ESPN::LeagueSettings do
 
     it "matches ESPN's PPR defaults when named through StatIds" do
       scoring = league_settings.fetch(12_345, season: 2026)[:scoring]
-      named = scoring.to_h { |id, points| [SportsIngest::ESPN::StatIds.abbrev(:football, id), points] }
+      named = scoring.to_h { |id, points| [SportsIngest::ESPN::Read::StatIds.abbrev(:football, id), points] }
 
       expect(named).to include("PY" => 0.04, "PTD" => 4.0, "INT" => -2.0, "RY" => 0.1, "RTD" => 6.0,
         "REY" => 0.1, "RETD" => 6.0, "REC" => 1.0, "FUML" => -2.0, "FG0" => 3.0, "FG40" => 4.0,
         "FG50" => 5.0, "FG60" => 6.0, "FGM" => -1.0, "PAT" => 1.0)
-      expect(scoring.keys.map { |id| SportsIngest::ESPN::StatIds.abbrev(:football, id) }).to all(be_a(String))
+      expect(scoring.keys.map { |id| SportsIngest::ESPN::Read::StatIds.abbrev(:football, id) }).to all(be_a(String))
     end
 
     it "keeps per-slot points, such as D/ST points-allowed tiers" do
@@ -92,7 +92,7 @@ RSpec.describe SportsIngest::ESPN::LeagueSettings do
 
   describe "#parse" do
     let(:hockey) do
-      described_class.new(client: SportsIngest::ESPN::Client.new(game: :hockey, http: http, configuration: config))
+      described_class.new(client: SportsIngest::ESPN::Read::Client.new(game: :hockey, http: http, configuration: config))
     end
     let(:category_league) do
       {
@@ -146,6 +146,6 @@ RSpec.describe SportsIngest::ESPN::LeagueSettings do
   end
 
   it "keeps inspect short" do
-    expect(league_settings.inspect).to eq('#<SportsIngest::ESPN::LeagueSettings game="ffl">')
+    expect(league_settings.inspect).to eq('#<SportsIngest::ESPN::Read::LeagueSettings game="ffl">')
   end
 end

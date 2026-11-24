@@ -5,8 +5,8 @@
   `espn/fhl_season_2027`); unknown league IDs returned 404 with the JSON below, and an ID too big for
   ESPN returned 400. A **private** league's 401 was not seen live (none on hand); the client relies
   only on the status.
-- **Client:** `SportsIngest::ESPN::Client` (ADR 0032); filters with `SportsIngest::ESPN::Filter`
-- **League settings:** `SportsIngest::ESPN::LeagueSettings`, `StatIds`, `LineupSlots` (ADR 0033)
+- **Client:** `SportsIngest::ESPN::Read::Client` (ADR 0032); filters with `SportsIngest::ESPN::Read::Filter`
+- **League settings:** `SportsIngest::ESPN::Read::LeagueSettings`, `StatIds`, `LineupSlots` (ADR 0033)
 - **Default raw-cache TTL:** 900 seconds (`SPORTS_INGEST_TTL_ESPN`)
 
 ## Usage
@@ -20,12 +20,12 @@ from a logged-in browser in `SPORTS_INGEST_ESPN_S2` / `SPORTS_INGEST_ESPN_SWID` 
 ```ruby
 require "sports_ingest/espn"
 
-espn = SportsIngest::ESPN::Client.new(game: :hockey) # or :football
+espn = SportsIngest::ESPN::Read::Client.new(game: :hockey) # or :football
 league = espn.league(12_345, season: 2027, views: %w[mSettings mTeam])
 league.dig("settings", "name")
 
 espn.get_json("seasons/2027/players", views: ["kona_player_info"],
-  filter: SportsIngest::ESPN::Filter.players(limit: 50, status: :free_agent, sort_percent_owned: true))
+  filter: SportsIngest::ESPN::Read::Filter.players(limit: 50, status: :free_agent, sort_percent_owned: true))
 ```
 
 Hockey seasons are named by the year they end (2026-27 is `2027`), football by the year it starts.
@@ -35,8 +35,8 @@ keeps D/ST points-allowed tiers there), roster slots and teams. `StatIds` and `L
 the IDs.
 
 ```ruby
-settings = SportsIngest::ESPN::LeagueSettings.new(game: :football).fetch(12_345, season: 2026)
-settings[:scoring].to_h { |id, points| [SportsIngest::ESPN::StatIds.abbrev(:football, id), points] }
+settings = SportsIngest::ESPN::Read::LeagueSettings.new(game: :football).fetch(12_345, season: 2026)
+settings[:scoring].to_h { |id, points| [SportsIngest::ESPN::Read::StatIds.abbrev(:football, id), points] }
 # => {"PY" => 0.04, "PTD" => 4.0, "INT" => -2.0, "REC" => 1.0, ...}
 settings[:scoring_by_slot]["D/ST"] # => {89 => 5.0, 90 => 4.0, ...}
 settings[:roster_slots]            # => {"QB" => 1, "RB" => 2, ..., "FLEX" => 1}
@@ -48,7 +48,7 @@ Every player's actual season totals, as raw stat lines (ESPN's stat IDs, unscore
 season in memory: ESPN ignores its player-limit filter on this view, so one request serves every page.
 
 ```ruby
-pool = SportsIngest::ESPN::PlayerPool.new(game: :hockey)
+pool = SportsIngest::ESPN::Read::PlayerPool.new(game: :hockey)
 pool.actual_stats(seasons: [2026], limit: 20, offset: 0).first.stats # => {"13" => 1.0, ...}
 pool.actual_stats(seasons: [2026], limit: 20, offset: 20)            # no second ESPN request
 ```
@@ -80,13 +80,13 @@ here with what it returns when an adapter starts using it.
 - **`mDraftDetail`** (M4-05) adds `draftDetail` to the league and to each `leagueHistory` entry:
   `drafted`, `inProgress` and `picks`. Each pick has `overallPickNumber`, `roundId`,
   `roundPickNumber`, `teamId` (the fantasy team in that league), `playerId` (ESPN's player ID) and
-  `keeper`. `SportsIngest::ESPN::Drafts` reads it; the shape is from ESPN's undocumented responses
+  `keeper`. `SportsIngest::ESPN::Read::Drafts` reads it; the shape is from ESPN's undocumented responses
   and has not been checked against a live league yet (see the M4-05 note in the PR).
 
 `mTeam` gives each team's `id`, `location`, `nickname`, `abbrev` and `owners` (GUIDs). `mRoster`
 adds `roster.entries[]`: each has `playerId`, `lineupSlotId`, `acquisitionType` and a
 `playerPoolEntry.player` with `fullName`, `proTeamId`, `defaultPositionId` and `injuryStatus`.
-`SportsIngest::ESPN::Rosters` reads both (M4-06, ADR 0037); its roster entries keep ESPN's
+`SportsIngest::ESPN::Read::Rosters` reads both (M4-06, ADR 0037); its roster entries keep ESPN's
 player IDs until the crosswalk (M3) maps them to NHL IDs.
 
 Players carry a `proTeamId` (0 means free agent). It's ESPN's team ID, and maps to a team through
@@ -107,7 +107,7 @@ Pass views as `views: [...]`; the client sends each as its own `view=` parameter
 
 ### Stat and slot IDs
 
-ESPN doesn't publish them. `ESPN::StatIds` and `ESPN::LineupSlots` list only IDs checked on
+ESPN doesn't publish them. `ESPN::Read::StatIds` and `ESPN::Read::LineupSlots` list only IDs checked on
 2026-11-23 this way:
 
 - **Scoring IDs:** the public `leaguedefaults` settings above, against ESPN's well-known default
@@ -129,9 +129,9 @@ ESPN doesn't publish them. `ESPN::StatIds` and `ESPN::LineupSlots` list only IDs
   155-186, 211-234 and others. Name them only after checking.
 
 The `X-Fantasy-Filter` header is JSON, e.g. `{"players":{"limit":50}}`. Build it with
-`ESPN::Filter.players(limit:, offset:, ids:, status:, slot_ids:, sort_percent_owned:)` (keys
+`ESPN::Read::Filter.players(limit:, offset:, ids:, status:, slot_ids:, sort_percent_owned:)` (keys
 `limit`, `offset`, `filterIds`, `filterStatus` with `FREEAGENT` / `WAIVERS` / `ONTEAM`,
-`filterSlotIds`, `sortPercOwned`), or `ESPN::Filter.new(hash)` for other keys.
+`filterSlotIds`, `sortPercOwned`), or `ESPN::Read::Filter.new(hash)` for other keys.
 
 ```bash
 curl -s -H 'X-Fantasy-Filter: {"players":{"limit":1}}' \
