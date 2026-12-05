@@ -11,7 +11,7 @@ _Last updated: 2026-11-23 (during M2)._
 |---|---|
 | M0 Documentation & conventions | **done** |
 | M1 Foundation | **done**: skeleton, CI, loading, config, HTTP client, caches, errors, fixtures, licensed-data guard |
-| M2 NHL adapter | **in progress** (7 of 11): teams, schedule, scoreboard, live game state, standings, rosters, player details |
+| M2 NHL adapter | **in progress** (12 of 13 merged); in-game team stats (M2-13, #123) is awaiting review |
 | M3 Player identity | started (5 of 6 merged): canonical IDs, name match keys, matcher, overrides, unmatched report; the crosswalk (M3-06, #31) is awaiting review |
 | M4 ESPN Fantasy | started (1 of 8): client and cookies |
 | M5 nflverse | started (downloader and players/rosters) |

@@ -66,6 +66,27 @@ module SportsIngest
       GoalEvents.new(client: client).fetch(game_id)
     end
 
+    # One game's team stats so far, home and away: shots, hits, blocked shots, faceoffs, giveaways,
+    # takeaways, penalty minutes and power play. See {TeamStats}.
+    #
+    # @param game_id [Integer, String] the NHL game ID, all digits
+    # @param client [Client, nil] what the NHL is read through; +nil+ means a new {Client} that
+    #   keeps entries fresh for {Scoreboard::TTL} seconds
+    # @return [GameStats] before the game starts, {GameStats#reported?} is +false+ and every stat
+    #   is +nil+
+    # @raise [ArgumentError] if +game_id+ isn't all digits
+    # @raise [NotFound] if the NHL has no such game
+    # @raise [SourceChangedError] if the payload isn't shaped as expected
+    # @raise [HTTPError, ParseError] if the request fails
+    # @example
+    #   stats = SportsIngest::NHL.team_stats(2026020378)
+    #   stats.home.hits                      # => 17
+    #   stats.away.faceoff_pct               # => 0.488889
+    #   stats.home.power_play.opportunities  # => 3
+    def self.team_stats(game_id, client: nil)
+      TeamStats.new(client: client).fetch(game_id)
+    end
+
     # The goals a poll found that the previous poll didn't. See {GoalEvents.new_since}.
     #
     # @param previous [Array<Goal>] the last poll's goals
