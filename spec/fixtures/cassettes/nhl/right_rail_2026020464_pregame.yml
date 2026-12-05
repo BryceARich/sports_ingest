@@ -1,0 +1,300 @@
+---
+http_interactions:
+- request:
+    method: get
+    uri: https://api-web.nhle.com/v1/gamecenter/2026020464/right-rail
+    body:
+      encoding: US-ASCII
+      string: ''
+    headers:
+      Accept-Encoding:
+      - gzip
+      Accept:
+      - "*/*"
+      User-Agent:
+      - sports_ingest/0.1.0 (+https://github.com/BryceARich/sports_ingest)
+      Host:
+      - api-web.nhle.com
+  response:
+    status:
+      code: 200
+      message: OK
+    headers:
+      Content-Type:
+      - application/json
+      Transfer-Encoding:
+      - chunked
+      Connection:
+      - keep-alive
+      Vary:
+      - Accept-Encoding
+      Cache-Control:
+      - no-transform, max-age=19, s-maxage=19
+      Etag:
+      - W/"6b13a11c--gzip"
+      Server:
+      - cloudflare
+    body:
+      encoding: UTF-8
+      string: |
+        {
+          "seasonSeries": [
+            {
+              "id": 2026020344,
+              "season": 20262027,
+              "gameType": 2,
+              "gameDate": "2026-11-18",
+              "startTimeUTC": "2026-11-19T00:30:00Z",
+              "easternUTCOffset": "-05:00",
+              "venueUTCOffset": "-05:00",
+              "gameState": "OFF",
+              "gameScheduleState": "OK",
+              "awayTeam": {
+                "id": 6,
+                "abbrev": "BOS",
+                "logo": "https://assets.nhle.com/logos/nhl/svg/BOS_light.svg",
+                "score": 4
+              },
+              "homeTeam": {
+                "id": 17,
+                "abbrev": "DET",
+                "logo": "https://assets.nhle.com/logos/nhl/svg/DET_light.svg",
+                "score": 1
+              },
+              "periodDescriptor": {
+                "number": 3,
+                "periodType": "REG",
+                "maxRegulationPeriods": 3
+              },
+              "gameCenterLink": "/gamecenter/det-vs-bos/2026/11/18/2026020344",
+              "gameOutcome": {
+                "lastPeriodType": "REG"
+              }
+            },
+            {
+              "id": 2026020464,
+              "season": 20262027,
+              "gameType": 2,
+              "gameDate": "2026-12-05",
+              "startTimeUTC": "2026-12-05T18:00:00Z",
+              "easternUTCOffset": "-05:00",
+              "venueUTCOffset": "-05:00",
+              "gameState": "FUT",
+              "gameScheduleState": "OK",
+              "awayTeam": {
+                "id": 17,
+                "abbrev": "DET",
+                "logo": "https://assets.nhle.com/logos/nhl/svg/DET_light.svg"
+              },
+              "homeTeam": {
+                "id": 6,
+                "abbrev": "BOS",
+                "logo": "https://assets.nhle.com/logos/nhl/svg/BOS_light.svg"
+              },
+              "gameCenterLink": "/gamecenter/bos-vs-det/2026/12/05/2026020464",
+              "gameOutcome": {
+                "lastPeriodType": "REG"
+              }
+            },
+            {
+              "id": 2026020715,
+              "season": 20262027,
+              "gameType": 2,
+              "gameDate": "2027-01-09",
+              "startTimeUTC": "2027-01-10T00:00:00Z",
+              "easternUTCOffset": "-05:00",
+              "venueUTCOffset": "-05:00",
+              "gameState": "FUT",
+              "gameScheduleState": "OK",
+              "awayTeam": {
+                "id": 6,
+                "abbrev": "BOS",
+                "logo": "https://assets.nhle.com/logos/nhl/svg/BOS_light.svg"
+              },
+              "homeTeam": {
+                "id": 17,
+                "abbrev": "DET",
+                "logo": "https://assets.nhle.com/logos/nhl/svg/DET_light.svg"
+              },
+              "gameCenterLink": "/gamecenter/det-vs-bos/2027/01/09/2026020715",
+              "gameOutcome": {
+                "lastPeriodType": "REG"
+              }
+            },
+            {
+              "id": 2026021019,
+              "season": 20262027,
+              "gameType": 2,
+              "gameDate": "2027-02-27",
+              "startTimeUTC": "2027-02-27T17:30:00Z",
+              "easternUTCOffset": "-05:00",
+              "venueUTCOffset": "-05:00",
+              "gameState": "FUT",
+              "gameScheduleState": "OK",
+              "awayTeam": {
+                "id": 17,
+                "abbrev": "DET",
+                "logo": "https://assets.nhle.com/logos/nhl/svg/DET_light.svg"
+              },
+              "homeTeam": {
+                "id": 6,
+                "abbrev": "BOS",
+                "logo": "https://assets.nhle.com/logos/nhl/svg/BOS_light.svg"
+              },
+              "gameCenterLink": "/gamecenter/bos-vs-det/2027/02/27/2026021019",
+              "gameOutcome": {
+                "lastPeriodType": "REG"
+              }
+            }
+          ],
+          "seasonSeriesWins": {
+            "awayTeamWins": 0,
+            "homeTeamWins": 1
+          },
+          "gameInfo": {
+            "referees": [],
+            "linesmen": [],
+            "awayTeam": {
+              "headCoach": {
+                "default": "Todd McLellan"
+              },
+              "scratches": []
+            },
+            "homeTeam": {
+              "headCoach": {
+                "default": "Marco Sturm"
+              },
+              "scratches": []
+            }
+          },
+          "teamSeasonStats": {
+            "contextLabel": "regular_season",
+            "contextSeason": 20262027,
+            "awayTeam": {
+              "ppPctg": 0.211268,
+              "pkPctg": 0.72973,
+              "faceoffWinningPctg": 0.488629,
+              "goalsForPerGamePlayed": 2.43,
+              "goalsAgainstPerGamePlayed": 2.86,
+              "ppPctgRank": 20,
+              "pkPctgRank": 25,
+              "faceoffWinningPctgRank": 20,
+              "goalsForPerGamePlayedRank": 32,
+              "goalsAgainstPerGamePlayedRank": 11
+            },
+            "homeTeam": {
+              "ppPctg": 0.218391,
+              "pkPctg": 0.806452,
+              "faceoffWinningPctg": 0.55207,
+              "goalsForPerGamePlayed": 3.41,
+              "goalsAgainstPerGamePlayed": 2.85,
+              "ppPctgRank": 17,
+              "pkPctgRank": 12,
+              "faceoffWinningPctgRank": 2,
+              "goalsForPerGamePlayedRank": 9,
+              "goalsAgainstPerGamePlayedRank": 10
+            }
+          },
+          "last10Record": {
+            "contextLabel": "last_10_games",
+            "contextSeason": 20262027,
+            "awayTeam": {
+              "record": "3-7-0",
+              "streakType": "L",
+              "streak": 3,
+              "pastGameResults": [
+                {
+                  "opponentAbbrev": "COL",
+                  "gameResult": "L"
+                },
+                {
+                  "opponentAbbrev": "CGY",
+                  "gameResult": "L"
+                },
+                {
+                  "opponentAbbrev": "NSH",
+                  "gameResult": "L"
+                },
+                {
+                  "opponentAbbrev": "CBJ",
+                  "gameResult": "W"
+                },
+                {
+                  "opponentAbbrev": "VAN",
+                  "gameResult": "W"
+                },
+                {
+                  "opponentAbbrev": "NYI",
+                  "gameResult": "L"
+                },
+                {
+                  "opponentAbbrev": "BOS",
+                  "gameResult": "L"
+                },
+                {
+                  "opponentAbbrev": "TBL",
+                  "gameResult": "W"
+                },
+                {
+                  "opponentAbbrev": "FLA",
+                  "gameResult": "L"
+                },
+                {
+                  "opponentAbbrev": "STL",
+                  "gameResult": "L"
+                }
+              ]
+            },
+            "homeTeam": {
+              "record": "4-6-0",
+              "streakType": "L",
+              "streak": 1,
+              "pastGameResults": [
+                {
+                  "opponentAbbrev": "COL",
+                  "gameResult": "L"
+                },
+                {
+                  "opponentAbbrev": "VAN",
+                  "gameResult": "OTW"
+                },
+                {
+                  "opponentAbbrev": "TOR",
+                  "gameResult": "L"
+                },
+                {
+                  "opponentAbbrev": "WPG",
+                  "gameResult": "L"
+                },
+                {
+                  "opponentAbbrev": "WSH",
+                  "gameResult": "W"
+                },
+                {
+                  "opponentAbbrev": "DET",
+                  "gameResult": "W"
+                },
+                {
+                  "opponentAbbrev": "LAK",
+                  "gameResult": "L"
+                },
+                {
+                  "opponentAbbrev": "MIN",
+                  "gameResult": "L"
+                },
+                {
+                  "opponentAbbrev": "MTL",
+                  "gameResult": "L"
+                },
+                {
+                  "opponentAbbrev": "FLA",
+                  "gameResult": "W"
+                }
+              ]
+            }
+          }
+        }
+    adapter_metadata:
+      vcr_decompressed: gzip
+  recorded_at: Sat, 05 Dec 2026 05:28:49 GMT
+recorded_with: VCR 6.4.1

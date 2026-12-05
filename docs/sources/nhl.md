@@ -8,6 +8,8 @@
   and `.../2026-11-23`, and `/club-schedule/TOR/month/2026-11` were recorded on 2026-11-23, and `/score/now` (redirecting
   to `/score/2026-11-23`, one game live) the evening of 2026-11-23; `/score/now` again later that evening
   (a power play, an intermission and finals) and `/score/2026-11-11` (overtime and shootout finals).
+  `/gamecenter/{gameId}/right-rail` was recorded on 2026-12-04 for a live game (with `/score/2026-12-04`),
+  a finished one and one not yet started.
 - **Default raw-cache TTL:** 3600 seconds (`SPORTS_INGEST_TTL_NHL`); live-game calls will want far
   less (the polling helper, M2-10).
 
@@ -76,6 +78,24 @@ goal.side            # => :away; home_score, away_score after the goal
 ```
 
 Each is an `NHL::Goal`. Shootout attempts aren't goals and are left out (ADR 0020).
+
+### NHL team stats
+
+One game's team stats, home and away, while it's on or after:
+
+```ruby
+stats = SportsIngest::NHL.team_stats(2026020378) # one request per game
+stats.reported?                    # => true; false before the game starts, every field nil
+stats.home.shots                   # => 30 (shots on goal)
+stats.home.hits                    # => 17; also blocked_shots, giveaways, takeaways, penalty_minutes
+stats.away.faceoffs_won            # => 22, of faceoffs_taken (45)
+stats.away.faceoff_pct             # => 0.488889
+stats.home.power_play.to_s         # => "0/3"; also goals and opportunities
+```
+
+Each is an `NHL::GameStats`, fresh in the raw cache for 30 seconds. While a game is live, read it
+on the same schedule as the score (`NHL::PollInterval`, below). Missed shots, shot attempts and
+time of possession aren't in it (ADR 0123).
 
 ### NHL standings
 
@@ -165,6 +185,7 @@ saved to the processed cache under `nhl/season_stats/<skaters|goalies>/<20252026
 | `/scoreboard/now` | several days of games around today (~160 KB); not used, `/score` is lighter | — |
 | `/gamecenter/{gameId}/landing` | one game: state, `clock`, `periodDescriptor`, `sog`, `situation`, summary (~10 KB); not used yet, `/score` covers live state (ADR 0019) | — |
 | `/gamecenter/{gameId}/boxscore` | box score | M2-04 |
+| `/gamecenter/{gameId}/right-rail` | `teamGameStats` (once the game starts), linescore, shots by period (~5 KB) | M2-13 |
 | `/gamecenter/{gameId}/play-by-play` | every event, including goals with strength and assists | M2-05 |
 | `/standings/{YYYY-MM-DD}` | standings as of that date; also checks the team table's codes, names, conference and division | M2-06, M2-01 |
 | `/roster/{TEAM}/{season}` | current roster by position | M2-07 |
@@ -242,6 +263,13 @@ seconds at most while live.
   `strength` (skaters) and sometimes `situationDescriptions` (`PP`; `EN` for a pulled goalie);
   `secondsRemaining` / `timeRemaining` is the penalty time left. Recorded 2026-11-23 (ADR 0019). `/score/now` redirects to the NHL's current date (ET), which can
   differ from the caller's local date late at night.
+- **Team stats (`/gamecenter/{id}/right-rail`):** `teamGameStats` is a list of
+  `{category, awayValue, homeValue}`: `sog`, `faceoffWinningPctg` (a share, 0 to 1), `faceoffWins`
+  (a string, won/taken: `"22/45"`), `powerPlay` (`"1/3"`), `powerPlayPctg`, `pim`, `hits`,
+  `blockedShots`, `giveaways`, `takeaways`. No missed shots. The list is absent before the game
+  starts (seen in `FUT`; `PRE` not checked), and the payload names neither the game nor its state.
+  It's cached apart from `/score`, so shots can differ between the two (27 against 26 in the live
+  recording).
 - **2026-27 has 84 regular-season games per team** (82 before), plus preseason games, some
   split-squad (`homeSplitSquad`), in the club schedule.
 - **Standings rows have no team ID.** Map `teamAbbrev` through `SportsIngest::Teams` (M2-06 does).
