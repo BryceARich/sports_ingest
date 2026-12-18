@@ -98,6 +98,13 @@ RSpec.describe SportsIngest::ESPN::PlayerPool do
       expect(pool.actual_stats(seasons: [2026]).map(&:player_id)).to eq([4_000_001])
     end
 
+    it "skips a player whose stats key is missing, as ESPN sends for players with no lines" do
+      no_lines = {"id" => 4_000_004, "fullName" => "No Lines", "proTeamId" => 0, "defaultPositionId" => 2}
+      stub_pool(hockey, 2027, [player, no_lines])
+
+      expect(pool.actual_stats(seasons: [2026]).map(&:player_id)).to eq([4_000_001])
+    end
+
     it "sends the limit as a filter" do
       stub_request(:get, "#{hockey}/seasons/2027/players?view=kona_player_info")
         .with(headers: {"X-Fantasy-Filter" => '{"players":{"limit":50}}'})

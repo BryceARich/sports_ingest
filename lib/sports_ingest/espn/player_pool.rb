@@ -128,6 +128,8 @@ module SportsIngest
       def player_row(player, id, year)
         changed!("a player should be a JSON object, got #{player.class}") unless player.is_a?(Hash)
         entries = player["stats"]
+        # ESPN omits "stats" for players with no lines this season, so a missing key is no total.
+        return nil if entries.nil?
         changed!("a player's \"stats\" should be an array, got #{entries.class}") unless entries.is_a?(Array)
 
         line = entries.find { season_total?(it, id) }
