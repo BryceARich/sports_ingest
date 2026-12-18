@@ -12,8 +12,8 @@ module SportsIngest
     # - **Seasons:** +seasons: [2024, 2025]+ or +last: N+ (ADR 0006), +last: 3+ by default, counted
     #   back from {#current_season}. A season is named by its start year. ESPN names a hockey season
     #   by the year it ends (2026-27 is 2027) and a football season by the year it starts.
-    # - **Errors:** ESPN answers 404 for a season it doesn't keep (hockey before about 2008, football
-    #   before about 2005); that raises {NotFound} naming the season.
+    # - **Errors:** ESPN answers 404 for a season it doesn't keep (hockey before 2008, football
+    #   before 2004); that raises {NotFound} naming the season.
     # - **Paging:** ESPN ignores the pool's +limit+ filter on this view, so every season is fetched
     #   whole, once, and kept on the pool instance. +limit:+ and +offset:+ slice that copy per season
     #   (ADR 0034). A new pool fetches again; the raw cache (ADR 0009) serves repeats within its TTL.

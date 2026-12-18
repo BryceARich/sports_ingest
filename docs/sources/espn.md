@@ -134,8 +134,8 @@ Checked 2026-11-23 against the live endpoint, reading only the response's shape 
 - A player's **season total** is the `stats` entry with `statSourceId` 0 (actual), `statSplitTypeId` 0
   and `scoringPeriodId` 0. Projections are `statSourceId` 1; weekly rows have other scoring periods.
   The stat-ID keys (`"13"`, `"25"`, ...) are ESPN's and aren't mapped to names.
-- **Floors:** ESPN answers 404 for seasons it doesn't keep: hockey 2005 (404) vs 2008 (200), football
-  2000 (404) vs 2005 (200). The client raises `SportsIngest::NotFound` naming the season.
+- **Floors:** ESPN answers 404 for seasons it doesn't keep: hockey 2007 (404) vs 2008 (200), football
+  2003 (404) vs 2004 (200), checked 2026-12-18. The client raises `SportsIngest::NotFound` naming the season.
 - **Season IDs:** hockey 2026-27 is `2027`; football 2026 is `2026`.
 - **Player limit ignored:** `players.limit` in `X-Fantasy-Filter` returns the whole pool on this view
   (checked 2026-12-18: a limit of 2 returned 8,326 players).

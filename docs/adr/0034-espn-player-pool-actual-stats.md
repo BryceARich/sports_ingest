@@ -16,8 +16,8 @@ Both were checked against the live endpoint on 2026-11-23, reading only the resp
 
 - The season total is `statSourceId` 0, `statSplitTypeId` 0, `scoringPeriodId` 0. Both games have
   non-empty rows under that key; projections (`statSourceId` 1) and weekly rows are different.
-- ESPN answers **200** for any season it has and **404** for one it doesn't (hockey 2005, football
-  2000 are 404; hockey 2008, football 2005 are 200). A 404 is the only signal, so an error can only
+- ESPN answers **200** for any season it has and **404** for one it doesn't (hockey 2007 and
+  football 2003 are 404; hockey 2008 and football 2004 are 200, the first seasons with data). A 404 is the only signal, so an error can only
   name the season that failed.
 - Hockey seasons are named by the year they end (2026-27 is `2027`), football by the year they start.
 
