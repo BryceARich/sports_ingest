@@ -6,6 +6,7 @@ source "https://rubygems.org"
 gemspec
 
 group :development, :test do
+  gem "irb", "~> 1.16" # bin/console; a bundled gem, not a default one, since Ruby 4.0
   gem "rake", "~> 13.0"
   gem "rspec", "~> 3.13"
   gem "standard", "~> 1.40"
