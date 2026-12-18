@@ -32,7 +32,10 @@ Both were checked against the live endpoint on 2026-11-23, reading only the resp
 - **Season IDs and current season are per game**: hockey ESPN ID = start year + 1, rolling over in
   October; football ESPN ID = start year, rolling over in August (training camps).
 - **A 404 on a season raises `NotFound`** that names the season and the ESPN season ID.
-- **`limit:`** sends `X-Fantasy-Filter` (ADR 0032) when given; with no limit, ESPN's own default applies.
+- **Paging happens in memory.** ESPN ignores the `players.limit` filter on `kona_player_info` (a limit of
+  2 still returned all 8,326 players), so no filter is sent. Each season is fetched whole, once, and kept
+  on the pool instance; `limit:` and `offset:` slice that copy per season. A new pool fetches again, and the
+  raw cache (ADR 0009, 900 s for ESPN) serves repeats within its TTL.
 - **Processed cache** is optional (`processed:`), keyed `espn/player_stats/<game>/<ESPN season ID>/actual`.
 
 ## Alternatives considered
@@ -44,8 +47,9 @@ Both were checked against the live endpoint on 2026-11-23, reading only the resp
   add names once they are verified.
 - **Return ESPN's `appliedTotal`.** That's points under the default scoring, not the actual stat
   lines, and it changes with the league. The task asked for raw lines.
-- **Fetch every player with no `limit`, always.** The unfiltered pool is 1–3 MB per season. `limit:`
-  leaves the choice to the caller.
+- **Send `limit` upstream and let ESPN cut the pool.** ESPN ignores it on this view, and each limit value
+  would get its own raw-cache entry, so paging would refetch.
+- **A second, parsed-result cache.** It would duplicate the raw cache, which already stores the response.
 
 ## Consequences
 

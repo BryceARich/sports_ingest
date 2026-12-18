@@ -14,14 +14,16 @@ module SportsIngest
     #   by the year it ends (2026-27 is 2027) and a football season by the year it starts.
     # - **Errors:** ESPN answers 404 for a season it doesn't keep (hockey before about 2008, football
     #   before about 2005); that raises {NotFound} naming the season.
-    # - **Filter:** +limit:+ sends +X-Fantasy-Filter+ (see {Filter.players}); without it ESPN's own
-    #   default applies.
+    # - **Paging:** ESPN ignores the pool's +limit+ filter on this view, so every season is fetched
+    #   whole, once, and kept on the pool instance. +limit:+ and +offset:+ slice that copy per season
+    #   (ADR 0034). A new pool fetches again; the raw cache (ADR 0009) serves repeats within its TTL.
     # - **Cache:** each season is saved to the processed cache under
     #   +espn/player_stats/<game>/<ESPN season ID>/actual+ when +processed:+ is given.
     #
-    # @example
+    # @example Page through the 2026 season, 20 players at a time
     #   pool = SportsIngest::ESPN::PlayerPool.new(game: :hockey)
-    #   pool.actual_stats(last: 3, limit: 500).select { it.season == 2026 }.map(&:full_name)
+    #   pool.actual_stats(seasons: [2026], limit: 20, offset: 0)
+    #   pool.actual_stats(seasons: [2026], limit: 20, offset: 20) # no second ESPN request
     class PlayerPool
       # The view that holds the player pool's stats.
       VIEW = "kona_player_info"
@@ -54,25 +56,28 @@ module SportsIngest
         @client = client || Client.new(game: @game)
         @processed = processed
         @today = today
+        @season_rows = {}
       end
 
-      # Actual season totals for every player who has a line for each season.
+      # Actual season totals for every player who has a line for each season. Each season is
+      # fetched once per pool; +limit+ and +offset+ page through its rows in memory.
       #
       # @param seasons [Array<Integer>, nil] start years
       # @param last [Integer, nil] the N most recent seasons; +3+ when neither keyword is given
-      # @param limit [Integer, nil] at most this many players per season; +nil+ sends no filter
+      # @param limit [Integer, nil] at most this many players per season; +nil+ returns them all
+      # @param offset [Integer] skip this many players per season before +limit+ applies
       # @return [Array<PlayerStats>] by season, oldest first; then in ESPN's order
-      # @raise [ArgumentError] for bad +seasons+ / +last+ (see {Seasons.resolve}) or +limit+
+      # @raise [ArgumentError] for bad +seasons+ / +last+ (see {Seasons.resolve}), +limit+ or +offset+
       # @raise [NotFound] if ESPN keeps no data for a requested season
       # @raise [SourceChangedError] if a payload isn't shaped as expected
       # @raise [HTTPError, ParseError, AuthError] as {Client#get} does
       # @example
-      #   SportsIngest::ESPN::PlayerPool.new(game: :football).actual_stats(seasons: [2025])
-      def actual_stats(seasons: nil, last: nil, limit: nil)
-        validate_limit(limit)
+      #   SportsIngest::ESPN::PlayerPool.new(game: :football).actual_stats(seasons: [2025], limit: 50)
+      def actual_stats(seasons: nil, last: nil, limit: nil, offset: 0)
+        validate_page(limit, offset)
         years = Seasons.resolve(seasons: seasons, last: last, current: current_season,
           default_last: DEFAULT_LAST)
-        years.flat_map { season_rows(it, limit) }
+        years.flat_map { page(season_rows(it), limit, offset) }
       end
 
       # The current season's start year on the pool's date. Hockey seasons start in October, football
@@ -97,23 +102,40 @@ module SportsIngest
 
       private
 
-      def validate_limit(limit)
-        return if limit.nil? || (limit.is_a?(Integer) && limit.positive?)
+      def validate_page(limit, offset)
+        valid_limit = limit.nil? || positive_integer?(limit)
+        raise ArgumentError, "limit must be a positive Integer or nil, got #{limit.inspect}" unless valid_limit
+        return if offset.is_a?(Integer) && !offset.negative?
 
-        raise ArgumentError, "limit must be a positive Integer or nil, got #{limit.inspect}"
+        raise ArgumentError, "offset must be a non-negative Integer, got #{offset.inspect}"
       end
 
-      def season_rows(year, limit)
+      def positive_integer?(value)
+        value.is_a?(Integer) && value.positive?
+      end
+
+      def page(rows, limit, offset)
+        rows = rows.drop(offset)
+        limit ? rows.first(limit) : rows
+      end
+
+      # The season's full row list, fetched on first use and kept for this pool.
+      def season_rows(year)
         id = espn_season_id(year)
-        response = fetch(year, id, limit)
+        @season_rows[id] ||= load_season(year, id)
+      end
+
+      def load_season(year, id)
+        response = fetch(year, id)
         rows = parse_players(@client.parse(response), id, year)
         @processed&.write("espn/player_stats/#{game}/#{id}/actual", rows, source: Client::SOURCE,
           fetched_at: response.fetched_at, model: PlayerStats)
         rows
       end
 
-      def fetch(year, id, limit)
-        @client.get("seasons/#{id}/players", views: [VIEW], filter: limit && Filter.players(limit: limit))
+      # Always the whole pool: ESPN ignores the view's limit filter, so none is sent.
+      def fetch(year, id)
+        @client.get("seasons/#{id}/players", views: [VIEW])
       rescue NotFound
         raise NotFound.new("ESPN has no #{game} data for the #{year} season (ESPN season #{id}); it keeps " \
           "only recent seasons, so ask for fewer", source: Client::SOURCE)

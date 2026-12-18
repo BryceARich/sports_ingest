@@ -44,11 +44,13 @@ settings[:teams].first             # => {id: 1, abbrev: "PUCK", name: "...", own
 ```
 
 Every player's actual season totals, as raw stat lines (ESPN's stat IDs, unscored), with the same
-`seasons:` / `last:` convention as the NHL (default `last: 3`):
+`seasons:` / `last:` convention as the NHL (default `last: 3`). `limit:` and `offset:` page through each
+season in memory: ESPN ignores its player-limit filter on this view, so one request serves every page.
 
 ```ruby
 pool = SportsIngest::ESPN::PlayerPool.new(game: :hockey)
-pool.actual_stats(last: 3, limit: 500).select { it.season == 2026 }.first.stats # => {"13" => 1.0, ...}
+pool.actual_stats(seasons: [2026], limit: 20, offset: 0).first.stats # => {"13" => 1.0, ...}
+pool.actual_stats(seasons: [2026], limit: 20, offset: 20)            # no second ESPN request
 ```
 
 ## Endpoints used
@@ -135,6 +137,8 @@ Checked 2026-11-23 against the live endpoint, reading only the response's shape 
 - **Floors:** ESPN answers 404 for seasons it doesn't keep: hockey 2005 (404) vs 2008 (200), football
   2000 (404) vs 2005 (200). The client raises `SportsIngest::NotFound` naming the season.
 - **Season IDs:** hockey 2026-27 is `2027`; football 2026 is `2026`.
+- **Player limit ignored:** `players.limit` in `X-Fantasy-Filter` returns the whole pool on this view
+  (checked 2026-12-18: a limit of 2 returned 8,326 players).
 
 ## Auth
 
