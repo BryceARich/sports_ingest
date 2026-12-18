@@ -43,6 +43,16 @@ settings[:roster_slots]            # => {"QB" => 1, "RB" => 2, ..., "FLEX" => 1}
 settings[:teams].first             # => {id: 1, abbrev: "PUCK", name: "...", owners: ["..."]}
 ```
 
+Every player's actual season totals, as raw stat lines (ESPN's stat IDs, unscored), with the same
+`seasons:` / `last:` convention as the NHL (default `last: 3`). `limit:` and `offset:` page through each
+season in memory: ESPN ignores its player-limit filter on this view, so one request serves every page.
+
+```ruby
+pool = SportsIngest::ESPN::PlayerPool.new(game: :hockey)
+pool.actual_stats(seasons: [2026], limit: 20, offset: 0).first.stats # => {"13" => 1.0, ...}
+pool.actual_stats(seasons: [2026], limit: 20, offset: 20)            # no second ESPN request
+```
+
 ## Endpoints used
 
 Base: `https://lm-api-reads.fantasy.espn.com/apis/v3/games/{game}`, where `game` is `fhl`
@@ -53,7 +63,7 @@ Base: `https://lm-api-reads.fantasy.espn.com/apis/v3/games/{game}`, where `game`
 |---|---|---|
 | `/seasons/{year}` | game metadata for the season | M4-01 |
 | `/seasons/{year}/segments/0/leagues/{leagueId}?view=...` | a league, shaped by `view` | M4-02, M4-05, M4-06 |
-| `/seasons/{year}/players?view=kona_player_info` | the player pool, filtered by `X-Fantasy-Filter` | M4-03, M4-04 |
+| `/seasons/{year}/players?view=kona_player_info` | the player pool, filtered by `X-Fantasy-Filter` | M4-03 (`PlayerPool`), M4-04 |
 | `/leagueHistory/{leagueId}?seasonId={year}` | past seasons of a league | M4-05 |
 | `/seasons/{year}/segments/0/leaguedefaults/{n}?view=mSettings` | ESPN's default settings for a league type, public (`ffl` 1 = standard, 3 = PPR; `fhl` 1 = points, 3 = H2H categories) | M4-02 (checking IDs only) |
 
@@ -114,6 +124,21 @@ The `X-Fantasy-Filter` header is JSON, e.g. `{"players":{"limit":50}}`. Build it
 curl -s -H 'X-Fantasy-Filter: {"players":{"limit":1}}' \
   'https://lm-api-reads.fantasy.espn.com/apis/v3/games/fhl/seasons/2027/players?view=kona_player_info'
 ```
+
+## Player pool stats (M4-03)
+
+Checked 2026-11-23 against the live endpoint, reading only the response's shape (ADR 0034).
+
+- The response is a JSON **array** of players, each with `id`, `fullName`, `proTeamId`,
+  `defaultPositionId` and a `stats` array.
+- A player's **season total** is the `stats` entry with `statSourceId` 0 (actual), `statSplitTypeId` 0
+  and `scoringPeriodId` 0. Projections are `statSourceId` 1; weekly rows have other scoring periods.
+  The stat-ID keys (`"13"`, `"25"`, ...) are ESPN's and aren't mapped to names.
+- **Floors:** ESPN answers 404 for seasons it doesn't keep: hockey 2007 (404) vs 2008 (200), football
+  2003 (404) vs 2004 (200), checked 2026-12-18. The client raises `SportsIngest::NotFound` naming the season.
+- **Season IDs:** hockey 2026-27 is `2027`; football 2026 is `2026`.
+- **Player limit ignored:** `players.limit` in `X-Fantasy-Filter` returns the whole pool on this view
+  (checked 2026-12-18: a limit of 2 returned 8,326 players).
 
 ## Auth
 
