@@ -53,6 +53,13 @@ pool.actual_stats(seasons: [2026], limit: 20, offset: 0).first.stats # => {"13" 
 pool.actual_stats(seasons: [2026], limit: 20, offset: 20)            # no second ESPN request
 ```
 
+Projected season totals (`statSourceId` 1) come from the same pool. The default is the current season
+alone, and a season shares one ESPN request with `actual_stats` (ADR 0035).
+
+```ruby
+pool.projected_stats(limit: 20) # the current season, first 20 players
+```
+
 ## Endpoints used
 
 Base: `https://lm-api-reads.fantasy.espn.com/apis/v3/games/{game}`, where `game` is `fhl`
