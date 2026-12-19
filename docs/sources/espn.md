@@ -162,6 +162,17 @@ Checked 2026-11-23 against the live endpoint, reading only the response's shape 
 - **Player limit ignored:** `players.limit` in `X-Fantasy-Filter` returns the whole pool on this view
   (checked 2026-12-18: a limit of 2 returned 8,326 players).
 
+## Player IDs (M4-07)
+
+`SportsIngest::ESPN::PlayerMap` resolves ESPN's `playerId` to the canonical ID (ADR 0038).
+
+- **Hockey:** `proTeamId` maps through `Teams.find_by_source_id(:espn, …)`. `defaultPositionId`
+  is read as 1 C, 2 LW, 3 RW, 4 D, 5 G. **Not yet checked** against a live payload; the M4-07
+  live check should compare a known player's number before these are trusted.
+- **Football:** the ID maps through `Nflverse::IdMap#gsis_id(source: :espn, …)`.
+- **Not verified live:** the acceptance criterion (over 98% mapped automatically) needs a real
+  league's rosters, which the offline specs don't have.
+
 ## Auth
 
 Public leagues need none. Private leagues need the `espn_s2` and `SWID` cookies from a logged-in
