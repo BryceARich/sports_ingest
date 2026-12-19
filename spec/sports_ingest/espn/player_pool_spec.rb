@@ -174,4 +174,63 @@ RSpec.describe SportsIngest::ESPN::PlayerPool do
         source: :espn, fetched_at: anything, model: SportsIngest::ESPN::PlayerStats)
     end
   end
+
+  describe "#projected_stats" do
+    it "returns the projection row (statSourceId 1) as raw stat lines, not the actual one" do
+      stub_pool(hockey, 2027, [player])
+
+      rows = pool.projected_stats(seasons: [2026])
+
+      expect(rows.size).to eq(1)
+      expect(rows.first).to have_attributes(player_id: 4_000_001, full_name: "Test Skater", game: :hockey,
+        season: 2026, stats: {"25" => 30.0})
+    end
+
+    it "defaults to the current season alone, not the last three" do
+      stub_pool(hockey, 2027, [])
+
+      expect(pool.projected_stats).to eq([])
+      expect(a_request(:get, "#{hockey}/seasons/2027/players?view=kona_player_info")).to have_been_made.once
+      expect(a_request(:get, "#{hockey}/seasons/2025/players?view=kona_player_info")).not_to have_been_made
+      expect(a_request(:get, "#{hockey}/seasons/2026/players?view=kona_player_info")).not_to have_been_made
+    end
+
+    it "shares one upstream request and one parse per season with actual_stats" do
+      stub_pool(hockey, 2027, [player])
+      allow(client).to receive(:parse).and_call_original
+
+      actual = pool.actual_stats(seasons: [2026])
+      projected = pool.projected_stats(seasons: [2026])
+
+      expect(actual.first.stats).to eq({"13" => 1.0, "25" => 12.0})
+      expect(projected.first.stats).to eq({"25" => 30.0})
+      expect(a_request(:get, "#{hockey}/seasons/2027/players?view=kona_player_info")).to have_been_made.once
+      expect(client).to have_received(:parse).once
+    end
+
+    it "skips a player with no projection row" do
+      no_projection = player.merge("id" => 4_000_006, "stats" => [player["stats"].first])
+      stub_pool(hockey, 2027, [player, no_projection])
+
+      expect(pool.projected_stats(seasons: [2026]).map(&:player_id)).to eq([4_000_001])
+    end
+
+    it "pages through the projections in memory" do
+      second = player.merge("id" => 4_000_005, "fullName" => "Second Skater")
+      stub_pool(hockey, 2027, [player, second])
+
+      expect(pool.projected_stats(seasons: [2026], limit: 1, offset: 1).map(&:player_id)).to eq([4_000_005])
+    end
+
+    it "saves the projections under their own processed-cache key" do
+      processed = instance_double(SportsIngest::Cache::Processed)
+      allow(processed).to receive(:write)
+      stub_pool(hockey, 2027, [player])
+      described_class.new(game: :hockey, client: client, processed: processed, today: Date.new(2026, 11, 23))
+        .projected_stats(seasons: [2026])
+
+      expect(processed).to have_received(:write).with("espn/player_stats/hockey/2027/projected", anything,
+        source: :espn, fetched_at: anything, model: SportsIngest::ESPN::PlayerStats)
+    end
+  end
 end

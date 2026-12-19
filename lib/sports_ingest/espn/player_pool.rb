@@ -7,8 +7,10 @@ module SportsIngest
     # Every player's actual season totals from ESPN's player pool, as raw stat lines (ADR 0034).
     #
     # - **Endpoint:** +/seasons/{id}/players?view=kona_player_info+. Each player carries a +stats+
-    #   array; the season total is the entry with +statSourceId+ 0 (actual), +statSplitTypeId+ 0
-    #   and +scoringPeriodId+ 0. Projections (+statSourceId+ 1) and per-week rows are skipped.
+    #   array; the season total is the entry with +statSplitTypeId+ 0 and +scoringPeriodId+ 0 and a
+    #   +statSourceId+ of 0 (actual) or 1 (projected). Per-week rows are skipped.
+    # - **Projections:** the same rows with +statSourceId+ 1 are the projected season totals, read by
+    #   {#projected_stats} (ADR 0035).
     # - **Seasons:** +seasons: [2024, 2025]+ or +last: N+ (ADR 0006), +last: 3+ by default, counted
     #   back from {#current_season}. A season is named by its start year. ESPN names a hockey season
     #   by the year it ends (2026-27 is 2027) and a football season by the year it starts.
@@ -38,8 +40,11 @@ module SportsIngest
         football: {id_offset: 0, rollover_month: 8}
       }.freeze
 
-      # The season-total row's keys in ESPN's +stats+ array.
-      SEASON_TOTAL = {"statSourceId" => 0, "statSplitTypeId" => 0, "scoringPeriodId" => 0}.freeze
+      # ESPN's +statSourceId+ for each kind of season total (ADR 0035).
+      STAT_SOURCES = {actual: 0, projected: 1}.freeze
+
+      # The rest of a season-total row's keys in ESPN's +stats+ array.
+      SEASON_TOTAL = {"statSplitTypeId" => 0, "scoringPeriodId" => 0}.freeze
 
       # @return [Symbol] +:hockey+ or +:football+
       attr_reader :game
@@ -56,6 +61,8 @@ module SportsIngest
         @client = client || Client.new(game: @game)
         @processed = processed
         @today = today
+        @responses = {}
+        @payloads = {}
         @season_rows = {}
       end
 
@@ -74,10 +81,27 @@ module SportsIngest
       # @example
       #   SportsIngest::ESPN::PlayerPool.new(game: :football).actual_stats(seasons: [2025], limit: 50)
       def actual_stats(seasons: nil, last: nil, limit: nil, offset: 0)
-        validate_page(limit, offset)
-        years = Seasons.resolve(seasons: seasons, last: last, current: current_season,
+        season_stats(:actual, seasons: seasons, last: last, limit: limit, offset: offset,
           default_last: DEFAULT_LAST)
-        years.flat_map { page(season_rows(it), limit, offset) }
+      end
+
+      # Projected season totals (ESPN's +statSourceId+ 1) for every player who has one. Same paging
+      # and fetching as {#actual_stats}, and the same model; the stat lines are ESPN's projections.
+      #
+      # @param seasons [Array<Integer>, nil] start years
+      # @param last [Integer, nil] the N most recent seasons; +1+ (the current season) when neither
+      #   keyword is given
+      # @param limit [Integer, nil] at most this many players per season; +nil+ returns them all
+      # @param offset [Integer] skip this many players per season before +limit+ applies
+      # @return [Array<PlayerStats>] by season, oldest first; then in ESPN's order
+      # @raise [ArgumentError] for bad +seasons+ / +last+ (see {Seasons.resolve}), +limit+ or +offset+
+      # @raise [NotFound] if ESPN keeps no data for a requested season
+      # @raise [SourceChangedError] if a payload isn't shaped as expected
+      # @raise [HTTPError, ParseError, AuthError] as {Client#get} does
+      # @example Projections for the current hockey season, the first 20 players
+      #   SportsIngest::ESPN::PlayerPool.new(game: :hockey).projected_stats(limit: 20)
+      def projected_stats(seasons: nil, last: nil, limit: nil, offset: 0)
+        season_stats(:projected, seasons: seasons, last: last, limit: limit, offset: offset, default_last: 1)
       end
 
       # The current season's start year on the pool's date. Hockey seasons start in October, football
@@ -119,16 +143,25 @@ module SportsIngest
         limit ? rows.first(limit) : rows
       end
 
-      # The season's full row list, fetched on first use and kept for this pool.
-      def season_rows(year)
-        id = espn_season_id(year)
-        @season_rows[id] ||= load_season(year, id)
+      def season_stats(source, seasons:, last:, limit:, offset:, default_last:)
+        validate_page(limit, offset)
+        years = Seasons.resolve(seasons: seasons, last: last, current: current_season, default_last: default_last)
+        years.flat_map { page(season_rows(it, source), limit, offset) }
       end
 
-      def load_season(year, id)
-        response = fetch(year, id)
-        rows = parse_players(@client.parse(response), id, year)
-        @processed&.write("espn/player_stats/#{game}/#{id}/actual", rows, source: Client::SOURCE,
+      # The season's rows for one stat source, parsed on first use and kept for this pool.
+      def season_rows(year, source)
+        id = espn_season_id(year)
+        @season_rows[[id, source]] ||= load_season(year, id, source)
+      end
+
+      # Parses the season's payload (once per season, shared by both stat sources) for +source+ and
+      # saves the rows to the processed cache (if given).
+      def load_season(year, id, source)
+        response = (@responses[id] ||= fetch(year, id))
+        payload = (@payloads[id] ||= @client.parse(response))
+        rows = parse_players(payload, id, year, source)
+        @processed&.write("espn/player_stats/#{game}/#{id}/#{source}", rows, source: Client::SOURCE,
           fetched_at: response.fetched_at, model: PlayerStats)
         rows
       end
@@ -141,20 +174,20 @@ module SportsIngest
           "only recent seasons, so ask for fewer", source: Client::SOURCE)
       end
 
-      def parse_players(payload, id, year)
+      def parse_players(payload, id, year, source)
         changed!("a player pool should be a JSON array, got #{payload.class}") unless payload.is_a?(Array)
 
-        payload.filter_map { |player| player_row(player, id, year) }
+        payload.filter_map { |player| player_row(player, id, year, source) }
       end
 
-      def player_row(player, id, year)
+      def player_row(player, id, year, source)
         changed!("a player should be a JSON object, got #{player.class}") unless player.is_a?(Hash)
         entries = player["stats"]
         # ESPN omits "stats" for players with no lines this season, so a missing key is no total.
         return nil if entries.nil?
         changed!("a player's \"stats\" should be an array, got #{entries.class}") unless entries.is_a?(Array)
 
-        line = entries.find { season_total?(it, id) }
+        line = entries.find { season_total?(it, id, source) }
         return nil if line.nil? || line["stats"].to_h.empty?
 
         PlayerStats.new(player_id: player_id(player), full_name: player["fullName"],
@@ -162,8 +195,9 @@ module SportsIngest
           game: game, season: year, stats: line_stats(line))
       end
 
-      def season_total?(entry, id)
-        entry.is_a?(Hash) && entry["seasonId"] == id && SEASON_TOTAL.all? { |key, value| entry[key] == value }
+      def season_total?(entry, id, source)
+        entry.is_a?(Hash) && entry["seasonId"] == id && entry["statSourceId"] == STAT_SOURCES.fetch(source) &&
+          SEASON_TOTAL.all? { |key, value| entry[key] == value }
       end
 
       def player_id(player)
