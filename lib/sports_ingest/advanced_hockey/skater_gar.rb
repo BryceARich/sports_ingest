@@ -21,11 +21,11 @@ module SportsIngest
     # @!attribute [r] evo_gar
     #   @return [Float, nil] even-strength offence
     # @!attribute [r] evd_gar
-    #   @return [Float, nil] even-strength defence
+    #   @return [Float, nil] even-strength defense
     # @!attribute [r] ppo_gar
     #   @return [Float, nil] power-play offence
     # @!attribute [r] shd_gar
-    #   @return [Float, nil] shorthanded defence
+    #   @return [Float, nil] shorthanded defense
     # @!attribute [r] take_gar
     #   @return [Float, nil] penalties taken
     # @!attribute [r] draw_gar
@@ -33,7 +33,7 @@ module SportsIngest
     # @!attribute [r] off_gar
     #   @return [Float, nil] offence
     # @!attribute [r] def_gar
-    #   @return [Float, nil] defence
+    #   @return [Float, nil] defense
     # @!attribute [r] pens_gar
     #   @return [Float, nil] penalties
     # @!attribute [r] gar

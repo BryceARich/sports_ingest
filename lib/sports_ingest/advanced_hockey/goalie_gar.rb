@@ -25,9 +25,9 @@ module SportsIngest
     # @!attribute [r] fa_sh
     #   @return [Float, nil] shots faced shorthanded
     # @!attribute [r] evd
-    #   @return [Float, nil] even-strength defence (GAR)
+    #   @return [Float, nil] even-strength defense (GAR)
     # @!attribute [r] shd
-    #   @return [Float, nil] shorthanded defence (GAR)
+    #   @return [Float, nil] shorthanded defense (GAR)
     # @!attribute [r] take
     #   @return [Float, nil] penalties taken (GAR)
     # @!attribute [r] draw

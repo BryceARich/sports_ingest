@@ -12,7 +12,7 @@ module SportsIngest
     #
     # - **Timeouts:** +open_timeout+ and +read_timeout+, in seconds.
     # - **Retries:** 429, 5xx, timeouts and connection errors are retried up to +max_retries+ times,
-    #   waiting {Backoff#delay} between tries (which honours +Retry-After+).
+    #   waiting {Backoff#delay} between tries (which honors +Retry-After+).
     # - **Rate limits:** every request, retries and redirects included, waits its turn on the
     #   {RateLimiter} for its host.
     # - **Headers:** +User-Agent+ comes from {SportsIngest::Configuration#user_agent} at request time;

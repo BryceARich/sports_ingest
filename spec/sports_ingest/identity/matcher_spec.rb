@@ -123,7 +123,7 @@ RSpec.describe SportsIngest::Identity::Matcher do
     let(:matcher) { described_class.new([pettersson_c, pettersson_d, aho_car, aho_nyi, stutzle], overrides: overrides) }
 
     it "beats an automatic match that conflicts with it" do
-      # Birth date says the centre, but the source ID says the defenceman.
+      # Birth date says the center, but the source ID says the defenseman.
       match = matcher.match(source: :evolving_hockey, id: "ELIAS.PETTERSSON2", name: "Elias Pettersson",
         birth_date: "1998-11-12", position: "C", team: "VAN")
 

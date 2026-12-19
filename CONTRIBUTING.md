@@ -30,6 +30,13 @@ the full rules are in [`CLAUDE.md`](CLAUDE.md), and setup is in [`docs/SETUP.md`
   or snapshots derived from them. See "The licensed-data rule" in [`CLAUDE.md`](CLAUDE.md).
   Run `bin/setup` once so the pre-commit hook blocks likely exports (ADR 0014).
 
+## Spelling
+
+- American English is the house style, in code, specs, docs, changelog fragments and ADRs
+  (ADR 0130). Watch for the common cases: defense, center, honor, license, behavior, normalize,
+  organize, color.
+- Recorded HTTP cassettes and quoted third-party strings keep the spelling their source used.
+
 ## Pull requests
 
 - The PR template pre-fills the Definition of Done. Tick each item, or say why it doesn't apply

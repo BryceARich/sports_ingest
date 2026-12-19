@@ -88,7 +88,7 @@ RSpec.describe SportsIngest::HTTP::Client do
       expect(sleeps).to eq([1.0, 2.0, 4.0])
     end
 
-    it "honours Retry-After seconds over its own backoff" do
+    it "honors Retry-After seconds over its own backoff" do
       stub_request(:get, url).to_return({status: 429, headers: {"Retry-After" => "7"}}, {status: 200})
 
       client.get(url)

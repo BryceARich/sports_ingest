@@ -28,7 +28,7 @@ It runs in three places:
   every commit in the PR, so a file added and then deleted is still caught before it reaches `main`.
 - **By hand:** `script/licensed-data-guard <paths>`.
 
-`/data/` and `/exports/` are gitignored as a second line of defence; caches default outside the
+`/data/` and `/exports/` are gitignored as a second line of defense; caches default outside the
 repo (M1-04).
 
 ## Alternatives considered

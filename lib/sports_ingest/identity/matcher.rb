@@ -25,7 +25,7 @@ module SportsIngest
     #   match.ref.source_id(:evolving_hockey) # => "ELIAS.PETTERSSON2"
     class Matcher
       # Hockey position spellings, mapped to the group they're compared in: +F+ (forward), +D+ or
-      # +G+. Sources disagree about centre versus wing for the same forward, so those don't count.
+      # +G+. Sources disagree about center versus wing for the same forward, so those don't count.
       HOCKEY_POSITIONS = {
         "C" => "F", "L" => "F", "LW" => "F", "R" => "F", "RW" => "F", "W" => "F", "F" => "F",
         "D" => "D", "LD" => "D", "RD" => "D", "G" => "G"
@@ -68,7 +68,7 @@ module SportsIngest
       # @param id [String, Integer, nil] the source's ID for the player, if it has one
       # @param birth_date [Date, String, nil] a Date or ISO 8601 date
       # @param position [String, nil] such as +"C"+, +"LW"+, +"D"+ or +"F"+; hockey compares
-      #   forward, defence or goalie only
+      #   forward, defense or goalie only
       # @param team [String, nil] a team code or name in any source's spelling, such as +"T.B"+
       # @return [Match] the result; matched records carry +ref+ with +id+ added under +source+
       # @raise [ArgumentError] if +name+ has no letters, +birth_date+ isn't a date, or +id+ or
