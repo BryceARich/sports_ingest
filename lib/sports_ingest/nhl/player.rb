@@ -83,12 +83,12 @@ module SportsIngest
         "#{first_name} #{last_name}"
       end
 
-      # @return [Boolean] true for a centre or winger
+      # @return [Boolean] true for a center or winger
       def forward?
         FORWARDS.include?(position)
       end
 
-      # @return [Boolean] true for a defenceman
+      # @return [Boolean] true for a defenseman
       def defense?
         position == "D"
       end

@@ -20,11 +20,11 @@ module SportsIngest
     # @!attribute [r] evo
     #   @return [Float, nil] even-strength offence
     # @!attribute [r] evd
-    #   @return [Float, nil] even-strength defence
+    #   @return [Float, nil] even-strength defense
     # @!attribute [r] ppo
     #   @return [Float, nil] power-play offence
     # @!attribute [r] shd
-    #   @return [Float, nil] shorthanded defence
+    #   @return [Float, nil] shorthanded defense
     # @!attribute [r] take
     #   @return [Float, nil] penalties taken
     # @!attribute [r] draw

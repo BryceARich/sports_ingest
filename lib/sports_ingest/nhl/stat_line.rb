@@ -6,7 +6,7 @@ module SportsIngest
     # {PlayerDetails}).
     #
     # Skaters and goalies share the model. A stat the NHL doesn't send for that line is +nil+:
-    # goalie fields on a skater, faceoffs on a defenceman's junior season, everything but games,
+    # goalie fields on a skater, faceoffs on a defenseman's junior season, everything but games,
     # goals, assists and points for most non-NHL leagues.
     #
     # @!attribute [r] season
