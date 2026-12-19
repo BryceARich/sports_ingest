@@ -150,6 +150,15 @@ Checked 2026-11-23 against the live endpoint, reading only the response's shape 
 - **Floors:** ESPN answers 404 for seasons it doesn't keep: hockey 2007 (404) vs 2008 (200), football
   2003 (404) vs 2004 (200), checked 2026-12-18. The client raises `SportsIngest::NotFound` naming the season.
 - **Season IDs:** hockey 2026-27 is `2027`; football 2026 is `2026`.
+- **Each payload carries the prior season too.** The `seasons/2027/players` response has `seasonId` 2026
+  rows as well as 2027, so the `seasonId` filter in `PlayerPool` is what keeps seasons apart.
+- **A past season's projection is what ESPN stored for it.** `projected_stats(seasons: [2025])` returns the
+  2025-26 numbers as ESPN kept them, not a refreshed value (checked 2026-12-19: Sebastian Aho's goal
+  projection was 33 for 2025-26 and 29 for 2026-27).
+- **Football projection `GP` may be games remaining, not a full season (unverified).** Ameer Abdullah's
+  2026 projection has `GP` 4 and kick-return yards 227; his actual 2026 line has `GP` 13 and 637. Hockey's
+  projections carry a full-season `GP` (81). Check one player against ESPN's own page before relying on
+  football totals as full-season numbers.
 - **Player limit ignored:** `players.limit` in `X-Fantasy-Filter` returns the whole pool on this view
   (checked 2026-12-18: a limit of 2 returned 8,326 players).
 
