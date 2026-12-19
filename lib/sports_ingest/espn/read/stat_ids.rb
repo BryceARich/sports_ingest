@@ -128,6 +128,7 @@ module SportsIngest
           22 => {abbrev: "GWG", name: "Game-winning goals"},
           23 => {abbrev: "FOW", name: "Faceoffs won"},
           24 => {abbrev: "FOL", name: "Faceoffs lost"},
+          25 => {abbrev: "SHFT", name: "Shifts"},
           26 => {abbrev: "TOI", name: "Time on ice, in seconds"},
           27 => {abbrev: "ATOI", name: "Average time on ice, in seconds"},
           28 => {abbrev: "HAT", name: "Hat tricks"},

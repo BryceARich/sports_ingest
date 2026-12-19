@@ -15,6 +15,11 @@ RSpec.describe SportsIngest::ESPN::Read::StatIds do
     expect(described_class.description(:hockey, 38)).to eq("Power-play points")
   end
 
+  it "names the hockey shifts ID, checked against NHL club stats (M4-09)" do
+    expect(described_class.abbrev(:hockey, 25)).to eq("SHFT")
+    expect(described_class.description(:hockey, "25")).to eq("Shifts")
+  end
+
   it "returns nil for unknown IDs" do
     expect(described_class.abbrev(:hockey, 999)).to be_nil
     expect(described_class.description(:football, "x")).to be_nil
