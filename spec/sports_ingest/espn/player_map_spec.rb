@@ -33,20 +33,20 @@ RSpec.describe SportsIngest::ESPN::PlayerMap do
 
   # ESPN's team IDs: Vancouver 22, Edmonton 6 (see Teams::Hockey).
   describe "hockey" do
-    it "matches a centre by name, position and team, and keeps ESPN's ID on the ref" do
+    it "matches a center by name, position and team, and keeps ESPN's ID on the ref" do
       match = hockey.match(espn_player(4_000_001, "Elias Pettersson", team_id: 22, position_id: 1))
 
       expect([match.ref.canonical_id, match.reason, match.confidence]).to eq(["8480012", :name_position_team, :medium])
       expect(match.ref.source_id(:espn)).to eq("4000001")
     end
 
-    it "tells a defenceman with the same name apart by position" do
+    it "tells a defenseman with the same name apart by position" do
       match = hockey.match(espn_player(4_000_002, "Elias Pettersson", team_id: 22, position_id: 4))
 
       expect(match.ref.canonical_id).to eq("8483678")
     end
 
-    it "treats a winger as a forward, so it matches a centre on the same team" do
+    it "treats a winger as a forward, so it matches a center on the same team" do
       match = hockey.match(espn_player(4_000_003, "Connor McDavid", team_id: 6, position_id: 3))
 
       expect(match.ref.canonical_id).to eq("8478402")

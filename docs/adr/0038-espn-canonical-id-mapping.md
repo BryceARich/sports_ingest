@@ -32,7 +32,7 @@ for football. Two different mechanisms are already built for the two sports:
 - **Dependencies:** the map takes the matcher or table as an argument. It doesn't load nflverse or
   the NHL, so `require "sports_ingest/espn"` stays free of other sources.
 - **Position numbers** for hockey: 1 C, 2 LW, 3 RW, 4 D, 5 G. The matcher only compares forward,
-  defence and goalie, so the forward spellings don't need to be exact.
+  defense and goalie, so the forward spellings don't need to be exact.
 
 ## Alternatives considered
 
@@ -56,7 +56,7 @@ for football. Two different mechanisms are already built for the two sports:
 - Free agents (`proTeamId` 0) match only on name, and only when the name is unique among the known
   players, because tier 3 needs a team.
 - The ESPN position numbers are not yet checked against a live payload. A wrong number can make
-  tier 3 pick the wrong namesake on the same team (a defenceman and a forward share a name), so
+  tier 3 pick the wrong namesake on the same team (a defenseman and a forward share a name), so
   the first live run should check a known pair before the numbers are trusted.
 - The acceptance criterion (over 98% of rostered players mapped automatically) is measured against
   live rosters, which this change's offline specs can't do. Run it against a real league before
