@@ -20,6 +20,10 @@ RSpec.describe SportsIngest::ESPN::Read::StatIds do
     expect(described_class.description(:hockey, "25")).to eq("Shifts")
   end
 
+  it "names the hockey win percentage ID, checked against NHL goalie game logs (M4-09)" do
+    expect(described_class.abbrev(:hockey, 12)).to eq("W%")
+  end
+
   it "returns nil for unknown IDs" do
     expect(described_class.abbrev(:hockey, 999)).to be_nil
     expect(described_class.description(:football, "x")).to be_nil

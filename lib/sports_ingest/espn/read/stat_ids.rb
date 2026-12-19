@@ -116,6 +116,7 @@ module SportsIngest
           9 => {abbrev: "OTL", name: "Overtime losses"},
           10 => {abbrev: "GAA", name: "Goals-against average"},
           11 => {abbrev: "SV%", name: "Save percentage"},
+          12 => {abbrev: "W%", name: "Win percentage (wins over decisions: W, L, OTL)"},
           13 => {abbrev: "G", name: "Goals"},
           14 => {abbrev: "A", name: "Assists"},
           15 => {abbrev: "+/-", name: "Plus/minus"},
