@@ -201,8 +201,9 @@ Checked 2026-11-23 against the live endpoint, reading only the response's shape 
   percent-encoded in the path (`%7B…%7D`). Checked 2026-12-19 in a signed-in browser: 200, with the
   account's leagues under `preferences`. Challenge entries are also there, with another `type.id`.
   Third-party code reports that no cookie is needed; the client sends none.
-- **Unverified:** ESPN's `gameId` for each sport. The code assumes football 1 and hockey 4. The
-  check saw both IDs but didn't say which is which. Confirm before relying on the sport filter.
+- **Inferred:** ESPN's `gameId` for each sport. The code assumes football 1 and hockey 4: a
+  football league open in the browser had gameId 1, and the NFL/NHL counts split 2/2 across the two
+  IDs. Not checked against an ESPN document.
 - **No team count:** the payload has none, so `size` comes from `LeagueSettings` for each league.
 - **Secret:** the SWID is redacted from error messages and `HTTPError#url`. The raw cache file
   stores the response URL, which includes it (ADR 0134).

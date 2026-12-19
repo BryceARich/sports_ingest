@@ -30,9 +30,9 @@ module SportsIngest
         # The fan payload's +type.id+ for a fantasy league (a challenge entry has another).
         FANTASY_LEAGUE_TYPE_ID = 9
 
-        # ESPN's +gameId+ for each game. UNVERIFIED: the values come from the 2026-12-19
-        # investigation of ESPN's pages (issue #134), which saw gameId 1 and 4 but did not confirm
-        # which is which. Check against a known league before relying on them.
+        # ESPN's +gameId+ for each game. Inferred, not documented: on 2026-12-19 a football league
+        # open in the browser had gameId 1, and the account's NFL and NHL counts split 2/2 across
+        # gameIds 1 and 4 (issue #134). Confirm against an ESPN document if one turns up.
         GAME_IDS = {football: 1, hockey: 4}.freeze
 
         # The source recorded on errors and used for the cache TTL.

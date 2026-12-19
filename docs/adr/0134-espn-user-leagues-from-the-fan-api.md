@@ -26,8 +26,9 @@ see it.
 - **The SWID is redacted from every error.** The percent-encoded and raw forms are replaced with
   `<SWID>` in error messages and in `HTTPError#url`, and the original error is not kept as `cause`.
   Parse errors are redacted too, since a body that isn't JSON can carry the SWID in its snippet.
-- **`GAME_IDS`** maps `:football` to ESPN gameId 1 and `:hockey` to 4. **This is unverified:** the
-  investigation saw gameIds 1 and 4 but didn't confirm which is which.
+- **`GAME_IDS`** maps `:football` to ESPN gameId 1 and `:hockey` to 4. This is inferred, not
+  documented: a football league open in the browser had gameId 1, and the NFL/NHL counts split 2/2
+  across gameIds 1 and 4.
 
 ## Alternatives considered
 
