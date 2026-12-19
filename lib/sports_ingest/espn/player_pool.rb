@@ -62,6 +62,7 @@ module SportsIngest
         @processed = processed
         @today = today
         @responses = {}
+        @payloads = {}
         @season_rows = {}
       end
 
@@ -154,10 +155,12 @@ module SportsIngest
         @season_rows[[id, source]] ||= load_season(year, id, source)
       end
 
-      # Parses the season's payload for +source+ and saves it to the processed cache (if given).
+      # Parses the season's payload (once per season, shared by both stat sources) for +source+ and
+      # saves the rows to the processed cache (if given).
       def load_season(year, id, source)
         response = (@responses[id] ||= fetch(year, id))
-        rows = parse_players(@client.parse(response), id, year, source)
+        payload = (@payloads[id] ||= @client.parse(response))
+        rows = parse_players(payload, id, year, source)
         @processed&.write("espn/player_stats/#{game}/#{id}/#{source}", rows, source: Client::SOURCE,
           fetched_at: response.fetched_at, model: PlayerStats)
         rows

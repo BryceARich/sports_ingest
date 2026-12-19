@@ -195,8 +195,9 @@ RSpec.describe SportsIngest::ESPN::PlayerPool do
       expect(a_request(:get, "#{hockey}/seasons/2026/players?view=kona_player_info")).not_to have_been_made
     end
 
-    it "shares one upstream request per season with actual_stats" do
+    it "shares one upstream request and one parse per season with actual_stats" do
       stub_pool(hockey, 2027, [player])
+      allow(client).to receive(:parse).and_call_original
 
       actual = pool.actual_stats(seasons: [2026])
       projected = pool.projected_stats(seasons: [2026])
@@ -204,6 +205,7 @@ RSpec.describe SportsIngest::ESPN::PlayerPool do
       expect(actual.first.stats).to eq({"13" => 1.0, "25" => 12.0})
       expect(projected.first.stats).to eq({"25" => 30.0})
       expect(a_request(:get, "#{hockey}/seasons/2027/players?view=kona_player_info")).to have_been_made.once
+      expect(client).to have_received(:parse).once
     end
 
     it "skips a player with no projection row" do
