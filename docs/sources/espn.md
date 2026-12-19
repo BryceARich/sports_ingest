@@ -120,12 +120,30 @@ ESPN doesn't publish them. `ESPN::Read::StatIds` and `ESPN::Read::LineupSlots` l
 - **Hockey stat IDs:** McDavid, Celebrini, Makar, Kucherov and Vasilevskiy's 2025-26 totals
   matched to `api-web.nhle.com` and the stats REST API. 8 and 26 are seconds; 27 is seconds per
   game.
+- **Hockey 25 is shifts (M4-09, checked 2026-12-19):** ESPN's 2025-26 season totals (`seasons/2026`,
+  all 1,738 players) against NHL `club-stats/{team}/20252026/2` for all 32 teams. For 850 skaters
+  matched to one NHL row by name, 25 equals `avgShiftsPerGame` × `gamesPlayed` (rounded) for 834;
+  the other 16 are within 20 shifts, unexplained. Named `SHFT`.
 - **Inferred, not matched:** football 121, 122 and 131 (points-allowed 18-21, 22-27 and yards
   allowed 300-349) fill the gaps between matched tiers.
 - **Slots:** player `eligibleSlots` by position, and the default `lineupSlotCounts`. Hockey 3 is
   `F` (ESPN's default is 9 F, 5 D, 2 G, 1 UTIL). Football 1, 19, 22, 24 and 25 (25 shows up on
   2026 rookies) are unknown.
-- **Seen but unnamed:** hockey 5, 12, 25, 34; football 5-18, 27-38, 40, 45-52, 54-61, 65-71,
+- **Hockey checked and left unnamed (M4-09, 2026-12-19):**
+  - **34** equals `30` (games played) in all 942 skater rows, so it may be a copy of GP; its own
+    meaning is unconfirmed.
+  - **5** appears in none of the 2025-26 season totals.
+  - **12 is win percentage: wins ÷ decisions (W + L + OTL)** (M4-09, 2026-12-19). Checked against
+    every goalie's 2025-26 game log (`api-web.nhle.com/v1/player/{id}/game-log/20252026/2`, `decision`
+    field): all 94 goalies match exactly. Wins ÷ games played and wins ÷ games started did not match.
+    Named `W%`. The denominator counts overtime losses, and it is not limited to relief appearances.
+- **Football checked against nflverse 2025 (M4-09, 2026-12-19):** ESPN's 2025 season totals for
+  1,719 players matched to nflverse `stats_player_reg_2025.csv` by `espn_id`. Only exact or
+  rounding-level agreement names an ID. The best single nflverse column for each unnamed ID is below
+  the bar (e.g. 59 vs `receiving_yards_after_catch` 446 of 453 rows, but not exact; 211 vs
+  `passing_first_downs` 84%). Football 58 (`targets`, 488 of 492 rows) and 68 (`fumbles_total`,
+  242 of 243) agree with their existing names. No other football ID is named this round.
+- **Seen but unnamed:** hockey 5, 34; football 5-18, 27-38, 40, 45-52, 54-61, 65-71,
   155-186, 211-234 and others. Name them only after checking.
 
 The `X-Fantasy-Filter` header is JSON, e.g. `{"players":{"limit":50}}`. Build it with
