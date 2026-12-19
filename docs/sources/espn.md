@@ -70,6 +70,7 @@ Base: `https://lm-api-reads.fantasy.espn.com/apis/v3/games/{game}`, where `game`
 |---|---|---|
 | `/seasons/{year}` | game metadata for the season | M4-01 |
 | `/seasons/{year}/segments/0/leagues/{leagueId}?view=...` | a league, shaped by `view` | M4-02, M4-05, M4-06 |
+| `fan.api.espn.com/apis/v2/fans/{SWID}?featureFlags=fantasy` (other host) | the account's leagues: `preferences[]` with `type.id` 9, the ID in `metaData.entry.groups[0].groupId` | M4-11 (`ESPN::Read::Leagues`, ADR 0134) |
 | `/seasons/{year}/players?view=kona_player_info` | the player pool, filtered by `X-Fantasy-Filter` | M4-03 (`PlayerPool`), M4-04 |
 | `/leagueHistory/{leagueId}?seasonId={year}` | past seasons of a league | M4-05 |
 | `/seasons/{year}/segments/0/leaguedefaults/{n}?view=mSettings` | ESPN's default settings for a league type, public (`ffl` 1 = standard, 3 = PPR; `fhl` 1 = points, 3 = H2H categories) | M4-02 (checking IDs only) |
@@ -190,6 +191,22 @@ Checked 2026-11-23 against the live endpoint, reading only the response's shape 
 - **Football:** the ID maps through `Nflverse::IdMap#gsis_id(source: :espn, …)`.
 - **Not verified live:** the acceptance criterion (over 98% mapped automatically) needs a real
   league's rosters, which the offline specs don't have.
+
+## An account's leagues (M4-11)
+
+`SportsIngest::ESPN::Read::Leagues.new(game: :football).fetch(season: 2026)` returns
+`[{league_id:, name:, size:}]` for the account in `SPORTS_INGEST_ESPN_SWID`.
+
+- **Endpoint:** `https://fan.api.espn.com/apis/v2/fans/{SWID}?featureFlags=fantasy`, with the SWID
+  percent-encoded in the path (`%7B…%7D`). Checked 2026-12-19 in a signed-in browser: 200, with the
+  account's leagues under `preferences`. Challenge entries are also there, with another `type.id`.
+  Third-party code reports that no cookie is needed; the client sends none.
+- **Inferred:** ESPN's `gameId` for each sport. The code assumes football 1 and hockey 4: a
+  football league open in the browser had gameId 1, and the NFL/NHL counts split 2/2 across the two
+  IDs. Not checked against an ESPN document.
+- **No team count:** the payload has none, so `size` comes from `LeagueSettings` for each league.
+- **Secret:** the SWID is redacted from error messages and `HTTPError#url`. The raw cache file
+  stores the response URL, which includes it (ADR 0134).
 
 ## Auth
 

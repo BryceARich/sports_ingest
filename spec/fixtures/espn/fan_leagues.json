@@ -1,0 +1,42 @@
+{
+  "id": "00000000-0000-0000-0000-000000000000",
+  "preferences": [
+    {
+      "id": 1,
+      "type": {"id": 9, "name": "Fantasy League Manager", "code": "fantasyLeague"},
+      "metaData": {
+        "entry": {
+          "name": "Invented Football League",
+          "seasonId": 2026,
+          "gameId": 1,
+          "groups": [{"groupId": 12345, "groupName": "Invented Football League", "groupManager": true}]
+        }
+      }
+    },
+    {
+      "id": 2,
+      "type": {"id": 9, "name": "Fantasy League Manager", "code": "fantasyLeague"},
+      "metaData": {
+        "entry": {
+          "name": "Invented Hockey League",
+          "seasonId": 2027,
+          "gameId": 4,
+          "groups": [{"groupId": 67890, "groupName": "Invented Hockey League", "groupManager": false}]
+        }
+      }
+    },
+    {
+      "id": 3,
+      "type": {"id": 2, "name": "Challenge Entry", "code": "challengeEntry"},
+      "metaData": {
+        "entry": {
+          "name": "Invented Bracket",
+          "seasonId": 2026,
+          "gameId": 1,
+          "groups": [{"groupId": 999, "groupName": "Invented Bracket"}]
+        }
+      }
+    }
+  ],
+  "fantasyData": {"totalFantasyLeagues": 2}
+}
