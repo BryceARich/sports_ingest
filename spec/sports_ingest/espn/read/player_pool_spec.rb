@@ -2,7 +2,7 @@
 
 require "sports_ingest/espn"
 
-RSpec.describe SportsIngest::ESPN::PlayerPool do
+RSpec.describe SportsIngest::ESPN::Read::PlayerPool do
   subject(:pool) { described_class.new(game: :hockey, client: client, today: Date.new(2026, 11, 23)) }
 
   let(:config) { SportsIngest::Configuration.new(env: {}).tap { |c| c.raw_cache = :off } }
@@ -10,7 +10,7 @@ RSpec.describe SportsIngest::ESPN::PlayerPool do
   let(:http) do
     SportsIngest::HTTP::Client.new(source: :espn, rate_limiter: limiter, max_retries: 0, configuration: config)
   end
-  let(:client) { SportsIngest::ESPN::Client.new(game: :hockey, http: http, configuration: config) }
+  let(:client) { SportsIngest::ESPN::Read::Client.new(game: :hockey, http: http, configuration: config) }
   let(:json) { {"Content-Type" => "application/json;charset=utf-8"} }
   let(:hockey) { "https://lm-api-reads.fantasy.espn.com/apis/v3/games/fhl" }
   let(:football) { "https://lm-api-reads.fantasy.espn.com/apis/v3/games/ffl" }
@@ -71,7 +71,7 @@ RSpec.describe SportsIngest::ESPN::PlayerPool do
     end
 
     it "loads football's last three seasons under the same start years" do
-      football_client = SportsIngest::ESPN::Client.new(game: :football, http: http, configuration: config)
+      football_client = SportsIngest::ESPN::Read::Client.new(game: :football, http: http, configuration: config)
       football_pool = described_class.new(game: :football, client: football_client, today: Date.new(2026, 11, 23))
       %w[2024 2025 2026].each { stub_pool(football, it, []) }
 
@@ -171,7 +171,7 @@ RSpec.describe SportsIngest::ESPN::PlayerPool do
         .actual_stats(seasons: [2026])
 
       expect(processed).to have_received(:write).with("espn/player_stats/hockey/2027/actual", anything,
-        source: :espn, fetched_at: anything, model: SportsIngest::ESPN::PlayerStats)
+        source: :espn, fetched_at: anything, model: SportsIngest::ESPN::Read::PlayerStats)
     end
   end
 
@@ -230,7 +230,7 @@ RSpec.describe SportsIngest::ESPN::PlayerPool do
         .projected_stats(seasons: [2026])
 
       expect(processed).to have_received(:write).with("espn/player_stats/hockey/2027/projected", anything,
-        source: :espn, fetched_at: anything, model: SportsIngest::ESPN::PlayerStats)
+        source: :espn, fetched_at: anything, model: SportsIngest::ESPN::Read::PlayerStats)
     end
   end
 end

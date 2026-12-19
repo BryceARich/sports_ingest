@@ -2,7 +2,7 @@
 
 require "sports_ingest/espn"
 
-RSpec.describe SportsIngest::ESPN::LineupSlots do
+RSpec.describe SportsIngest::ESPN::Read::LineupSlots do
   it "names slots per sport" do
     expect(described_class.name_for(:football, 23)).to eq("FLEX")
     expect(described_class.name_for(:ffl, "16")).to eq("D/ST")

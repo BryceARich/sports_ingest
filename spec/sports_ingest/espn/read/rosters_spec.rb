@@ -2,7 +2,7 @@
 
 require "sports_ingest/espn"
 
-RSpec.describe SportsIngest::ESPN::Rosters do
+RSpec.describe SportsIngest::ESPN::Read::Rosters do
   subject(:rosters) { described_class.new(client: client, processed: processed) }
 
   let(:config) { SportsIngest::Configuration.new(env: {}).tap { |c| c.raw_cache = :off } }
@@ -10,7 +10,7 @@ RSpec.describe SportsIngest::ESPN::Rosters do
   let(:http) do
     SportsIngest::HTTP::Client.new(source: :espn, rate_limiter: limiter, max_retries: 0, configuration: config)
   end
-  let(:client) { SportsIngest::ESPN::Client.new(game: :hockey, http: http, configuration: config) }
+  let(:client) { SportsIngest::ESPN::Read::Client.new(game: :hockey, http: http, configuration: config) }
   let(:processed) { SportsIngest::Cache::Processed.new(store: SportsIngest::Cache::MemoryStore.new) }
   let(:league_url) { "https://lm-api-reads.fantasy.espn.com/apis/v3/games/fhl/seasons/2027/segments/0/leagues/12345" }
   let(:requested_url) { "#{league_url}?view=mTeam&view=mRoster" }
@@ -58,7 +58,7 @@ RSpec.describe SportsIngest::ESPN::Rosters do
     it "returns a FantasyTeam per team, in ESPN's order" do
       teams = rosters.fetch(12_345, season: 2027)
 
-      expect(teams).to all(be_a(SportsIngest::ESPN::FantasyTeam))
+      expect(teams).to all(be_a(SportsIngest::ESPN::Read::FantasyTeam))
       expect(teams.map(&:id)).to eq([1, 2])
       expect(teams.first.name).to eq("Sample Rays")
       expect(teams.first.abbrev).to eq("SMP")
@@ -72,7 +72,7 @@ RSpec.describe SportsIngest::ESPN::Rosters do
     it "maps roster entries, with the real team's tri-code from the Teams table" do
       entry = rosters.fetch(12_345, season: 2027).first.entries.first
 
-      expect(entry).to be_a(SportsIngest::ESPN::RosterEntry)
+      expect(entry).to be_a(SportsIngest::ESPN::Read::RosterEntry)
       expect(entry.player_id).to eq(4_001)
       expect(entry.full_name).to eq("Sample Winger")
       expect(entry.lineup_slot_id).to eq(0)
@@ -97,7 +97,7 @@ RSpec.describe SportsIngest::ESPN::Rosters do
     it "writes the teams to the processed cache, keyed by league and season" do
       rosters.fetch(12_345, season: 2027)
 
-      entry = processed.read("espn/fhl/leagues/12345/2027/teams", model: SportsIngest::ESPN::FantasyTeam)
+      entry = processed.read("espn/fhl/leagues/12345/2027/teams", model: SportsIngest::ESPN::Read::FantasyTeam)
       expect(entry.models.map(&:id)).to eq([1, 2])
       expect(entry.models.first.entries.first.pro_team).to eq(SportsIngest::Teams.find_by_source_id(:espn, 20).tri_code)
     end
