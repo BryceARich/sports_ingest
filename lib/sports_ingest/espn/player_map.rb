@@ -57,7 +57,7 @@ module SportsIngest
       # Resolves one ESPN player.
       #
       # @param player [#player_id, #full_name, #pro_team_id, #default_position_id] an
-      #   {PlayerStats} or {RosterEntry}; +pro_team_id+ and +default_position_id+ may be +nil+
+      #   {Read::PlayerStats} or {Read::RosterEntry}; +pro_team_id+ and +default_position_id+ may be +nil+
       # @return [Identity::Match] matched (with ESPN's ID on the ref) or unmatched; an unmatched
       #   result says why in +detail+
       # @raise [ArgumentError] if the matcher rejects the record (for example a name with no letters)
