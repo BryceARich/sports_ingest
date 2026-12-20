@@ -201,6 +201,9 @@ Checked 2026-11-23 against the live endpoint, reading only the response's shape 
   football totals as full-season numbers.
 - **Player limit ignored:** `players.limit` in `X-Fantasy-Filter` returns the whole pool on this view
   (checked 2026-12-18: a limit of 2 returned 8,326 players).
+- **No filter header means 50 players (#142, checked 2026-12-20).** With no `X-Fantasy-Filter`, ESPN
+  sends only 50 players (fhl 2026 and 2027, ffl 2025). Any filter, even `{"players":{}}`, returns the
+  whole pool (1,738, 8,327 and 2,876 players). `PlayerPool` sends `{"players":{}}`.
 
 ## Player IDs (M4-07)
 

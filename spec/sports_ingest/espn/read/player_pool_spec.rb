@@ -120,12 +120,12 @@ RSpec.describe SportsIngest::ESPN::Read::PlayerPool do
       expect(a_request(:get, "#{hockey}/seasons/2027/players?view=kona_player_info")).to have_been_made.once
     end
 
-    it "sends no X-Fantasy-Filter, even when limit: is given, because ESPN ignores it here" do
+    it "sends an empty players filter, without limit:, since ESPN sends 50 players with no filter (#142)" do
       stub_pool(hockey, 2027, [])
 
       pool.actual_stats(seasons: [2026], limit: 50)
       expect(a_request(:get, "#{hockey}/seasons/2027/players?view=kona_player_info")
-        .with { |req| req.headers.keys.none? { it.casecmp?("X-Fantasy-Filter") } }).to have_been_made.once
+        .with(headers: {"X-Fantasy-Filter" => '{"players":{}}'})).to have_been_made.once
     end
 
     it "rejects a negative offset before any request" do
@@ -133,12 +133,12 @@ RSpec.describe SportsIngest::ESPN::Read::PlayerPool do
       expect(a_request(:any, /espn/)).not_to have_been_made
     end
 
-    it "sends no filter when no limit is given" do
+    it "sends the empty players filter when no limit is given" do
       stub_pool(hockey, 2027, [])
 
       pool.actual_stats(seasons: [2026])
       expect(a_request(:get, "#{hockey}/seasons/2027/players?view=kona_player_info")
-        .with { |req| req.headers.keys.none? { it.casecmp?("X-Fantasy-Filter") } }).to have_been_made.once
+        .with(headers: {"X-Fantasy-Filter" => '{"players":{}}'})).to have_been_made.once
     end
 
     it "raises a clear NotFound when ESPN keeps no data for a season" do

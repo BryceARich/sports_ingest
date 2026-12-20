@@ -32,10 +32,12 @@ Both were checked against the live endpoint on 2026-11-23, reading only the resp
 - **Season IDs and current season are per game**: hockey ESPN ID = start year + 1, rolling over in
   October; football ESPN ID = start year, rolling over in August (training camps).
 - **A 404 on a season raises `NotFound`** that names the season and the ESPN season ID.
-- **Paging happens in memory.** ESPN ignores the `players.limit` filter on `kona_player_info` (a limit of
-  2 still returned all 8,326 players), so no filter is sent. Each season is fetched whole, once, and kept
-  on the pool instance; `limit:` and `offset:` slice that copy per season. A new pool fetches again, and the
-  raw cache (ADR 0009, 900 s for ESPN) serves repeats within its TTL.
+- **Paging happens in memory.** ESPN ignores the `players.limit` filter on `kona_player_info` (a limit
+  of 2 still returned all 8,326 players), so no limit is sent. (Amended for #142: ESPN sends only 50
+  players when there's no filter header at all, so an empty `{"players":{}}` filter is sent.) Each
+  season is fetched whole, once, and kept on the pool instance; `limit:` and `offset:` slice that copy
+  per season. A new pool fetches again, and the raw cache (ADR 0009, 900 s for ESPN) serves repeats
+  within its TTL.
 - **Processed cache** is optional (`processed:`), keyed `espn/player_stats/<game>/<ESPN season ID>/actual`.
 
 ## Alternatives considered
