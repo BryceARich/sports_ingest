@@ -117,6 +117,115 @@ RSpec.describe SportsIngest::ESPN::Read::Client do
     end
   end
 
+  describe "#league_or_history" do
+    # Invented league; ESPN's shapes as checked live on 2026-12-20 (ADR 0137).
+    let(:past_url) { "#{base}/seasons/2017/segments/0/leagues/12345?view=mTeam" }
+    let(:history_url) { "#{base}/leagueHistory/12345" }
+    let(:history_query) { {"view" => "mTeam", "seasonId" => "2017"} }
+    let(:not_found) { {status: 404, headers: json, body: '{"messages":["Not Found"]}'} }
+    let(:entry) { {"id" => 12_345, "seasonId" => 2017, "teams" => [{"id" => 1}]} }
+
+    def stub_history(response)
+      stub_request(:get, history_url).with(query: history_query).to_return(response)
+    end
+
+    it "reads the league endpoint when it has the season, without asking leagueHistory" do
+      stub_request(:get, "#{league_url}?view=mTeam")
+        .to_return(status: 200, headers: json, body: '{"id":12345,"seasonId":2027}')
+
+      payload, response = espn.league_or_history(12_345, season: 2027, views: ["mTeam"])
+
+      expect(payload).to include("seasonId" => 2027)
+      expect(response.fetched_at).to be_a(Time)
+      expect(a_request(:get, /leagueHistory/)).not_to have_been_made
+    end
+
+    it "falls back to leagueHistory when the league endpoint has no such season" do
+      stub_request(:get, past_url).to_return(not_found)
+      stub_history(status: 200, headers: json, body: [entry].to_json)
+
+      payload, response = espn.league_or_history(12_345, season: 2017, views: ["mTeam"])
+
+      expect(payload).to eq(entry)
+      expect(response.url).to include("leagueHistory")
+    end
+
+    it "falls back to leagueHistory when the league endpoint refuses the season" do
+      stub_request(:get, past_url).to_return(unauthorized)
+      stub_history(status: 200, headers: json, body: [entry].to_json)
+
+      expect(espn.league_or_history(12_345, season: 2017, views: ["mTeam"]).first).to eq(entry)
+    end
+
+    it "takes the entry for the season asked for" do
+      stub_request(:get, past_url).to_return(not_found)
+      stub_history(status: 200, headers: json, body: [entry.merge("seasonId" => 2016), entry].to_json)
+
+      expect(espn.league_or_history(12_345, season: 2017, views: ["mTeam"]).first["seasonId"]).to eq(2017)
+    end
+
+    it "raises NotFound naming the league, game and season when neither endpoint has it" do
+      stub_request(:get, past_url).to_return(not_found)
+      stub_history(not_found)
+
+      expect { espn.league_or_history(12_345, season: 2017, views: ["mTeam"]) }
+        .to raise_error(SportsIngest::NotFound, /ESPN hockey league 12345 has no season 2017/) { |e|
+          expect(e.source).to eq(:espn)
+        }
+    end
+
+    it "raises NotFound when leagueHistory has no entry for the season" do
+      stub_request(:get, past_url).to_return(not_found)
+      stub_history(status: 200, headers: json, body: "[]")
+
+      expect { espn.league_or_history(12_345, season: 2017, views: ["mTeam"]) }
+        .to raise_error(SportsIngest::NotFound, /has no season 2017/)
+    end
+
+    it "names football in the NotFound message for a football client" do
+      football = described_class.new(game: :football, http: http, configuration: config)
+      football_base = "https://lm-api-reads.fantasy.espn.com/apis/v3/games/ffl"
+      stub_request(:get, "#{football_base}/seasons/2017/segments/0/leagues/12345?view=mTeam").to_return(not_found)
+      stub_request(:get, "#{football_base}/leagueHistory/12345").with(query: history_query).to_return(not_found)
+
+      expect { football.league_or_history(12_345, season: 2017, views: ["mTeam"]) }
+        .to raise_error(SportsIngest::NotFound, /ESPN football league 12345 has no season 2017/)
+    end
+
+    it "raises the league endpoint's AuthError when leagueHistory doesn't have the season either" do
+      with_cookies
+      stub_request(:get, past_url).to_return(unauthorized)
+      stub_history(not_found)
+
+      expect { espn.league_or_history(12_345, season: 2017, views: ["mTeam"]) }
+        .to raise_error(SportsIngest::AuthError, /rejected the espn_s2/) { |e|
+          expect(e.message).not_to include("s2-value", "SWID-VALUE")
+        }
+    end
+
+    it "raises SourceChangedError when leagueHistory isn't an array" do
+      stub_request(:get, past_url).to_return(not_found)
+      stub_history(status: 200, headers: json, body: entry.to_json)
+
+      expect { espn.league_or_history(12_345, season: 2017, views: ["mTeam"]) }
+        .to raise_error(SportsIngest::SourceChangedError, /should be a JSON array/)
+    end
+
+    it "keeps the cookies out of a NotFound message" do
+      with_cookies
+      stub_request(:get, past_url).to_return(not_found)
+      stub_history(not_found)
+
+      expect { espn.league_or_history(12_345, season: 2017, views: ["mTeam"]) }
+        .to raise_error(SportsIngest::NotFound) { |e| expect(e.message).not_to include("s2-value", "SWID-VALUE") }
+    end
+
+    it "rejects a league or season that isn't a positive Integer" do
+      expect { espn.league_or_history("12345", season: 2017) }.to raise_error(ArgumentError, /league_id/)
+      expect { espn.league_or_history(12_345, season: 0) }.to raise_error(ArgumentError, /season/)
+    end
+  end
+
   describe "#get_json" do
     it "raises ParseError for a body that isn't JSON" do
       stub_request(:get, "#{base}/seasons/2027").to_return(status: 200, body: "<html>sign in</html>")

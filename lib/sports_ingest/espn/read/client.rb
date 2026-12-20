@@ -84,6 +84,38 @@ module SportsIngest
           get_json(path, views: views, filter: filter)
         end
 
+        # A league for one season, from the league endpoint or, when that has no such season or
+        # refuses it, from +leagueHistory+ (ADR 0137 in
+        # +docs/adr/0137-espn-past-seasons-fall-back-to-league-history.md+).
+        #
+        # The league endpoint serves every season from 2018 on; +leagueHistory+ serves past seasons
+        # (earlier ones too) but not the current one. Both payloads have the same shape, except that
+        # +leagueHistory+ roster entries have a +null+ +acquisitionType+.
+        #
+        # @param league_id [Integer] the ID in the league's URL (+leagueId=+)
+        # @param season [Integer] ESPN's season ID, as in {#season}
+        # @param views [Array<String>] +view=+ values, such as +mSettings+ or +mRoster+
+        # @return [Array(Hash, HTTP::Response)] the league's parsed JSON and the response it came
+        #   from, for its +fetched_at+
+        # @raise [ArgumentError] if +league_id+ or +season+ isn't a positive Integer
+        # @raise [NotFound] if neither endpoint has the league for +season+
+        # @raise [AuthError] if the league endpoint refused it and +leagueHistory+ didn't serve it
+        # @raise [SourceChangedError] if +leagueHistory+ isn't a JSON array
+        # @raise [HTTPError, ParseError] as {#get} and {#parse} do
+        # @example A 2025-26 hockey league's settings
+        #   payload, _response = espn.league_or_history(12_345, season: 2026, views: ["mSettings"])
+        def league_or_history(league_id, season:, views: [])
+          league_id = positive_integer(league_id, "league_id")
+          season = positive_integer(season, "season")
+          begin
+            response = get("seasons/#{season}/segments/0/leagues/#{league_id}", views: views)
+            return [parse(response), response]
+          rescue NotFound, AuthError => e
+            league_error = e
+          end
+          league_history(league_id, season, views, league_error)
+        end
+
         # Fetches a path under this game and parses the JSON body.
         #
         # @param path [String] the path after +/games/{game}/+, e.g. +"seasons/2027/players"+
@@ -155,6 +187,33 @@ module SportsIngest
 
         def configuration
           @configuration || SportsIngest.configuration
+        end
+
+        # The entry for +season+ in +leagueHistory+. When history has none, the league endpoint's
+        # AuthError wins (the cookies are the likelier cause); otherwise the season doesn't exist.
+        def league_history(league_id, season, views, league_error)
+          begin
+            response = get("leagueHistory/#{league_id}", views: views, params: {"seasonId" => season})
+          rescue NotFound
+            raise no_season(league_id, season, league_error)
+          end
+          entries = parse(response)
+          unless entries.is_a?(Array)
+            raise SourceChangedError.new("leagueHistory should be a JSON array, got #{entries.class}", source: SOURCE)
+          end
+
+          entry = entries.find { |league| league.is_a?(Hash) && league["seasonId"] == season }
+          return [entry, response] if entry
+
+          raise no_season(league_id, season, league_error)
+        end
+
+        def no_season(league_id, season, league_error)
+          return league_error if league_error.is_a?(AuthError)
+
+          sport = (game == "fhl") ? "hockey" : "football"
+          NotFound.new("ESPN #{sport} league #{league_id} has no season #{season} (neither the league " \
+            "nor its leagueHistory has it)", source: SOURCE)
         end
 
         def credentials?

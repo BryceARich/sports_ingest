@@ -43,18 +43,19 @@ module SportsIngest
           @client = client || Client.new(game: game)
         end
 
-        # Fetches and parses a league's settings.
+        # Fetches and parses a league's settings, for the current season or any past season the
+        # league played (through +leagueHistory+ when the league endpoint lacks it, ADR 0137).
         #
         # @param league_id [Integer] the ID in the league's URL (+leagueId=+)
         # @param season [Integer] ESPN's season ID: the year a football season starts, the year a
         #   hockey season ends
         # @return [Hash{Symbol => Object}] the settings, as described on the class
         # @raise [AuthError] if the league is private and the cookies are missing or rejected
-        # @raise [NotFound] if there's no such league
+        # @raise [NotFound] if there's no such league, or it didn't play +season+
         # @raise [SourceChangedError] if the payload isn't shaped as expected
-        # @raise [ArgumentError, HTTPError, ParseError] as {Client#league} does
+        # @raise [ArgumentError, HTTPError, ParseError] as {Client#league_or_history} does
         def fetch(league_id, season:)
-          parse(client.league(league_id, season: season, views: VIEWS))
+          parse(client.league_or_history(league_id, season: season, views: VIEWS).first)
         end
 
         # Maps an +mSettings+ + +mTeam+ payload to the settings Hash.

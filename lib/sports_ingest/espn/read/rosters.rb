@@ -22,23 +22,23 @@ module SportsIngest
           @processed = processed
         end
 
-        # One league's teams with their rosters.
+        # One league's teams with their rosters, for the current season or any past season the
+        # league played (through +leagueHistory+ when the league endpoint lacks it, ADR 0137).
+        # Past seasons give end-of-season rosters; from +leagueHistory+, +acquisition_type+ is +nil+.
         #
         # @param league_id [Integer] the ID in the league's URL
         # @param season [Integer] ESPN's season ID, as in {Client#season}
         # @return [Array<FantasyTeam>] in ESPN's order
         # @raise [ArgumentError] if +league_id+ or +season+ isn't a positive Integer
         # @raise [AuthError] if the league is private and the cookies are missing or rejected
-        # @raise [NotFound] if there's no such league
+        # @raise [NotFound] if there's no such league, or it didn't play +season+
         # @raise [SourceChangedError] if the payload isn't shaped as expected
-        # @raise [HTTPError, ParseError] as {Client#get} does
+        # @raise [HTTPError, ParseError] as {Client#league_or_history} does
         # @example
         #   SportsIngest::ESPN::Read::Rosters.new(client: client).fetch(12_345, season: 2027)
         def fetch(league_id, season:)
-          path = "seasons/#{positive_integer(season, "season")}/segments/0/leagues/" \
-            "#{positive_integer(league_id, "league_id")}"
-          response = @client.get(path, views: VIEWS)
-          teams = parse(@client.parse(response))
+          payload, response = @client.league_or_history(league_id, season: season, views: VIEWS)
+          teams = parse(payload)
           @processed&.write("espn/#{@client.game}/leagues/#{league_id}/#{season}/teams", teams,
             source: Client::SOURCE, fetched_at: response.fetched_at, model: FantasyTeam)
           teams
@@ -96,12 +96,6 @@ module SportsIngest
           return nil unless id.is_a?(Integer) && id.positive?
 
           SportsIngest::Teams.find_by_source_id(:espn, id)&.tri_code
-        end
-
-        def positive_integer(value, name)
-          return value if value.is_a?(Integer) && value.positive?
-
-          raise ArgumentError, "#{name} must be a positive Integer, got #{value.inspect}"
         end
 
         def changed!(message)
