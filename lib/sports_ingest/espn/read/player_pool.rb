@@ -198,7 +198,18 @@ module SportsIngest
 
           PlayerStats.new(player_id: player_id(player), full_name: player["fullName"],
             pro_team_id: player["proTeamId"], default_position_id: player["defaultPositionId"],
-            game: game, season: year, stats: line_stats(line))
+            eligible_slots: eligible_slots(player), game: game, season: year, stats: line_stats(line))
+        end
+
+        # The season's own eligibility, from the same payload as the stats; slot-ID order, no repeats.
+        def eligible_slots(player)
+          ids = player["eligibleSlots"] || []
+          changed!("a player's \"eligibleSlots\" should be an array, got #{ids.class}") unless ids.is_a?(Array)
+          unless ids.all?(Integer)
+            changed!("a player's \"eligibleSlots\" should hold Integers, got #{ids.inspect[0, 100]}")
+          end
+
+          ids.uniq.sort.map { LineupSlots.name_for(game, it) }
         end
 
         def season_total?(entry, id, source)

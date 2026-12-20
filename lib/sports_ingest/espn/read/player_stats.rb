@@ -14,6 +14,10 @@ module SportsIngest
       #   @return [Integer] ESPN's pro team ID (0 for a free agent); see {PlayerPool}
       # @!attribute [r] default_position_id
       #   @return [Integer] ESPN's position ID, as ESPN numbers them
+      # @!attribute [r] eligible_slots
+      #   @return [Array<String>] the lineup slots ESPN listed the player as eligible for in this
+      #     season's pool, as {LineupSlots} names in slot-ID order, such as
+      #     +["C", "LW", "F", "UTIL", "BE", "IR"]+; +"slot_<id>"+ for an unknown slot, +[]+ if none
       # @!attribute [r] game
       #   @return [Symbol] +:hockey+ or +:football+
       # @!attribute [r] season
@@ -24,9 +28,9 @@ module SportsIngest
       #
       # @example
       #   line = SportsIngest::ESPN::Read::PlayerPool.new(game: :hockey).actual_stats(last: 1).first
-      #   [line.full_name, line.stats]
-      PlayerStats = Model.define(:player_id, :full_name, :pro_team_id, :default_position_id, :game, :season,
-        :stats)
+      #   [line.full_name, line.eligible_slots, line.stats]
+      PlayerStats = Model.define(:player_id, :full_name, :pro_team_id, :default_position_id, :eligible_slots, :game,
+        :season, :stats, schema_version: 2)
     end
   end
 end
