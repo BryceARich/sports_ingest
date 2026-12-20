@@ -17,8 +17,9 @@ module SportsIngest
       #   by the year it ends (2026-27 is 2027) and a football season by the year it starts.
       # - **Errors:** ESPN answers 404 for a season it doesn't keep (hockey before 2008, football
       #   before 2004); that raises {NotFound} naming the season.
-      # - **Paging:** ESPN ignores the pool's +limit+ filter on this view, so every season is fetched
-      #   whole, once, and kept on the pool instance. +limit:+ and +offset:+ slice that copy per season
+      # - **Paging:** ESPN ignores the pool's +limit+ filter on this view, but answers a request with
+      #   no +X-Fantasy-Filter+ with only 50 players, so an empty players filter is sent and every
+      #   season is fetched whole, once, and kept on the pool instance. +limit:+ and +offset:+ slice that copy per season
       #   (ADR 0034). A new pool fetches again; the raw cache (ADR 0009) serves repeats within its TTL.
       # - **Cache:** each season is saved to the processed cache under
       #   +espn/player_stats/<game>/<ESPN season ID>/actual+ when +processed:+ is given.
@@ -43,6 +44,9 @@ module SportsIngest
 
         # ESPN's +statSourceId+ for each kind of season total (ADR 0035).
         STAT_SOURCES = {actual: 0, projected: 1}.freeze
+
+        # The filter that makes ESPN send the whole pool: any +X-Fantasy-Filter+ does (#142).
+        WHOLE_POOL = Filter.players
 
         # The rest of a season-total row's keys in ESPN's +stats+ array.
         SEASON_TOTAL = {"statSplitTypeId" => 0, "scoringPeriodId" => 0}.freeze
@@ -167,9 +171,10 @@ module SportsIngest
           rows
         end
 
-        # Always the whole pool: ESPN ignores the view's limit filter, so none is sent.
+        # Always the whole pool: ESPN ignores the view's limit filter, and sends only 50 players when
+        # there's no filter header at all (#142), so an empty one is sent.
         def fetch(year, id)
-          @client.get("seasons/#{id}/players", views: [VIEW])
+          @client.get("seasons/#{id}/players", views: [VIEW], filter: WHOLE_POOL)
         rescue NotFound
           raise NotFound.new("ESPN has no #{game} data for the #{year} season (ESPN season #{id}); it keeps " \
             "only recent seasons, so ask for fewer", source: Client::SOURCE)
