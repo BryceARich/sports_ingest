@@ -203,6 +203,14 @@ RSpec.describe SportsIngest::ESPN::Read::Client do
         }
     end
 
+    it "raises leagueHistory's AuthError, as the season may be there behind the cookies" do
+      stub_request(:get, past_url).to_return(not_found)
+      stub_history(unauthorized)
+
+      expect { espn.league_or_history(12_345, season: 2017, views: ["mTeam"]) }
+        .to raise_error(SportsIngest::AuthError, /missing: espn_s2, SWID/)
+    end
+
     it "raises SourceChangedError when leagueHistory isn't an array" do
       stub_request(:get, past_url).to_return(not_found)
       stub_history(status: 200, headers: json, body: entry.to_json)

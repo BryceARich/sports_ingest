@@ -99,7 +99,10 @@ module SportsIngest
         #   from, for its +fetched_at+
         # @raise [ArgumentError] if +league_id+ or +season+ isn't a positive Integer
         # @raise [NotFound] if neither endpoint has the league for +season+
-        # @raise [AuthError] if the league endpoint refused it and +leagueHistory+ didn't serve it
+        # @raise [AuthError] if either endpoint refused it and neither served it. A +leagueHistory+
+        #   refusal stays an AuthError even after a 404 from the league endpoint, since history
+        #   needs the cookies and the season may exist there
+        #   (a season before 2018 of a private league, read without cookies)
         # @raise [SourceChangedError] if +leagueHistory+ isn't a JSON array
         # @raise [HTTPError, ParseError] as {#get} and {#parse} do
         # @example A 2025-26 hockey league's settings
