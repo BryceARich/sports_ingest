@@ -15,6 +15,9 @@ module SportsIngest
       #   ESPN puts D/ST points-allowed and yards-allowed tiers here, with 0 in +:scoring+
       # - +:reverse_stat_ids+: stat IDs where lower is better, such as goals-against average
       # - +:roster_slots+: slot => count, for slots with a count above zero
+      # - +:position_limits+: position name ({Positions}) => the most of that position a roster may
+      #   hold, such as +{"G" => 4}+. Positions with no limit (ESPN sends +-1+) are left out; a 0 is
+      #   kept for a known position and dropped for an ID no player has
       # - +:teams+: one Hash per team: +:id+, +:abbrev+, +:name+, +:owners+ (display names)
       #
       # Member IDs (ESPN's +SWID+ values, one of which is the configured cookie) are left out.
@@ -26,6 +29,7 @@ module SportsIngest
       #   # => {"PY" => 0.04, "PTD" => 4.0, "INT" => -2.0, ...}
       #   settings[:scoring_by_slot]["D/ST"][89] # => 5.0
       #   settings[:roster_slots]                # => {"QB" => 1, "RB" => 2, ..., "BE" => 7, "IR" => 1}
+      #   settings[:position_limits]             # => {"QB" => 4, "RB" => 8, "WR" => 8, "TE" => 3, ...}
       class LeagueSettings
         # The views each request asks for.
         VIEWS = %w[mSettings mTeam].freeze
@@ -80,6 +84,7 @@ module SportsIngest
             scoring_by_slot: scoring_by_slot(items),
             reverse_stat_ids: items.select { |item| item["isReverseItem"] }.map { |item| stat_id(item) },
             roster_slots: roster_slots(object(settings, "rosterSettings", "settings")),
+            position_limits: position_limits(settings["rosterSettings"]),
             teams: teams(payload)
           }
         end
@@ -107,6 +112,31 @@ module SportsIngest
           counts.each_with_object({}) do |(slot_id, count), slots|
             slots[slot_name(slot_id)] = count if count.is_a?(Integer) && count.positive?
           end
+        end
+
+        # ESPN keys +positionLimits+ by position ID (not slot ID); a missing object means no limits.
+        # -1 is no limit. 0 is kept for a known position (a league may ban one), and dropped for
+        # IDs no player has, such as football's position 0, which ESPN's defaults send as 0.
+        def position_limits(roster)
+          limits = roster["positionLimits"] || {}
+          changed!("positionLimits should be an object, got #{limits.class}") unless limits.is_a?(Hash)
+
+          limits.each_with_object({}) do |(position_id, limit), named|
+            next unless limit.is_a?(Integer) && !limit.negative?
+            next if limit.zero? && !known_position?(position_id)
+
+            named[position_name(position_id)] = limit
+          end
+        end
+
+        def known_position?(position_id)
+          Positions.for(client.game).key?(Integer(position_id, exception: false))
+        end
+
+        def position_name(position_id)
+          Positions.name_for(client.game, position_id)
+        rescue ArgumentError
+          changed!("a position ID should be an integer, got #{position_id.inspect}")
         end
 
         def teams(payload)

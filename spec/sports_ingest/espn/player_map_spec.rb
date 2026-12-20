@@ -15,7 +15,7 @@ RSpec.describe SportsIngest::ESPN::PlayerMap do
   # ESPN's pool and roster models carry these fields; the map reads only them.
   def espn_player(id, name, team_id: 0, position_id: nil)
     SportsIngest::ESPN::Read::PlayerStats.new(player_id: id, full_name: name, pro_team_id: team_id,
-      default_position_id: position_id, game: :hockey, season: 2026, stats: {})
+      default_position_id: position_id, eligible_slots: [], game: :hockey, season: 2026, stats: {})
   end
 
   # Real NHL players. The two Elias Petterssons share a team, so position has to tell them apart.

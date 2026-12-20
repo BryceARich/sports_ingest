@@ -19,6 +19,7 @@ RSpec.describe SportsIngest::ESPN::Read::PlayerPool do
   let(:player) do
     {
       "id" => 4_000_001, "fullName" => "Test Skater", "proTeamId" => 10, "defaultPositionId" => 3,
+      "eligibleSlots" => [3, 0, 1, 6, 7, 8],
       "stats" => [
         {"seasonId" => 2027, "scoringPeriodId" => 0, "statSourceId" => 0, "statSplitTypeId" => 0,
          "stats" => {"13" => 1.0, "25" => 12.0}, "appliedTotal" => 99.0},
@@ -87,7 +88,43 @@ RSpec.describe SportsIngest::ESPN::Read::PlayerPool do
 
       expect(rows.size).to eq(1)
       expect(rows.first).to have_attributes(player_id: 4_000_001, full_name: "Test Skater", pro_team_id: 10,
-        default_position_id: 3, game: :hockey, season: 2026, stats: {"13" => 1.0, "25" => 12.0})
+        default_position_id: 3, eligible_slots: %w[C LW F UTIL BE IR], game: :hockey, season: 2026,
+        stats: {"13" => 1.0, "25" => 12.0})
+    end
+
+    it "reads each season's eligible slots from that season's own payload" do
+      stub_pool(hockey, 2026, [player.merge("eligibleSlots" => [3, 0, 6, 7, 8],
+        "stats" => player["stats"].map { it.merge("seasonId" => 2026) })])
+      stub_pool(hockey, 2027, [player])
+
+      expect(pool.actual_stats(seasons: [2025, 2026]).map(&:eligible_slots))
+        .to eq([%w[C F UTIL BE IR], %w[C LW F UTIL BE IR]])
+      expect(pool.projected_stats(seasons: [2026]).first.eligible_slots).to eq(%w[C LW F UTIL BE IR])
+    end
+
+    it "gives [] with no eligibleSlots, slot_<id> for an unknown slot, and no repeats" do
+      stub_pool(hockey, 2027, [player.except("eligibleSlots"),
+        player.merge("id" => 4_000_006, "eligibleSlots" => [42, 7, 7])])
+
+      expect(pool.actual_stats(seasons: [2026]).map(&:eligible_slots)).to eq([[], %w[BE slot_42]])
+    end
+
+    it "names football's slots" do
+      football_client = SportsIngest::ESPN::Read::Client.new(game: :football, http: http, configuration: config)
+      football_pool = described_class.new(game: :football, client: football_client, today: Date.new(2026, 11, 23))
+      receiver = player.merge("defaultPositionId" => 3, "eligibleSlots" => [3, 4, 5, 23, 7, 20, 21],
+        "stats" => player["stats"].map { it.merge("seasonId" => 2026) })
+      stub_pool(football, 2026, [receiver])
+
+      expect(football_pool.actual_stats(seasons: [2026]).first.eligible_slots)
+        .to eq(%w[RB/WR WR WR/TE OP BE IR FLEX])
+    end
+
+    it "raises SourceChangedError when eligibleSlots isn't an array of Integers" do
+      stub_pool(hockey, 2027, [player.merge("eligibleSlots" => "C")])
+
+      expect { pool.actual_stats(seasons: [2026]) }
+        .to raise_error(SportsIngest::SourceChangedError, /eligibleSlots/)
     end
 
     it "skips a player with no season total or an empty one" do

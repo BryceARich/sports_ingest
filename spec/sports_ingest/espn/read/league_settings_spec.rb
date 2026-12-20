@@ -78,6 +78,11 @@ RSpec.describe SportsIngest::ESPN::Read::LeagueSettings do
         .to eq("QB" => 1, "RB" => 2, "WR" => 2, "TE" => 1, "D/ST" => 1, "K" => 1, "BE" => 7, "IR" => 1, "FLEX" => 1)
     end
 
+    it "names the positions with a roster limit, by position ID, leaving out -1 and unused position 0" do
+      expect(league_settings.fetch(12_345, season: 2026)[:position_limits])
+        .to eq("QB" => 4, "RB" => 8, "WR" => 8, "TE" => 3, "K" => 3, "D/ST" => 3)
+    end
+
     it "lists teams with owners' display names and no member IDs" do
       settings = league_settings.fetch(12_345, season: 2026)
 
@@ -129,7 +134,8 @@ RSpec.describe SportsIngest::ESPN::Read::LeagueSettings do
         "settings" => {
           "name" => "Cats", "size" => 0,
           "rosterSettings" => {"lineupSlotCounts" => {"3" => 9, "4" => 5, "5" => 2, "6" => 1, "7" => 5, "8" => 1,
-                                                      "0" => 0, "9" => 2}},
+                                                      "0" => 0, "9" => 2},
+                               "positionLimits" => {"1" => -1, "4" => 0, "5" => 4, "8" => 2}},
           "scoringSettings" => {
             "scoringType" => "H2H_CATEGORY",
             "scoringItems" => [
@@ -149,6 +155,20 @@ RSpec.describe SportsIngest::ESPN::Read::LeagueSettings do
         scoring_by_slot: {}, reverse_stat_ids: [10], teams: [])
       expect(settings[:roster_slots])
         .to eq("F" => 9, "D" => 5, "G" => 2, "UTIL" => 1, "BE" => 5, "IR" => 1, "slot_9" => 2)
+      expect(settings[:position_limits]).to eq("D" => 0, "G" => 4, "position_8" => 2)
+    end
+
+    it "has no position limits when ESPN sends none" do
+      payload["settings"]["rosterSettings"].delete("positionLimits")
+
+      expect(league_settings.parse(payload)[:position_limits]).to eq({})
+    end
+
+    it "raises SourceChangedError for a non-integer position ID" do
+      payload["settings"]["rosterSettings"]["positionLimits"] = {"QB" => 2}
+
+      expect { league_settings.parse(payload) }
+        .to raise_error(SportsIngest::SourceChangedError, /position ID should be an integer/)
     end
 
     it "raises SourceChangedError when settings are missing" do

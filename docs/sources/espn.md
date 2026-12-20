@@ -6,7 +6,7 @@
   ESPN returned 400. A **private** league's 401 was not seen live (none on hand); the client relies
   only on the status.
 - **Client:** `SportsIngest::ESPN::Read::Client` (ADR 0032); filters with `SportsIngest::ESPN::Read::Filter`
-- **League settings:** `SportsIngest::ESPN::Read::LeagueSettings`, `StatIds`, `LineupSlots` (ADR 0033)
+- **League settings:** `SportsIngest::ESPN::Read::LeagueSettings`, `StatIds`, `LineupSlots`, `Positions` (ADR 0033)
 - **Default raw-cache TTL:** 900 seconds (`SPORTS_INGEST_TTL_ESPN`)
 
 ## Usage
@@ -205,13 +205,36 @@ Checked 2026-11-23 against the live endpoint, reading only the response's shape 
   sends only 50 players (fhl 2026 and 2027, ffl 2025). Any filter, even `{"players":{}}`, returns the
   whole pool (1,738, 8,327 and 2,876 players). `PlayerPool` sends `{"players":{}}`.
 
+## Eligible slots and position limits (M4-13)
+
+Checked 2026-12-20 against the public pools (`fhl/seasons/{2026,2027}/players`,
+`ffl/seasons/2026/players`, no cookies), reading only IDs and slot lists.
+
+- **Eligibility is per season.** Each player in a season's pool has `eligibleSlots`, lineup slot IDs
+  (`ESPN::Read::LineupSlots`). `PlayerStats#eligible_slots` reads them from the same payload as
+  the stats, sorted by slot ID. Eligibility changes between seasons (166 hockey players' C/LW/RW/D/G
+  eligibility differs from 2024-25 to 2025-26), so ask for the season you are valuing.
+- **Draft-time or end-of-season can't be told.** The payload has no date or history for `eligibleSlots`, so
+  a past season's list may be what ESPN held at the end of that season, or later. Treat it as ESPN's
+  final word for that season.
+- **Position IDs differ from slot IDs.** `defaultPositionId` and the keys of a league's
+  `settings.rosterSettings.positionLimits` are position IDs (`ESPN::Read::Positions`):
+  - Hockey: 1 C, 2 LW, 3 RW, 4 D, 5 G (every player's `eligibleSlots` agrees: goalies are only slot 5).
+  - Football: 1 QB, 2 RB, 3 WR, 4 TE, 5 K, 7 P, 9 DT, 10 DE, 11 LB, 12 CB, 13 S, 14 HC (team head
+    coach), 15 TQB (team QB), 16 D/ST. Players with -1, 0, 17 or 18 also appear.
+  - Football slots 1 (TQB) and 19 (HC) are where those team entries are eligible; they stay unnamed
+    (`slot_1`, `slot_19`).
+- **No limit is -1.** ESPN's default PPR settings send -1 for most positions and 0 for position 0
+  (which no player has); both are left out of `:position_limits`. A 0 on a real position is kept as
+  a limit of 0. **Unverified:** no league with a 0 on a real position has been seen, so whether ESPN
+  means "none allowed" or "no limit" there is unknown. The default PPR limits are QB 4, RB 8, WR 8, TE 3, K 3, D/ST 3.
+
 ## Player IDs (M4-07)
 
 `SportsIngest::ESPN::PlayerMap` resolves ESPN's `playerId` to the canonical ID (ADR 0038).
 
 - **Hockey:** `proTeamId` maps through `Teams.find_by_source_id(:espn, …)`. `defaultPositionId`
-  is read as 1 C, 2 LW, 3 RW, 4 D, 5 G. **Not yet checked** against a live payload; the M4-07
-  live check should compare a known player's number before these are trusted.
+  is read as 1 C, 2 LW, 3 RW, 4 D, 5 G, checked against the public pool's `eligibleSlots` (M4-13).
 - **Football:** the ID maps through `Nflverse::IdMap#gsis_id(source: :espn, …)`.
 - **Not verified live:** the acceptance criterion (over 98% mapped automatically) needs a real
   league's rosters, which the offline specs don't have.
