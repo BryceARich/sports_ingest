@@ -108,7 +108,43 @@ RSpec.describe SportsIngest::ESPN::Read::Rosters do
     end
   end
 
+  describe "#fetch for a past season" do
+    let(:base) { "https://lm-api-reads.fantasy.espn.com/apis/v3/games/fhl" }
+    let(:history_entry) do
+      history = JSON.parse(payload.to_json)
+      history["teams"][0]["roster"]["entries"].each { |entry| entry["acquisitionType"] = nil }
+      history.merge("seasonId" => 2017)
+    end
+
+    before do
+      stub_request(:get, "#{base}/seasons/2017/segments/0/leagues/12345?view=mTeam&view=mRoster")
+        .to_return(status: 404, headers: json, body: '{"messages":["Not Found"]}')
+      stub_request(:get, "#{base}/leagueHistory/12345")
+        .with(query: "view=mTeam&view=mRoster&seasonId=2017")
+        .to_return(status: 200, headers: json, body: [history_entry].to_json)
+    end
+
+    it "reads the season from leagueHistory, in the same shape" do
+      teams = rosters.fetch(12_345, season: 2017)
+
+      expect(teams.map(&:id)).to eq([1, 2])
+      expect(teams.first.entries.map(&:player_id)).to eq([4_001, 4_002])
+      expect(teams.first.entries.first.acquisition_type).to be_nil
+    end
+
+    it "caches it under the same key as a current season" do
+      rosters.fetch(12_345, season: 2017)
+
+      entry = processed.read("espn/fhl/leagues/12345/2017/teams", model: SportsIngest::ESPN::Read::FantasyTeam)
+      expect(entry.models.map(&:id)).to eq([1, 2])
+    end
+  end
+
   describe "#fetch errors" do
+    let(:history_url) { "https://lm-api-reads.fantasy.espn.com/apis/v3/games/fhl/leagueHistory/12345" }
+
+    before { stub_request(:get, /#{Regexp.escape(history_url)}/).to_return(status: 404, headers: json, body: "{}") }
+
     it "raises AuthError with a cookie hint for a private league" do
       stub_league({"messages" => ["You are not authorized to view this League."]}, status: 401)
 
@@ -118,7 +154,8 @@ RSpec.describe SportsIngest::ESPN::Read::Rosters do
     it "raises NotFound for an unknown league" do
       stub_league({"messages" => ["Not Found"]}, status: 404)
 
-      expect { rosters.fetch(12_345, season: 2027) }.to raise_error(SportsIngest::NotFound)
+      expect { rosters.fetch(12_345, season: 2027) }
+        .to raise_error(SportsIngest::NotFound, /hockey league 12345 has no season 2027/)
     end
 
     it "raises SourceChangedError when the league has no teams" do

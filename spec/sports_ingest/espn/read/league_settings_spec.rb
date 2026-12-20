@@ -90,6 +90,35 @@ RSpec.describe SportsIngest::ESPN::Read::LeagueSettings do
     end
   end
 
+  describe "#fetch for a past season" do
+    let(:base) { "https://lm-api-reads.fantasy.espn.com/apis/v3/games/ffl" }
+    let(:history_url) { "#{base}/leagueHistory/12345" }
+    let(:history_query) { "view=mSettings&view=mTeam&seasonId=2017" }
+    let(:not_found) { {status: 404, headers: {"Content-Type" => "application/json"}, body: "{}"} }
+
+    before do
+      stub_request(:get, "#{base}/seasons/2017/segments/0/leagues/12345?view=mSettings&view=mTeam")
+        .to_return(not_found)
+    end
+
+    it "reads the season from leagueHistory, in the same shape as the league endpoint gives" do
+      stub_request(:get, history_url).with(query: history_query)
+        .to_return(status: 200, headers: {"Content-Type" => "application/json"},
+          body: [payload.merge("seasonId" => 2017)].to_json)
+
+      settings = league_settings.fetch(12_345, season: 2017)
+
+      expect(settings).to eq(league_settings.parse(payload).merge(season: 2017))
+    end
+
+    it "raises NotFound when the league didn't play that season" do
+      stub_request(:get, history_url).with(query: history_query).to_return(not_found)
+
+      expect { league_settings.fetch(12_345, season: 2017) }
+        .to raise_error(SportsIngest::NotFound, /football league 12345 has no season 2017/)
+    end
+  end
+
   describe "#parse" do
     let(:hockey) do
       described_class.new(client: SportsIngest::ESPN::Read::Client.new(game: :hockey, http: http, configuration: config))

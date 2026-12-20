@@ -72,7 +72,7 @@ Base: `https://lm-api-reads.fantasy.espn.com/apis/v3/games/{game}`, where `game`
 | `/seasons/{year}/segments/0/leagues/{leagueId}?view=...` | a league, shaped by `view` | M4-02, M4-05, M4-06 |
 | `fan.api.espn.com/apis/v2/fans/{SWID}?featureFlags=fantasy` (other host) | the account's leagues: `preferences[]` with `type.id` 9, the ID in `metaData.entry.groups[0].groupId` | M4-11 (`ESPN::Read::Leagues`, ADR 0134) |
 | `/seasons/{year}/players?view=kona_player_info` | the player pool, filtered by `X-Fantasy-Filter` | M4-03 (`PlayerPool`), M4-04 |
-| `/leagueHistory/{leagueId}?seasonId={year}` | past seasons of a league | M4-05 |
+| `/leagueHistory/{leagueId}?seasonId={year}` | past seasons of a league: a JSON array with one entry per matching season, the same shape as the league endpoint for the same views | M4-05, M4-12 |
 | `/seasons/{year}/segments/0/leaguedefaults/{n}?view=mSettings` | ESPN's default settings for a league type, public (`ffl` 1 = standard, 3 = PPR; `fhl` 1 = points, 3 = H2H categories) | M4-02 (checking IDs only) |
 
 `view` values come up per issue (`mSettings`, `mTeam`, `mRoster`, `mDraftDetail`, ...); add each one
@@ -95,6 +95,27 @@ Players carry a `proTeamId` (0 means free agent). It's ESPN's team ID, and maps 
 ESPN's abbreviations differ from the NHL's for `LA`, `NJ`, `SJ`, `TB` and `UTAH`.
 
 Pass views as `views: [...]`; the client sends each as its own `view=` parameter.
+
+### Past seasons (M4-12, checked 2026-12-20)
+
+A read-only check of two hockey and two football leagues with `mSettings`, `mTeam`, `mRoster`
+and `mDraftDetail` found:
+
+| Season | League endpoint | `leagueHistory` |
+|---|---|---|
+| current (`fhl` 2027, `ffl` 2026) | 200 | 404 |
+| past, 2018 on, league played it | 200, except one football league's 2025 season: 401 | 200 |
+| past, before 2018 | 404 | 200 |
+| a season the league didn't play | 404 | 404 |
+
+`leagueHistory` accepts all four views. Its entries parse to the same settings and teams, except
+that every roster entry has `acquisitionType: null` and `scoringPeriodId` is one lower. Rosters
+from either endpoint are end-of-season rosters, not draft-day ones. fflr reports that since
+August 2025 `leagueHistory` needs the `espn_s2` cookie.
+
+`ESPN::Read::Client#league_or_history` tries the league endpoint, falls back to `leagueHistory` on
+404 or 401, and raises `NotFound` when neither has the season. `LeagueSettings#fetch` and
+`Rosters#fetch` go through it (ADR 0137).
 
 ### League settings (`mSettings` + `mTeam`, M4-02)
 
