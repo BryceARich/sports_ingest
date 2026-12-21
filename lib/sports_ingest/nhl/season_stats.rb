@@ -31,7 +31,7 @@ module SportsIngest
       PAGE_SIZE = 100
 
       # Sort that keeps paging stable: the API's default order isn't.
-      SORT = [{property: "playerId", direction: "ASC"}].to_json.freeze
+      SORT = Client::STATS_SORT
 
       # Payload keys of a +skater/summary+ row, by {StatLine} field.
       SKATER_KEYS = {
@@ -111,12 +111,12 @@ module SportsIngest
 
       def season_table(kind, year, game_type, code)
         path = "#{(kind == :skaters) ? "skater" : "goalie"}/summary"
-        filter = "seasonId=#{Season.id(year)} and gameTypeId=#{code}"
         rows = []
         fetched_at = nil
         loop do
           response = @client.get(@client.url_for(path, base: Client::STATS_URL),
-            params: {cayenneExp: filter, sort: SORT, start: rows.size, limit: PAGE_SIZE})
+            params: @client.season_params(season_id: Season.id(year), game_type_code: code,
+              start: rows.size, limit: PAGE_SIZE))
           fetched_at ||= response.fetched_at
           payload = @client.parse(response)
           page = parse_page(payload, kind: kind, game_type: game_type)

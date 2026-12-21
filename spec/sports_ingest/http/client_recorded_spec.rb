@@ -11,7 +11,7 @@ RSpec.describe SportsIngest::HTTP::Client, "against a recorded source" do
 
   it "fetches one row of NHL skater totals", vcr: {cassette_name: "nhl/stats_skater_summary_limit_1"} do
     response = client.get("https://api.nhle.com/stats/rest/en/skater/summary",
-      params: {limit: 1, cayenneExp: "seasonId=20252026 and gameTypeId=2"})
+      params: SportsIngest::NHL::Client.new.season_params(season_id: 20_252_026, game_type_code: 2, limit: 1))
 
     payload = JSON.parse(response.body)
     expect(response.status).to eq(200)

@@ -200,14 +200,15 @@ saved to the processed cache under `nhl/season_stats/<skaters|goalies>/<20252026
 | `/goalie/summary?cayenneExp=...` | goalie season totals | M2-09 |
 | `/team` | every team the NHL has had: `id`, `triCode`, `fullName`, `franchiseId`; checks the team table's IDs | M2-01 |
 
-Filter with `cayenneExp`, e.g. `seasonId=20252026 and gameTypeId=2` (URL-encoded). Page with
-`start` and `limit`, sort with `sort`; the response is `{"data": [...], "total": N}`.
+Season tables need exactly this shape (#144; `NHL::Client#season_params` builds it): `cayenneExp=gameTypeId=2
+and seasonId<=20252026 and seasonId>=20252026`, `isAggregate=false`, `isGame=false`, `sort` on `playerId`
+ascending, plus `start` and `limit`. The response is `{"data": [...], "total": N}`.
 
 Quick check:
 
 ```bash
 curl -s https://api-web.nhle.com/v1/score/$(date +%F) | head -c 300
-curl -s 'https://api.nhle.com/stats/rest/en/skater/summary?limit=1&cayenneExp=seasonId=20252026%20and%20gameTypeId=2'
+curl -s 'https://api.nhle.com/stats/rest/en/skater/summary?limit=1&start=0&isAggregate=false&isGame=false&sort=%5B%7B%22property%22:%22playerId%22,%22direction%22:%22ASC%22%7D%5D&cayenneExp=gameTypeId=2%20and%20seasonId%3C=20252026%20and%20seasonId%3E=20252026'
 ```
 
 ## Auth
@@ -232,6 +233,11 @@ seconds at most while live.
   game 359.
 - **Stats REST paging caps at 100 rows.** `limit` above 100, or `-1`, still returns 100 rows; read
   `total` and page with `start`.
+- **Stats REST validates the query strictly (since 2026-12-20).** The old `seasonId=X and gameTypeId=Y`
+  answers `400 {"message":"Unsupported request (SEASON)"}`. Other codes seen: `GAME_TYPE`, `MISSING_RANGE`,
+  `CANONICAL_ORDER` (clause order), `PARAM` (missing `isAggregate`, `isGame`, `sort`, `start` or `limit`), `SORT`
+  (only `playerId` ascending). It isn't throttling, which would be 429 or 503. The gem puts the code in the
+  `HTTPError` message.
 - **Stats REST without `cayenneExp`** returns `500` (`Exception processing Agrest request`). A
   malformed `cayenneExp` returns the same message. Treat both as a request bug, not an outage.
 - **The stats `/team` list keeps old teams under current tri-codes.** `UTA` is both 59 (Utah

@@ -22,7 +22,9 @@ RSpec.describe SportsIngest::NHL::SeasonStats do
 
   def stub_page(season_id, start, rows, total, game_type: 2)
     stub_request(:get, url).with(query: hash_including(
-      "cayenneExp" => "seasonId=#{season_id} and gameTypeId=#{game_type}", "start" => start.to_s, "limit" => "100"
+      "cayenneExp" => "gameTypeId=#{game_type} and seasonId<=#{season_id} and seasonId>=#{season_id}",
+      "isAggregate" => "false", "isGame" => "false", "sort" => SportsIngest::NHL::Client::STATS_SORT,
+      "start" => start.to_s, "limit" => "100"
     )).to_return(headers: {"Content-Type" => "application/json"}, body: {data: rows, total: total}.to_json)
   end
 
@@ -50,7 +52,7 @@ RSpec.describe SportsIngest::NHL::SeasonStats do
 
   context "with a recorded skater row", vcr: {cassette_name: "nhl/stats_skater_summary_limit_1"} do
     it "parses a real skater/summary row" do
-      payload = client.stats_json("skater/summary", params: {limit: 1, cayenneExp: "seasonId=20252026 and gameTypeId=2"})
+      payload = client.stats_json("skater/summary", params: client.season_params(season_id: 20_252_026, game_type_code: 2, limit: 1))
       row = stats.parse_page(payload, kind: :skaters, game_type: :regular).first
 
       expect(row).to have_attributes(player_id: match(/\A\d+\z/), season: 2025, game_type: :regular, goalie?: false)
