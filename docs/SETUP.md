@@ -56,6 +56,7 @@ untracked `.env`). Never put them in a committed file. Other settings (`SPORTS_I
 | API docs | `bundle exec yard doc`, then open `doc/index.html` |
 | Doc coverage (CI fails below 90%) | `bundle exec rake yard:coverage` |
 | Re-record fixtures (hits live APIs) | `bundle exec rake fixtures:record` (all `vcr:` specs) or `rake 'fixtures:record[spec/path]'` |
+| Live-check the NHL endpoints (hits the NHL; also runs daily in Actions) | `script/live-check` |
 | Check for licensed data | `script/licensed-data-guard --all` (the hook checks staged files) |
 | Console | `bin/console` |
 | Check changelog fragments and ADR index | `bundle exec rake changelog:check adr:check` |

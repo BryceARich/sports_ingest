@@ -1,0 +1,28 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+# Makes one small request per NHL endpoint the gem uses and checks for a 200 and the expected
+# fields (#145). Hits the live NHL, so it is not part of the test suite; the daily workflow
+# .github/workflows/live-check.yml runs it.
+#
+#   script/live-check                      # prints one line per endpoint; exits 1 if any failed
+#   script/live-check --report out.md      # also writes the Markdown report the workflow posts
+#   script/live-check --old-shape          # sends the stats query the NHL rejects, to see a failure
+$LOAD_PATH.unshift File.expand_path("../lib", __dir__)
+require "optparse"
+require "sports_ingest/nhl"
+require_relative "lib/live_check"
+
+report_path = nil
+old_shape = false
+OptionParser.new do |o|
+  o.on("--report PATH") { |v| report_path = v }
+  o.on("--old-shape") { old_shape = true }
+end.parse!
+
+# A client with no raw cache, so every run reaches the NHL.
+client = SportsIngest::NHL::Client.new(http: SportsIngest::HTTP::Client.new(source: :nhl))
+results = LiveCheck.run(client, old_shape: old_shape)
+results.each { |r| puts "#{r.ok ? "ok  " : "FAIL"} #{r.check.name} (#{r.check.path}): #{r.ok ? r.status : r.detail}" }
+File.write(report_path, LiveCheck.report(results) + "\n") if report_path
+exit(results.all?(&:ok) ? 0 : 1)
