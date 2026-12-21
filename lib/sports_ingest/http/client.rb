@@ -223,6 +223,8 @@ module SportsIngest
         case response.status
         when 401, 403 then AuthError.new(message, source: source)
         when 404 then NotFound.new(message, source: source)
+        when 400 then HTTPError.new("#{message}: #{response.body.to_s.byteslice(0, 200)}",
+          status: 400, url: response.url, source: source)
         else HTTPError.new(status: response.status, url: response.url, source: source)
         end
       end

@@ -1,0 +1,275 @@
+---
+http_interactions:
+- request:
+    method: get
+    uri: https://api.nhle.com/stats/rest/en/goalie/summary?cayenneExp=gameTypeId=3%20and%20seasonId%3C=20242025%20and%20seasonId%3E=20242025&isAggregate=false&isGame=false&limit=100&sort=%5B%7B%22property%22:%22playerId%22,%22direction%22:%22ASC%22%7D%5D&start=0
+    body:
+      encoding: US-ASCII
+      string: ''
+    headers:
+      Accept-Encoding:
+      - gzip
+      Accept:
+      - "*/*"
+      User-Agent:
+      - sports_ingest/0.1.0 (+https://github.com/BryceARich/sports_ingest)
+      Host:
+      - api.nhle.com
+  response:
+    status:
+      code: 200
+      message: OK
+    headers:
+      Content-Type:
+      - application/json
+      Transfer-Encoding:
+      - chunked
+      Connection:
+      - keep-alive
+      Vary:
+      - Accept-Encoding
+      - Origin
+      Content-Security-Policy:
+      - default-src 'none'; frame-ancestors 'none'
+      Strict-Transport-Security:
+      - max-age=157680000; includeSubDomains
+      - max-age=31622400
+      X-Content-Type-Options:
+      - nosniff
+      Referrer-Policy:
+      - no-referrer,strict-origin-when-cross-origin
+      Permissions-Policy:
+      - attribution-reporting=(), hid=(), window-management=(), document-domain=(),
+        usb=(), xr-spatial-tracking=(), midi=(), compute-pressure=(), display-capture=(),
+        accelerometer=(), payment=(), camera=(), microphone=(), magnetometer=(), autoplay=(),
+        gyroscope=(), idle-detection=(), screen-wake-lock=(), ambient-light-sensor=(),
+        otp-credentials=(), publickey-credentials-create=(), speaker-selection=(),
+        bluetooth=(), fullscreen=(), serial=(), gamepad=(), local-fonts=(), picture-in-picture=(),
+        identity-credentials-get=(), encrypted-media=(), web-share=(), geolocation=()
+      Cache-Control:
+      - max-age=60, stale-while-revalidate=60, stale-if-error=600
+      Server:
+      - cloudflare
+    body:
+      encoding: UTF-8
+      string: |
+        {
+          "data": [
+            {
+              "assists": 0,
+              "gamesPlayed": 1,
+              "gamesStarted": 0,
+              "goalieFullName": "Marc-Andre Fleury",
+              "goals": 0,
+              "goalsAgainst": 1,
+              "goalsAgainstAverage": 2.49134,
+              "lastName": "Fleury",
+              "losses": 1,
+              "otLosses": 0,
+              "penaltyMinutes": 0,
+              "playerId": 8470594,
+              "points": 0,
+              "savePct": 0.85714,
+              "saves": 6,
+              "seasonId": 20242025,
+              "shootsCatches": "L",
+              "shotsAgainst": 7,
+              "shutouts": 0,
+              "teamAbbrevs": "MIN",
+              "ties": null,
+              "timeOnIce": 1445,
+              "wins": 0
+            },
+            {
+              "assists": 0,
+              "gamesPlayed": 23,
+              "gamesStarted": 23,
+              "goalieFullName": "Sergei Bobrovsky",
+              "goals": 0,
+              "goalsAgainst": 53,
+              "goalsAgainstAverage": 2.2044,
+              "lastName": "Bobrovsky",
+              "losses": 7,
+              "otLosses": 0,
+              "penaltyMinutes": 0,
+              "playerId": 8475683,
+              "points": 0,
+              "savePct": 0.91423,
+              "saves": 565,
+              "seasonId": 20242025,
+              "shootsCatches": "L",
+              "shotsAgainst": 618,
+              "shutouts": 3,
+              "teamAbbrevs": "FLA",
+              "ties": null,
+              "timeOnIce": 86554,
+              "wins": 16
+            },
+            {
+              "assists": 0,
+              "gamesPlayed": 18,
+              "gamesStarted": 18,
+              "goalieFullName": "Jake Oettinger",
+              "goals": 0,
+              "goalsAgainst": 48,
+              "goalsAgainstAverage": 2.81979,
+              "lastName": "Oettinger",
+              "losses": 8,
+              "otLosses": 0,
+              "penaltyMinutes": 2,
+              "playerId": 8479979,
+              "points": 0,
+              "savePct": 0.90457,
+              "saves": 455,
+              "seasonId": 20242025,
+              "shootsCatches": "L",
+              "shotsAgainst": 503,
+              "shutouts": 0,
+              "teamAbbrevs": "DAL",
+              "ties": null,
+              "timeOnIce": 61281,
+              "wins": 9
+            }
+          ],
+          "total": 3
+        }
+    adapter_metadata:
+      vcr_decompressed: gzip
+  recorded_at: Mon, 21 Dec 2026 01:31:57 GMT
+- request:
+    method: get
+    uri: https://api.nhle.com/stats/rest/en/goalie/summary?cayenneExp=gameTypeId=3%20and%20seasonId%3C=20252026%20and%20seasonId%3E=20252026&isAggregate=false&isGame=false&limit=100&sort=%5B%7B%22property%22:%22playerId%22,%22direction%22:%22ASC%22%7D%5D&start=0
+    body:
+      encoding: US-ASCII
+      string: ''
+    headers:
+      Accept-Encoding:
+      - gzip
+      Accept:
+      - "*/*"
+      User-Agent:
+      - sports_ingest/0.1.0 (+https://github.com/BryceARich/sports_ingest)
+      Host:
+      - api.nhle.com
+  response:
+    status:
+      code: 200
+      message: OK
+    headers:
+      Content-Type:
+      - application/json
+      Transfer-Encoding:
+      - chunked
+      Connection:
+      - keep-alive
+      Vary:
+      - Accept-Encoding
+      - Origin
+      Content-Security-Policy:
+      - default-src 'none'; frame-ancestors 'none'
+      Strict-Transport-Security:
+      - max-age=157680000; includeSubDomains
+      - max-age=31622400
+      X-Content-Type-Options:
+      - nosniff
+      Referrer-Policy:
+      - no-referrer,strict-origin-when-cross-origin
+      Permissions-Policy:
+      - attribution-reporting=(), hid=(), window-management=(), document-domain=(),
+        usb=(), xr-spatial-tracking=(), midi=(), compute-pressure=(), display-capture=(),
+        accelerometer=(), payment=(), camera=(), microphone=(), magnetometer=(), autoplay=(),
+        gyroscope=(), idle-detection=(), screen-wake-lock=(), ambient-light-sensor=(),
+        otp-credentials=(), publickey-credentials-create=(), speaker-selection=(),
+        bluetooth=(), fullscreen=(), serial=(), gamepad=(), local-fonts=(), picture-in-picture=(),
+        identity-credentials-get=(), encrypted-media=(), web-share=(), geolocation=()
+      Cache-Control:
+      - max-age=60, stale-while-revalidate=60, stale-if-error=600
+      Server:
+      - cloudflare
+    body:
+      encoding: UTF-8
+      string: |
+        {
+          "data": [
+            {
+              "assists": 0,
+              "gamesPlayed": 1,
+              "gamesStarted": 0,
+              "goalieFullName": "Joonas Korpisalo",
+              "goals": 0,
+              "goalsAgainst": 0,
+              "goalsAgainstAverage": 0.0,
+              "lastName": "Korpisalo",
+              "losses": 0,
+              "otLosses": 0,
+              "penaltyMinutes": 0,
+              "playerId": 8476914,
+              "points": 0,
+              "savePct": 1.0,
+              "saves": 6,
+              "seasonId": 20252026,
+              "shootsCatches": "L",
+              "shotsAgainst": 6,
+              "shutouts": 0,
+              "teamAbbrevs": "BOS",
+              "ties": null,
+              "timeOnIce": 799,
+              "wins": 0
+            },
+            {
+              "assists": 0,
+              "gamesPlayed": 22,
+              "gamesStarted": 22,
+              "goalieFullName": "Carter Hart",
+              "goals": 0,
+              "goalsAgainst": 59,
+              "goalsAgainstAverage": 2.56462,
+              "lastName": "Hart",
+              "losses": 8,
+              "otLosses": 0,
+              "penaltyMinutes": 2,
+              "playerId": 8479394,
+              "points": 0,
+              "savePct": 0.90894,
+              "saves": 579,
+              "seasonId": 20252026,
+              "shootsCatches": "L",
+              "shotsAgainst": 637,
+              "shutouts": 0,
+              "teamAbbrevs": "VGK",
+              "ties": null,
+              "timeOnIce": 82819,
+              "wins": 14
+            },
+            {
+              "assists": 1,
+              "gamesPlayed": 19,
+              "gamesStarted": 19,
+              "goalieFullName": "Jakub Dobes",
+              "goals": 0,
+              "goalsAgainst": 52,
+              "goalsAgainstAverage": 2.65943,
+              "lastName": "Dobes",
+              "losses": 10,
+              "otLosses": 0,
+              "penaltyMinutes": 8,
+              "playerId": 8482487,
+              "points": 1,
+              "savePct": 0.9078,
+              "saves": 512,
+              "seasonId": 20252026,
+              "shootsCatches": "L",
+              "shotsAgainst": 564,
+              "shutouts": 0,
+              "teamAbbrevs": "MTL",
+              "ties": null,
+              "timeOnIce": 70391,
+              "wins": 9
+            }
+          ],
+          "total": 3
+        }
+    adapter_metadata:
+      vcr_decompressed: gzip
+  recorded_at: Mon, 21 Dec 2026 01:31:57 GMT
+recorded_with: VCR 6.4.1

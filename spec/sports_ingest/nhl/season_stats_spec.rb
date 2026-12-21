@@ -22,25 +22,25 @@ RSpec.describe SportsIngest::NHL::SeasonStats do
 
   def stub_page(season_id, start, rows, total, game_type: 2)
     stub_request(:get, url).with(query: hash_including(
-      "cayenneExp" => "seasonId=#{season_id} and gameTypeId=#{game_type}", "start" => start.to_s, "limit" => "100"
+      "cayenneExp" => "gameTypeId=#{game_type} and seasonId<=#{season_id} and seasonId>=#{season_id}",
+      "isAggregate" => "false", "isGame" => "false", "sort" => SportsIngest::NHL::Client::STATS_SORT,
+      "start" => start.to_s, "limit" => "100"
     )).to_return(headers: {"Content-Type" => "application/json"}, body: {data: rows, total: total}.to_json)
   end
 
-  # Playoff tables keep the recording small: ~25-28 goalies a season, one page each.
-  context "with recorded playoff goalie tables for 2022-23 to 2026-27",
-    vcr: {cassette_name: "nhl/stats_goalie_summary_2022_to_2026_playoffs", allow_playback_repeats: true} do
-    it "loads last: 5 and last: 3 with NHL ids, one row per goalie per season" do
-      five = stats.goalies(last: 5, game_type: :playoffs)
-      three = stats.goalies(last: 3, game_type: :playoffs)
+  # Playoff tables keep the recording small: one page a season, trimmed to a few goalies.
+  context "with recorded playoff goalie tables for 2024-25 and 2025-26",
+    vcr: {cassette_name: "nhl/stats_goalie_summary_2024_2025_playoffs", allow_playback_repeats: true} do
+    it "loads seasons: with NHL ids, one row per goalie per season" do
+      both = stats.goalies(seasons: [2024, 2025], game_type: :playoffs)
+      latest = stats.goalies(seasons: [2025], game_type: :playoffs)
 
-      # The 2026-27 playoffs haven't started, so the current season comes back empty.
-      expect(five.map(&:season).uniq).to eq([2022, 2023, 2024, 2025])
-      expect(three.map(&:season).uniq).to eq([2024, 2025])
-      expect(three).to eq(five.select { it.season >= 2024 })
-      expect(five).to all(have_attributes(position: "G", game_type: :playoffs, player_id: match(/\A\d{7}\z/)))
-      expect(five.group_by(&:season).values).to all(satisfy { |rows| rows.map(&:player_id).uniq.size == rows.size })
+      expect(both.map(&:season).uniq).to eq([2024, 2025])
+      expect(latest).to eq(both.select { it.season == 2025 })
+      expect(both).to all(have_attributes(position: "G", game_type: :playoffs, player_id: match(/\A\d{7}\z/)))
+      expect(both.group_by(&:season).values).to all(satisfy { |rows| rows.map(&:player_id).uniq.size == rows.size })
 
-      line = five.select { it.season == 2024 }.max_by { it.stats.games_played }.stats
+      line = both.select { it.season == 2024 }.max_by { it.stats.games_played }.stats
       expect(line).to have_attributes(league: "NHL", team_name: nil, shots: nil)
       expect(line.wins + line.losses + line.ot_losses).to be <= line.games_played
       expect(line.save_pct).to be_between(0.85, 0.95)
@@ -50,7 +50,7 @@ RSpec.describe SportsIngest::NHL::SeasonStats do
 
   context "with a recorded skater row", vcr: {cassette_name: "nhl/stats_skater_summary_limit_1"} do
     it "parses a real skater/summary row" do
-      payload = client.stats_json("skater/summary", params: {limit: 1, cayenneExp: "seasonId=20252026 and gameTypeId=2"})
+      payload = client.stats_json("skater/summary", params: client.season_params(season_id: 20_252_026, game_type_code: 2, limit: 1))
       row = stats.parse_page(payload, kind: :skaters, game_type: :regular).first
 
       expect(row).to have_attributes(player_id: match(/\A\d+\z/), season: 2025, game_type: :regular, goalie?: false)

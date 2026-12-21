@@ -16,7 +16,7 @@ module SportsIngest
     # @example
     #   nhl = SportsIngest::NHL::Client.new
     #   nhl.get_json("schedule/2026-11-23")["gameWeek"]
-    #   nhl.stats_json("skater/summary", params: {limit: 5, cayenneExp: "seasonId=20262027 and gameTypeId=2"})
+    #   nhl.stats_json("skater/summary", params: nhl.season_params(season_id: 20262027, game_type_code: 2, limit: 5))
     class Client
       # Base URL of the web API.
       BASE_URL = "https://api-web.nhle.com/v1"
@@ -29,6 +29,10 @@ module SportsIngest
 
       # The source recorded on errors and used for the cache TTL.
       SOURCE = :nhl
+
+      # Sort for season tables. The stats API accepts only +playerId+ ascending (anything else is a
+      # 400 +SORT+), and it keeps paging stable.
+      STATS_SORT = [{property: "playerId", direction: "ASC"}].to_json.freeze
 
       # @param http [#get, nil] what requests go through; +nil+ means a {Cache::Raw} around an
       #   {HTTP::Client} for +:nhl+
@@ -85,6 +89,21 @@ module SportsIngest
       # @raise [ParseError] if the body isn't JSON
       def stats_json(path, params: {})
         parse(get(url_for(path, base: STATS_URL), params: params))
+      end
+
+      # Query parameters for one season of a stats REST table (+skater/summary+, +skater/realtime+,
+      # +goalie/summary+). The API checks the shape strictly and answers 400 +Unsupported request
+      # (CODE)+ for anything else (#144): +gameTypeId+ first, then the +seasonId+ range written
+      # +<=+ then +>=+, with +isAggregate+ and +isGame+ both +false+, a +sort+, +start+ and +limit+.
+      #
+      # @param season_id [Integer, String] the 8-digit season ID, e.g. +20252026+
+      # @param game_type_code [Integer] the NHL's game type code: +2+ regular season, +3+ playoffs
+      # @param start [Integer] the row to start at
+      # @param limit [Integer] rows per page, at most 100
+      # @return [Hash{Symbol => Object}] params for {#stats_json}
+      def season_params(season_id:, game_type_code:, start: 0, limit: 100)
+        {cayenneExp: "gameTypeId=#{game_type_code} and seasonId<=#{season_id} and seasonId>=#{season_id}",
+         isAggregate: false, isGame: false, sort: STATS_SORT, start: start, limit: limit}
       end
 
       # Fetches a URL. Use it over {#get_json} when you need the response's +fetched_at+ or +stale+.

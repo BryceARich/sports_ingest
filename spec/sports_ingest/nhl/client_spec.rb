@@ -37,6 +37,23 @@ RSpec.describe SportsIngest::NHL::Client do
       .to eq("data" => [], "total" => 0)
   end
 
+  # The stats API rejects any other shape with 400 "Unsupported request (CODE)" (#144).
+  it "builds the one query shape the stats REST API accepts" do
+    expect(nhl.season_params(season_id: 20_252_026, game_type_code: 2, start: 100, limit: 50)).to eq(
+      cayenneExp: "gameTypeId=2 and seasonId<=20252026 and seasonId>=20252026",
+      isAggregate: false, isGame: false, sort: '[{"property":"playerId","direction":"ASC"}]',
+      start: 100, limit: 50
+    )
+  end
+
+  it "puts the API's error code in the message of a 400" do
+    stub_request(:get, "https://api.nhle.com/stats/rest/en/goalie/summary").with(query: hash_including({}))
+      .to_return(status: 400, headers: json, body: '{"message":"Unsupported request (SEASON)"}')
+
+    expect { nhl.stats_json("goalie/summary", params: {limit: 1}) }
+      .to raise_error(SportsIngest::HTTPError, /400.*Unsupported request \(SEASON\)/) { |e| expect(e.status).to eq(400) }
+  end
+
   it "raises NotFound on 404" do
     stub_request(:get, "https://api-web.nhle.com/v1/player/1/landing").to_return(status: 404)
 

@@ -2,7 +2,7 @@
 http_interactions:
 - request:
     method: get
-    uri: https://api.nhle.com/stats/rest/en/skater/summary?cayenneExp=seasonId=20252026%20and%20gameTypeId=2&limit=1
+    uri: https://api.nhle.com/stats/rest/en/skater/summary?cayenneExp=gameTypeId=2%20and%20seasonId%3C=20252026%20and%20seasonId%3E=20252026&isAggregate=false&isGame=false&limit=1&sort=%5B%7B%22property%22:%22playerId%22,%22direction%22:%22ASC%22%7D%5D&start=0
     body:
       encoding: US-ASCII
       string: ''
@@ -22,8 +22,6 @@ http_interactions:
     headers:
       Content-Type:
       - application/json
-      Content-Length:
-      - '476'
       Connection:
       - keep-alive
       Vary:
@@ -47,16 +45,48 @@ http_interactions:
         bluetooth=(), fullscreen=(), serial=(), gamepad=(), local-fonts=(), picture-in-picture=(),
         identity-credentials-get=(), encrypted-media=(), web-share=(), geolocation=()
       Cache-Control:
-      - no-transform, max-age=60, s-maxage=300, stale-while-revalidate=60, stale-if-error=600
+      - max-age=60, stale-while-revalidate=60, stale-if-error=600
       Accept-Ranges:
       - bytes
       Server:
       - cloudflare
     body:
-      encoding: ASCII-8BIT
-      string: '{"data":[{"assists":6,"evGoals":1,"evPoints":7,"faceoffWinPct":null,"gameWinningGoals":0,"gamesPlayed":26,"goals":1,"lastName":"Chisholm","otGoals":0,"penaltyMinutes":4,"playerId":8480990,"plusMinus":3,"points":7,"pointsPerGame":0.26923,"positionCode":"D","ppGoals":0,"ppPoints":0,"seasonId":20252026,"shGoals":0,"shPoints":0,"shootingPct":0.05000,"shootsCatches":"L","shots":20,"skaterFullName":"Declan
-        Chisholm","teamAbbrevs":"WSH","timeOnIcePerGame":823.5384}],"total":940}'
+      encoding: UTF-8
+      string: |
+        {
+          "data": [
+            {
+              "assists": 23,
+              "evGoals": 12,
+              "evPoints": 34,
+              "faceoffWinPct": null,
+              "gameWinningGoals": 5,
+              "gamesPlayed": 82,
+              "goals": 12,
+              "lastName": "Burns",
+              "otGoals": 0,
+              "penaltyMinutes": 32,
+              "playerId": 8470613,
+              "plusMinus": 33,
+              "points": 35,
+              "pointsPerGame": 0.42682,
+              "positionCode": "D",
+              "ppGoals": 0,
+              "ppPoints": 1,
+              "seasonId": 20252026,
+              "shGoals": 0,
+              "shPoints": 0,
+              "shootingPct": 0.06976,
+              "shootsCatches": "R",
+              "shots": 172,
+              "skaterFullName": "Brent Burns",
+              "teamAbbrevs": "COL",
+              "timeOnIcePerGame": 1132.5731
+            }
+          ],
+          "total": 940
+        }
     adapter_metadata:
       vcr_decompressed: gzip
-  recorded_at: Mon, 23 Nov 2026 04:52:55 GMT
+  recorded_at: Mon, 21 Dec 2026 01:31:57 GMT
 recorded_with: VCR 6.4.1
