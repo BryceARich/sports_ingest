@@ -7,22 +7,27 @@
 #
 #   script/live-check                      # prints one line per endpoint; exits 1 if any failed
 #   script/live-check --report out.md      # also writes the Markdown report the workflow posts
-#   script/live-check --old-shape          # sends the stats query the NHL rejects, to see a failure
+#   script/live-check --sync-issue URL    # also opens, updates or closes the live-check issue (the workflow)
 $LOAD_PATH.unshift File.expand_path("../lib", __dir__)
 require "optparse"
 require "sports_ingest/nhl"
 require_relative "lib/live_check"
+require_relative "lib/live_check_issue"
 
 report_path = nil
-old_shape = false
+run_url = nil
 OptionParser.new do |o|
   o.on("--report PATH") { |v| report_path = v }
-  o.on("--old-shape") { old_shape = true }
+  o.on("--sync-issue URL") { |v| run_url = v }
 end.parse!
 
 # A client with no raw cache, so every run reaches the NHL.
 client = SportsIngest::NHL::Client.new(http: SportsIngest::HTTP::Client.new(source: :nhl))
-results = LiveCheck.run(client, old_shape: old_shape)
+results = LiveCheck.run(client)
 results.each { |r| puts "#{r.ok ? "ok  " : "FAIL"} #{r.check.name} (#{r.check.path}): #{r.ok ? r.status : r.detail}" }
 File.write(report_path, LiveCheck.report(results) + "\n") if report_path
+if run_url
+  failed = results.reject(&:ok).map { |r| r.check.name }
+  puts "issue: #{LiveCheckIssue.sync(failed: failed, report: LiveCheck.report(results), run_url: run_url)}"
+end
 exit(results.all?(&:ok) ? 0 : 1)

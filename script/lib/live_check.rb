@@ -63,18 +63,16 @@ module LiveCheck
   #
   # @param client [SportsIngest::NHL::Client] a client whose requests aren't cached
   # @param checks [Array<Check>] what to check
-  # @param old_shape [Boolean] send the stats query the NHL stopped accepting (#144), to see a failure
   # @return [Array<Result>] one per check, in order
-  def self.run(client, checks: CHECKS, old_shape: false)
-    checks.map { |check| run_one(client, check, old_shape: old_shape) }
+  def self.run(client, checks: CHECKS)
+    checks.map { |check| run_one(client, check) }
   end
 
   # @param client [SportsIngest::NHL::Client] see {run}
   # @param check [Check] the endpoint to check
-  # @param old_shape [Boolean] see {run}
   # @return [Result]
-  def self.run_one(client, check, old_shape: false)
-    payload = fetch(client, check, old_shape: old_shape)
+  def self.run_one(client, check)
+    payload = fetch(client, check)
     row = check.rows.reduce(payload) { |node, key| node.is_a?(Hash) ? node[key] : nil }
     row = row.first if row.is_a?(Array)
     missing = row.is_a?(Hash) ? check.keys - row.keys : check.keys
@@ -95,15 +93,12 @@ module LiveCheck
 
   # @param client [SportsIngest::NHL::Client] see {run}
   # @param check [Check] the endpoint to fetch
-  # @param old_shape [Boolean] see {run}
   # @return [Hash, Array] the parsed JSON
-  def self.fetch(client, check, old_shape:)
+  def self.fetch(client, check)
     return client.get_json(check.path) if check.host == :web
     return client.stats_json(check.path, params: {limit: 1}) if check.path == "team"
 
-    params = client.season_params(season_id: SEASON_ID, game_type_code: 2, limit: 1)
-    params = {cayenneExp: "seasonId=#{SEASON_ID}", limit: 1} if old_shape
-    client.stats_json(check.path, params: params)
+    client.stats_json(check.path, params: client.season_params(season_id: SEASON_ID, game_type_code: 2, limit: 1))
   end
 
   # A Markdown report for the +live-check+ issue.

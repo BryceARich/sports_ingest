@@ -9,11 +9,6 @@ on:
   schedule:
     - cron: "17 9 * * *" # daily, 09:17 UTC
   workflow_dispatch:
-    inputs:
-      old_shape:
-        description: "Send the stats query the NHL rejects, to check that a failure opens an issue"
-        type: boolean
-        default: false
 
 permissions:
   contents: read
@@ -41,34 +36,5 @@ jobs:
         with:
           ruby-version-file: .ruby-version
           bundler-cache: true
-      - name: Check the endpoints
-        id: check
-        continue-on-error: true
-        run: |
-          flags=""
-          if [ "${{ inputs.old_shape }}" = "true" ]; then flags="--old-shape"; fi
-          bundle exec ruby script/live-check --report "$RUNNER_TEMP/report.md" $flags
-      - name: Open, update or close the live-check issue
-        run: |
-          run_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
-          existing=$(gh issue list --label live-check --state open --json number --jq '.[0].number // empty')
-          if [ "${{ steps.check.outcome }}" = "success" ]; then
-            if [ -n "$existing" ]; then
-              gh issue comment "$existing" --body "Recovered: every endpoint passed in [this run]($run_url)."
-              gh issue close "$existing"
-            fi
-          else
-            if [ ! -s "$RUNNER_TEMP/report.md" ]; then
-              echo "The live check crashed before it could report. See the run log." > "$RUNNER_TEMP/report.md"
-            fi
-            { cat "$RUNNER_TEMP/report.md"; printf '\n\n[Run](%s)\n' "$run_url"; } > "$RUNNER_TEMP/body.md"
-            if [ -n "$existing" ]; then
-              gh issue comment "$existing" --body-file "$RUNNER_TEMP/body.md"
-            else
-              gh label create live-check --description "The daily NHL live check failed" --color B60205 2>/dev/null || true
-              gh issue create --label live-check --title "NHL live check failing" --body-file "$RUNNER_TEMP/body.md"
-            fi
-          fi
-      - name: Fail the run if the check failed
-        if: ${{ steps.check.outcome != 'success' }}
-        run: exit 1
+      - name: Check the endpoints, then open, update or close the live-check issue
+        run: bundle exec ruby script/live-check --sync-issue "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"

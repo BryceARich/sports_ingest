@@ -69,12 +69,6 @@ RSpec.describe LiveCheck do
     expect(fake.calls.first.last).to include(limit: 1, isAggregate: false, isGame: false)
   end
 
-  it "sends the rejected shape with old_shape: true" do
-    fake = client.new("skater/summary" => {"data" => [{"playerId" => 1, "points" => 2}]})
-    described_class.run_one(fake, check, old_shape: true)
-    expect(fake.calls.first.last).not_to include(:isAggregate)
-  end
-
   describe ".report" do
     it "says everything passed" do
       ok = described_class::Result.new(check: check, ok: true, status: 200, detail: "ok")
