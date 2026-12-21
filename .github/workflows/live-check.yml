@@ -58,6 +58,9 @@ jobs:
               gh issue close "$existing"
             fi
           else
+            if [ ! -s "$RUNNER_TEMP/report.md" ]; then
+              echo "The live check crashed before it could report. See the run log." > "$RUNNER_TEMP/report.md"
+            fi
             { cat "$RUNNER_TEMP/report.md"; printf '\n\n[Run](%s)\n' "$run_url"; } > "$RUNNER_TEMP/body.md"
             if [ -n "$existing" ]; then
               gh issue comment "$existing" --body-file "$RUNNER_TEMP/body.md"

@@ -42,6 +42,10 @@ module LiveCheck
       keys: %w[category homeValue awayValue]),
     Check.new(name: "roster", host: :web, path: "roster/TOR/#{SEASON_ID}", rows: ["forwards"],
       keys: %w[id firstName lastName positionCode]),
+    Check.new(name: "roster defensemen", host: :web, path: "roster/TOR/#{SEASON_ID}", rows: ["defensemen"],
+      keys: %w[id firstName lastName positionCode]),
+    Check.new(name: "roster goalies", host: :web, path: "roster/TOR/#{SEASON_ID}", rows: ["goalies"],
+      keys: %w[id firstName lastName positionCode]),
     Check.new(name: "player landing", host: :web, path: "player/#{PLAYER_ID}/landing", rows: [],
       keys: %w[playerId firstName lastName position]),
     Check.new(name: "player game log", host: :web, path: "player/#{PLAYER_ID}/game-log/#{SEASON_ID}/2",
@@ -76,10 +80,15 @@ module LiveCheck
     missing = row.is_a?(Hash) ? check.keys - row.keys : check.keys
     return Result.new(check: check, ok: true, status: 200, detail: "ok") if missing.empty? && !row.nil?
 
-    detail = row.is_a?(Hash) ? "missing fields: #{missing.join(", ")}" : "no #{check.rows.join(".")} in the answer"
+    where = check.rows.empty? ? "the answer" : check.rows.join(".")
+    detail = row.is_a?(Hash) ? "missing fields: #{missing.join(", ")}" : "no #{where} object in the answer (got #{row.class})"
     Result.new(check: check, ok: false, status: 200, detail: detail)
   rescue SportsIngest::HTTPError => e
     Result.new(check: check, ok: false, status: e.status, detail: e.message)
+  rescue SportsIngest::NotFound => e
+    Result.new(check: check, ok: false, status: 404, detail: "NotFound: #{e.message}")
+  rescue SportsIngest::AuthError => e
+    Result.new(check: check, ok: false, status: 403, detail: "AuthError: #{e.message}")
   rescue SportsIngest::Error => e
     Result.new(check: check, ok: false, status: nil, detail: "#{e.class.name.split("::").last}: #{e.message}")
   end

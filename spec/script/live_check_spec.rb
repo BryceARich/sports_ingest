@@ -58,6 +58,11 @@ RSpec.describe LiveCheck do
     expect(result).to have_attributes(ok: false, status: 400, detail: /Unsupported request \(SEASON\)/)
   end
 
+  it "reports a 404 with its status, not as no response" do
+    result = described_class.run_one(client.new("skater/summary" => SportsIngest::NotFound.new("gone")), check)
+    expect(result).to have_attributes(ok: false, status: 404)
+  end
+
   it "asks the stats API for one row in the shape the gem sends" do
     fake = client.new("skater/summary" => {"data" => [{"playerId" => 1, "points" => 2}]})
     described_class.run_one(fake, check)

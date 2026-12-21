@@ -216,6 +216,8 @@ season (2024-25), game and player, so it passes any day of the year; it doesn't 
 - **Failure:** opens one issue labelled `live-check` with each failing endpoint, its status and the API's
   error code (for example `Unsupported request (SEASON)`), or comments on the one already open.
 - **Recovery:** the next passing run comments and closes it.
+- **Scope:** only the first row of each list is checked, so it catches a changed request shape or renamed fields, not every odd row.
+- **Idle repos:** GitHub stops scheduled workflows after 60 days without repo activity; if no issue has come for a while, check the Actions tab.
 - **Not a PR gate:** it has no `pull_request` trigger. ESPN and the licensed sources are out of scope: they
   need secrets, and Actions has none.
 - **Locally:** `script/claude/run script/live-check` (add `--old-shape` to see a failure).
