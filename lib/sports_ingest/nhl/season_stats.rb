@@ -10,9 +10,9 @@ module SportsIngest
     # - **Seasons:** +seasons: [2024, 2025]+ or +last: N+ (ADR 0006), +last: 3+ by default, counted
     #   back from {Season.current}.
     # - **Requests:** one table per season, 100 rows a page (the API's cap). A regular season is
-    #   about 10 skater pages and 1-2 goalie pages. Skaters also read +skater/realtime+ for hits,
-    #   blocked shots, giveaways and takeaways (ADR 0136), so +last: 5+ skaters is ~100 requests the
-    #   first time (~50 with +realtime: false+); the raw cache serves repeats.
+    #   about 10 skater pages and 1-2 goalie pages. With +realtime: true+, skaters also read
+    #   +skater/realtime+ for hits, blocked shots, giveaways and takeaways (ADR 0136), so +last: 5+
+    #   skaters is ~100 requests the first time instead of ~50; the raw cache serves repeats.
     # - **Cache:** each season is saved to the processed cache under
     #   +nhl/season_stats/<skaters|goalies>/<season ID>/<regular|playoffs>+ (read with
     #   +model: NHL::SeasonTotal+).
@@ -71,13 +71,13 @@ module SportsIngest
       # @param seasons [Array<Integer>, nil] start years
       # @param last [Integer, nil] the N most recent seasons; +3+ when neither keyword is given
       # @param game_type [Symbol] +:regular+ or +:playoffs+
-      # @param realtime [Boolean] whether to also read +skater/realtime+ for hits, blocked shots,
-      #   giveaways and takeaways; +false+ halves the requests and leaves those stats +nil+
+      # @param realtime [Boolean] +true+ also reads +skater/realtime+ for hits, blocked shots,
+      #   giveaways and takeaways, doubling the requests; by default those stats are +nil+
       # @return [Array<SeasonTotal>] by season, then player ID
       # @raise [ArgumentError] for bad +seasons+ / +last+ (see {Seasons.resolve}) or +game_type+
       # @raise [SourceChangedError] if a payload isn't shaped as expected
       # @raise [HTTPError, ParseError] as {Client#stats_json} does
-      def skaters(seasons: nil, last: nil, game_type: :regular, realtime: true)
+      def skaters(seasons: nil, last: nil, game_type: :regular, realtime: false)
         table(:skaters, seasons, last, game_type, realtime)
       end
 

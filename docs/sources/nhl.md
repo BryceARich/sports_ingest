@@ -324,7 +324,7 @@ seconds at most while live.
   small; skater fields are checked against `nhl/stats_skater_summary_limit_1`.
 - **Skater hits and blocks:** `skater/realtime` has one row per player per season and game type with
   `hits`, `blockedShots`, `giveaways`, `takeaways`, `missedShots` (and per-60 and shot-attempt
-  fields); the gem maps the first four. `/player/{id}/landing` has hits and blocks only inside
+  fields); the gem maps the first four, only for `skaters(realtime: true)` (a second table, so twice the requests). `/player/{id}/landing` has hits and blocks only inside
   `awards[].seasons[]`, not `seasonTotals`. Missed shots are in `skater/realtime`, unmapped. Per-game
   values would need `isGame=true`, not read yet. Playoff tables for 2023-24 and 2024-25 are recorded
   as `nhl/stats_skater_realtime_2023_2024_playoffs`, trimmed to three rows a table, on 2026-12-20.

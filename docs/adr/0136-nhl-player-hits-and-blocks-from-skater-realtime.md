@@ -16,11 +16,11 @@ line carried them. Two sources were checked on 2026-12-20:
 
 ## Decision
 
-We will read `skater/realtime` in `NHL::SeasonStats#skaters` and merge `hits`, `blocked_shots`,
+We will read `skater/realtime` in `NHL::SeasonStats#skaters(realtime: true)` and merge `hits`, `blocked_shots`,
 `giveaways` and `takeaways` into the `StatLine` of each `skater/summary` row, matched by player ID.
 
 - The fields are season-scoped: each row is one season and game type, checked against a recording.
-- `skaters(realtime: false)` skips the second table, halving the requests; those fields are `nil`.
+- `realtime` is off by default: the second table doubles the requests, so existing callers stay at one table and those fields are `nil` until asked for.
 - A player missing from the realtime table keeps `nil`; a zero is a real zero.
 - A realtime row that isn't an object raises `SourceChangedError`.
 - Goalies don't read `skater/realtime`.
@@ -31,12 +31,12 @@ We will read `skater/realtime` in `NHL::SeasonStats#skaters` and merge `hits`, `
 
 - **Landing season totals.** They don't carry the fields (see the table).
 - **Separate `Realtime` reader.** Callers would join two tables by hand for every skater total.
-- **Always fetch both with no opt-out.** Simpler, but doubles the first-run requests for callers
-  that only want points.
+- **Always fetch both.** Simpler, but doubles the first-run requests for callers that only want
+  points; chosen first, then made opt-in on review.
 
 ## Consequences
 
-- Skater season reads cost about twice as many requests the first time; the raw cache serves repeats.
+- With `realtime: true`, skater season reads cost about twice as many requests the first time; the raw cache serves repeats. A caller who forgets the flag sees `nil`.
 - `PlayerDetails#seasons` and career lines still have `nil` for these fields.
 - Per-game hits and blocks (`GameLogEntry`) aren't covered: `skater/realtime` with `isGame=true`
   could supply them, as a follow-up.
