@@ -20,6 +20,19 @@ RSpec.describe SportsIngest::NHL::SeasonStats do
      "penaltyMinutes" => 4, "ppGoals" => 1, "shootingPct" => 0.1, "timeOnIcePerGame" => 1061.6}.merge(extra)
   end
 
+  let(:realtime_url) { "https://api.nhle.com/stats/rest/en/skater/realtime" }
+
+  def realtime_row(id, **extra)
+    {"playerId" => id, "hits" => 10, "blockedShots" => 6, "giveaways" => 3, "takeaways" => 2}.merge(extra)
+  end
+
+  def stub_realtime(season_id, rows, total = rows.size, game_type: 2, start: 0)
+    stub_request(:get, realtime_url).with(query: hash_including(
+      "cayenneExp" => "gameTypeId=#{game_type} and seasonId<=#{season_id} and seasonId>=#{season_id}",
+      "start" => start.to_s
+    )).to_return(headers: {"Content-Type" => "application/json"}, body: {data: rows, total: total}.to_json)
+  end
+
   def stub_page(season_id, start, rows, total, game_type: 2)
     stub_request(:get, url).with(query: hash_including(
       "cayenneExp" => "gameTypeId=#{game_type} and seasonId<=#{season_id} and seasonId>=#{season_id}",
@@ -48,6 +61,24 @@ RSpec.describe SportsIngest::NHL::SeasonStats do
     end
   end
 
+  # Playoff tables, trimmed to the first rows of each, keep the recording small (docs/sources/nhl.md).
+  context "with recorded skater tables for the 2023-24 and 2024-25 playoffs",
+    vcr: {cassette_name: "nhl/stats_skater_realtime_2023_2024_playoffs", allow_playback_repeats: true} do
+    it "carries hits, blocked shots, giveaways and takeaways on each season's row" do
+      rows = stats.skaters(seasons: [2023, 2024], game_type: :playoffs)
+
+      expect(rows.map(&:season).uniq).to eq([2023, 2024])
+      expect(rows).to all(have_attributes(player_id: match(/\A\d{7}\z/)))
+      expect(rows.map(&:stats)).to all(have_attributes(
+        hits: be_an(Integer), blocked_shots: be_an(Integer), giveaways: be_an(Integer),
+        takeaways: be_an(Integer), game_type: :playoffs
+      ))
+      # season-scoped: a playoff run is a few dozen games, so a career-sized count would be far higher
+      expect(rows.map { it.stats.hits }.max).to be < 300
+      expect(rows.map { it.stats.hits }.sum).to be_positive
+    end
+  end
+
   context "with a recorded skater row", vcr: {cassette_name: "nhl/stats_skater_summary_limit_1"} do
     it "parses a real skater/summary row" do
       payload = client.stats_json("skater/summary", params: client.season_params(season_id: 20_252_026, game_type_code: 2, limit: 1))
@@ -67,7 +98,7 @@ RSpec.describe SportsIngest::NHL::SeasonStats do
     stub_page(20_262_027, 0, (1..100).map { skater(it + 100) }, 101)
     stub_page(20_262_027, 100, [skater(1)], 101)
 
-    rows = stats.skaters
+    rows = stats.skaters(realtime: false)
     expect(rows.map(&:season).tally).to eq(2024 => 1, 2025 => 1, 2026 => 101)
     expect(rows.select { it.season == 2026 }.first.player_id).to eq("1")
   end
@@ -75,7 +106,7 @@ RSpec.describe SportsIngest::NHL::SeasonStats do
   it "maps skater fields, splits traded players' teams, and rounds time on ice" do
     stub_page(20_262_027, 0, [skater(8_478_402, "teamAbbrevs" => "TOR,EDM")], 1)
 
-    row = stats.skaters(seasons: [2026]).first
+    row = stats.skaters(seasons: [2026], realtime: false).first
     expect(row).to have_attributes(player_id: "8478402", full_name: "Player 8478402", position: "C",
       teams: %w[TOR EDM], season: 2026)
     expect(row.stats).to have_attributes(pim: 4, power_play_goals: 1, shooting_pct: 0.1, avg_toi_seconds: 1062)
@@ -83,12 +114,12 @@ RSpec.describe SportsIngest::NHL::SeasonStats do
 
   it "asks for playoffs with game type 3" do
     stub_page(20_262_027, 0, [], 0, game_type: 3)
-    expect(stats.skaters(last: 1, game_type: :playoffs)).to eq([])
+    expect(stats.skaters(last: 1, game_type: :playoffs, realtime: false)).to eq([])
   end
 
   it "saves each season to the processed cache" do
     stub_page(20_262_027, 0, [skater(1)], 1)
-    stats.skaters(last: 1)
+    stats.skaters(last: 1, realtime: false)
 
     entry = processed.read("nhl/season_stats/skaters/20262027/regular", model: SportsIngest::NHL::SeasonTotal)
     expect(entry.models.map(&:player_id)).to eq(["1"])
@@ -96,7 +127,34 @@ RSpec.describe SportsIngest::NHL::SeasonStats do
 
   it "stops on an empty page even if the total says there's more" do
     stub_page(20_262_027, 0, [], 50)
-    expect(stats.skaters(last: 1)).to eq([])
+    expect(stats.skaters(last: 1, realtime: false)).to eq([])
+  end
+
+  it "merges hits, blocks, giveaways and takeaways from skater/realtime by player" do
+    stub_page(20_262_027, 0, [skater(1), skater(2), skater(3)], 3)
+    stub_realtime(20_262_027, [realtime_row(2, "hits" => 41), realtime_row(1)])
+
+    rows = stats.skaters(seasons: [2026]).to_h { [it.player_id, it.stats] }
+    expect(rows["1"]).to have_attributes(hits: 10, blocked_shots: 6, giveaways: 3, takeaways: 2, goals: 5)
+    expect(rows["2"].hits).to eq(41)
+    expect(rows["3"]).to have_attributes(hits: nil, blocked_shots: nil)
+  end
+
+  it "pages skater/realtime too, and leaves goalies alone" do
+    stub_page(20_262_027, 0, [skater(1), skater(2)], 2)
+    stub_realtime(20_262_027, [realtime_row(1)], 2)
+    stub_realtime(20_262_027, [realtime_row(2)], 2, start: 1)
+    stub_request(:get, "https://api.nhle.com/stats/rest/en/goalie/summary").with(query: hash_including({}))
+      .to_return(headers: {"Content-Type" => "application/json"}, body: {data: [], total: 0}.to_json)
+
+    expect(stats.skaters(seasons: [2026]).map { it.stats.hits }).to eq([10, 10])
+    expect(stats.goalies(seasons: [2026])).to eq([])
+  end
+
+  it "raises SourceChangedError for a skater/realtime row of the wrong shape" do
+    stub_page(20_262_027, 0, [skater(1)], 1)
+    stub_realtime(20_262_027, ["nope"])
+    expect { stats.skaters(seasons: [2026]) }.to raise_error(SportsIngest::SourceChangedError, /object/)
   end
 
   it "rejects bad keywords before any request" do
@@ -107,6 +165,6 @@ RSpec.describe SportsIngest::NHL::SeasonStats do
   it "raises SourceChangedError for a payload of the wrong shape" do
     stub_request(:get, url).with(query: hash_including({}))
       .to_return(headers: {"Content-Type" => "application/json"}, body: {data: [{"playerId" => "x"}], total: 1}.to_json)
-    expect { stats.skaters(last: 1) }.to raise_error(SportsIngest::SourceChangedError, /SeasonTotal/)
+    expect { stats.skaters(last: 1, realtime: false) }.to raise_error(SportsIngest::SourceChangedError, /SeasonTotal/)
   end
 end

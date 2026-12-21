@@ -47,6 +47,14 @@ module SportsIngest
     #   @return [Integer, nil]
     # @!attribute [r] faceoff_pct
     #   @return [Float, nil] faceoffs won over taken
+    # @!attribute [r] hits
+    #   @return [Integer, nil] skaters only; set by {SeasonStats}, +nil+ on lines from {PlayerDetails}
+    # @!attribute [r] blocked_shots
+    #   @return [Integer, nil] skaters only, shots the player blocked; same sources as +hits+
+    # @!attribute [r] giveaways
+    #   @return [Integer, nil] skaters only; same sources as +hits+
+    # @!attribute [r] takeaways
+    #   @return [Integer, nil] skaters only; same sources as +hits+
     # @!attribute [r] avg_toi_seconds
     #   @return [Integer, nil] a skater's average time on ice per game, in seconds
     # @!attribute [r] games_started
@@ -77,8 +85,8 @@ module SportsIngest
     StatLine = Model.define(:season, :game_type, :league, :team_name, :games_played, :goals, :assists,
       :points, :plus_minus, :pim, :shots, :shooting_pct, :power_play_goals, :power_play_points,
       :shorthanded_goals, :shorthanded_points, :game_winning_goals, :ot_goals, :faceoff_pct,
-      :avg_toi_seconds, :games_started, :wins, :losses, :ot_losses, :shutouts, :goals_against,
-      :shots_against, :goals_against_avg, :save_pct, :toi_seconds)
+      :hits, :blocked_shots, :giveaways, :takeaways, :avg_toi_seconds,
+      :games_started, :wins, :losses, :ot_losses, :shutouts, :goals_against, :shots_against, :goals_against_avg, :save_pct, :toi_seconds)
 
     # Reopened so constants and methods resolve inside the class.
     class StatLine

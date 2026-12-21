@@ -197,6 +197,7 @@ saved to the processed cache under `nhl/season_stats/<skaters|goalies>/<20252026
 | Path | Returns | Issue |
 |---|---|---|
 | `/skater/summary?cayenneExp=...` | skater season totals | M2-09 |
+| `/skater/realtime?cayenneExp=...` | skater hits, blocked shots, giveaways, takeaways, missed shots per season (same query shape) | M2-14 |
 | `/goalie/summary?cayenneExp=...` | goalie season totals | M2-09 |
 | `/team` | every team the NHL has had: `id`, `triCode`, `fullName`, `franchiseId`; checks the team table's IDs | M2-01 |
 
@@ -321,6 +322,13 @@ seconds at most while live.
   (`seasonId>=20242025 and seasonId<=20252026`), unused. Playoff goalie tables (~25-28 rows, one page) are
   recorded as `nhl/stats_goalie_summary_2022_to_2026_playoffs` on 2026-11-23 to keep the cassette
   small; skater fields are checked against `nhl/stats_skater_summary_limit_1`.
+- **Skater hits and blocks:** `skater/realtime` has one row per player per season and game type with
+  `hits`, `blockedShots`, `giveaways`, `takeaways`, `missedShots` (and per-60 and shot-attempt
+  fields); the gem maps the first four. `/player/{id}/landing` has hits and blocks only inside
+  `awards[].seasons[]`, not `seasonTotals`. Missed shots are in `skater/realtime`, unmapped. Per-game
+  values would need `isGame=true`, not read yet. Playoff tables for 2023-24 and 2024-25 are recorded
+  as `nhl/stats_skater_realtime_2023_2024_playoffs`, trimmed to three rows a table, on 2026-12-20.
+  See ADR 0136.
 - **Shapes change between seasons** without notice. Re-record fixtures at the start of each
   season and update the date above.
 
