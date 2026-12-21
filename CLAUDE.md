@@ -47,6 +47,7 @@ bundle exec rake fixtures:record[path] # re-record VCR cassettes against live so
 bundle exec rake changelog:check adr:check   # fragments parse, ADR index rows are right (CI runs this)
 bundle exec rake changelog:preview    # the release section the fragments would make
 bundle exec rake release:prepare[x.y.z]  # at release: compile fragments into CHANGELOG.md, rewrite the ADR index
+script/live-check                    # one small request per NHL endpoint, hits the network (daily in Actions, #145)
 script/licensed-data-guard --all      # check tracked files for EH / PuckPedia data (M1-11)
 ```
 

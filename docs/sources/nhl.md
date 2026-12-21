@@ -205,6 +205,24 @@ Season tables need exactly this shape (#144; `NHL::Client#season_params` builds 
 and seasonId<=20252026 and seasonId>=20252026`, `isAggregate=false`, `isGame=false`, `sort` on `playerId`
 ascending, plus `start` and `limit`. The response is `{"data": [...], "total": N}`.
 
+### Daily live check
+
+CI is offline, so it can't see the NHL change. `.github/workflows/live-check.yml` runs `script/live-check`
+every day at 09:17 UTC (and on demand: Actions, "Live check", Run workflow). It makes one small request
+(`limit: 1` for the stats tables) per endpoint above that the gem reads, through `NHL::Client` so the real
+request shape is used, and checks for a 200 and the expected fields in the first row. It pins a past
+season (2024-25), game and player, so it passes any day of the year; it doesn't test today's games.
+
+- **Failure:** opens one issue labelled `live-check` with each failing endpoint, its status and the API's
+  error code (for example `Unsupported request (SEASON)`), or comments on the one already open, only when the set of failing endpoints changes.
+- **Recovery:** the next passing run comments and closes it.
+- **Scope:** only the first row of each list is checked, so it catches a changed request shape or renamed fields, not every odd row.
+- **Idle repos:** GitHub stops scheduled workflows after 60 days without repo activity; if no issue has come for a while, check the Actions tab.
+- **Not a PR gate:** it has no `pull_request` trigger. ESPN and the licensed sources are out of scope: they
+  need secrets, and Actions has none.
+- **Locally:** `script/claude/run script/live-check`.
+- **Adding an endpoint:** add a `Check` to `script/lib/live_check.rb`.
+
 Quick check:
 
 ```bash
