@@ -131,17 +131,21 @@ module SportsIngest
     # @param seasons [Array<Integer>, nil] start years
     # @param last [Integer, nil] the N most recent seasons; +3+ when neither keyword is given
     # @param game_type [Symbol] +:regular+ or +:playoffs+
+    # @param realtime [Boolean] +true+ also reads the +skater/realtime+ table for hits, blocked
+    #   shots, giveaways and takeaways, doubling the requests; by default those are +nil+
     # @return [Array<SeasonTotal>] by season, then player ID
     # @raise (see SeasonStats#skaters)
     # @example
     #   SportsIngest::NHL.skater_stats(last: 5).group_by(&:player_id)
-    def self.skater_stats(seasons: nil, last: nil, game_type: :regular)
-      SeasonStats.new.skaters(seasons: seasons, last: last, game_type: game_type)
+    def self.skater_stats(seasons: nil, last: nil, game_type: :regular, realtime: false)
+      SeasonStats.new.skaters(seasons: seasons, last: last, game_type: game_type, realtime: realtime)
     end
 
     # Goalie season totals, one row per player per season. See {SeasonStats#goalies}.
     #
-    # @param (see .skater_stats)
+    # @param seasons [Array<Integer>, nil] start years
+    # @param last [Integer, nil] the N most recent seasons; +3+ when neither keyword is given
+    # @param game_type [Symbol] +:regular+ or +:playoffs+
     # @return (see .skater_stats)
     # @raise (see SeasonStats#goalies)
     # @example

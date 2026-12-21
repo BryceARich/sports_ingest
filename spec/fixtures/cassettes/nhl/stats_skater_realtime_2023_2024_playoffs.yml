@@ -1,0 +1,613 @@
+---
+http_interactions:
+- request:
+    method: get
+    uri: https://api.nhle.com/stats/rest/en/skater/summary?cayenneExp=gameTypeId=3%20and%20seasonId%3C=20232024%20and%20seasonId%3E=20232024&isAggregate=false&isGame=false&limit=100&sort=%5B%7B%22property%22:%22playerId%22,%22direction%22:%22ASC%22%7D%5D&start=0
+    body:
+      encoding: US-ASCII
+      string: ''
+    headers:
+      Accept-Encoding:
+      - gzip
+      Accept:
+      - "*/*"
+      User-Agent:
+      - sports_ingest/0.1.0 (+https://github.com/BryceARich/sports_ingest)
+      Host:
+      - api.nhle.com
+  response:
+    status:
+      code: 200
+      message: OK
+    headers:
+      Content-Type:
+      - application/json
+      Transfer-Encoding:
+      - chunked
+      Connection:
+      - keep-alive
+      Vary:
+      - Accept-Encoding
+      - Origin
+      Content-Security-Policy:
+      - default-src 'none'; frame-ancestors 'none'
+      Strict-Transport-Security:
+      - max-age=157680000; includeSubDomains
+      - max-age=31622400
+      X-Content-Type-Options:
+      - nosniff
+      Referrer-Policy:
+      - no-referrer,strict-origin-when-cross-origin
+      Permissions-Policy:
+      - attribution-reporting=(), hid=(), window-management=(), document-domain=(),
+        usb=(), xr-spatial-tracking=(), midi=(), compute-pressure=(), display-capture=(),
+        accelerometer=(), payment=(), camera=(), microphone=(), magnetometer=(), autoplay=(),
+        gyroscope=(), idle-detection=(), screen-wake-lock=(), ambient-light-sensor=(),
+        otp-credentials=(), publickey-credentials-create=(), speaker-selection=(),
+        bluetooth=(), fullscreen=(), serial=(), gamepad=(), local-fonts=(), picture-in-picture=(),
+        identity-credentials-get=(), encrypted-media=(), web-share=(), geolocation=()
+      Cache-Control:
+      - max-age=60, stale-while-revalidate=60, stale-if-error=600
+      Server:
+      - cloudflare
+    body:
+      encoding: UTF-8
+      string: |
+        {
+          "data": [
+            {
+              "assists": 3,
+              "evGoals": 1,
+              "evPoints": 4,
+              "faceoffWinPct": null,
+              "gameWinningGoals": 0,
+              "gamesPlayed": 19,
+              "goals": 1,
+              "lastName": "Suter",
+              "otGoals": 0,
+              "penaltyMinutes": 16,
+              "playerId": 8470600,
+              "plusMinus": 1,
+              "points": 4,
+              "pointsPerGame": 0.21052,
+              "positionCode": "D",
+              "ppGoals": 0,
+              "ppPoints": 0,
+              "seasonId": 20232024,
+              "shGoals": 0,
+              "shPoints": 0,
+              "shootingPct": 0.11111,
+              "shootsCatches": "L",
+              "shots": 9,
+              "skaterFullName": "Ryan Suter",
+              "teamAbbrevs": "DAL",
+              "timeOnIcePerGame": 1069.6842
+            },
+            {
+              "assists": 1,
+              "evGoals": 2,
+              "evPoints": 3,
+              "faceoffWinPct": 0.0,
+              "gameWinningGoals": 1,
+              "gamesPlayed": 11,
+              "goals": 2,
+              "lastName": "Parise",
+              "otGoals": 0,
+              "penaltyMinutes": 0,
+              "playerId": 8470610,
+              "plusMinus": -1,
+              "points": 3,
+              "pointsPerGame": 0.27272,
+              "positionCode": "L",
+              "ppGoals": 0,
+              "ppPoints": 0,
+              "seasonId": 20232024,
+              "shGoals": 0,
+              "shPoints": 0,
+              "shootingPct": 0.10526,
+              "shootsCatches": "L",
+              "shots": 19,
+              "skaterFullName": "Zach Parise",
+              "teamAbbrevs": "COL",
+              "timeOnIcePerGame": 874.8181
+            },
+            {
+              "assists": 3,
+              "evGoals": 1,
+              "evPoints": 3,
+              "faceoffWinPct": null,
+              "gameWinningGoals": 0,
+              "gamesPlayed": 11,
+              "goals": 1,
+              "lastName": "Burns",
+              "otGoals": 0,
+              "penaltyMinutes": 2,
+              "playerId": 8470613,
+              "plusMinus": 4,
+              "points": 4,
+              "pointsPerGame": 0.36363,
+              "positionCode": "D",
+              "ppGoals": 0,
+              "ppPoints": 1,
+              "seasonId": 20232024,
+              "shGoals": 0,
+              "shPoints": 0,
+              "shootingPct": 0.04166,
+              "shootsCatches": "R",
+              "shots": 24,
+              "skaterFullName": "Brent Burns",
+              "teamAbbrevs": "CAR",
+              "timeOnIcePerGame": 1366.3636
+            }
+          ],
+          "total": 3
+        }
+    adapter_metadata:
+      vcr_decompressed: gzip
+  recorded_at: Mon, 21 Dec 2026 01:42:31 GMT
+- request:
+    method: get
+    uri: https://api.nhle.com/stats/rest/en/skater/realtime?cayenneExp=gameTypeId=3%20and%20seasonId%3C=20232024%20and%20seasonId%3E=20232024&isAggregate=false&isGame=false&limit=100&sort=%5B%7B%22property%22:%22playerId%22,%22direction%22:%22ASC%22%7D%5D&start=0
+    body:
+      encoding: US-ASCII
+      string: ''
+    headers:
+      Accept-Encoding:
+      - gzip
+      Accept:
+      - "*/*"
+      User-Agent:
+      - sports_ingest/0.1.0 (+https://github.com/BryceARich/sports_ingest)
+      Host:
+      - api.nhle.com
+  response:
+    status:
+      code: 200
+      message: OK
+    headers:
+      Content-Type:
+      - application/json
+      Transfer-Encoding:
+      - chunked
+      Connection:
+      - keep-alive
+      Vary:
+      - Accept-Encoding
+      - Origin
+      Content-Security-Policy:
+      - default-src 'none'; frame-ancestors 'none'
+      Strict-Transport-Security:
+      - max-age=157680000; includeSubDomains
+      - max-age=31622400
+      X-Content-Type-Options:
+      - nosniff
+      Referrer-Policy:
+      - no-referrer,strict-origin-when-cross-origin
+      Permissions-Policy:
+      - attribution-reporting=(), hid=(), window-management=(), document-domain=(),
+        usb=(), xr-spatial-tracking=(), midi=(), compute-pressure=(), display-capture=(),
+        accelerometer=(), payment=(), camera=(), microphone=(), magnetometer=(), autoplay=(),
+        gyroscope=(), idle-detection=(), screen-wake-lock=(), ambient-light-sensor=(),
+        otp-credentials=(), publickey-credentials-create=(), speaker-selection=(),
+        bluetooth=(), fullscreen=(), serial=(), gamepad=(), local-fonts=(), picture-in-picture=(),
+        identity-credentials-get=(), encrypted-media=(), web-share=(), geolocation=()
+      Cache-Control:
+      - max-age=60, stale-while-revalidate=60, stale-if-error=600
+      Server:
+      - cloudflare
+    body:
+      encoding: UTF-8
+      string: |
+        {
+          "data": [
+            {
+              "blockedShots": 19,
+              "blockedShotsPer60": 3.36,
+              "emptyNetAssists": 0,
+              "emptyNetGoals": 0,
+              "emptyNetPoints": 0,
+              "firstGoals": 1,
+              "gamesPlayed": 19,
+              "giveaways": 12,
+              "giveawaysPer60": 2.12,
+              "hits": 19,
+              "hitsPer60": 3.36,
+              "lastName": "Suter",
+              "missedShotCrossbar": 0,
+              "missedShotFailedBankAttempt": null,
+              "missedShotGoalpost": 0,
+              "missedShotOverNet": 1,
+              "missedShotShort": 0,
+              "missedShotWideOfNet": 19,
+              "missedShots": 20,
+              "otGoals": 0,
+              "playerId": 8470600,
+              "positionCode": "D",
+              "seasonId": 20232024,
+              "shootsCatches": "L",
+              "shotAttemptsBlocked": 16,
+              "skaterFullName": "Ryan Suter",
+              "takeaways": 2,
+              "takeawaysPer60": 0.35,
+              "teamAbbrevs": "DAL",
+              "timeOnIcePerGame": 1069.68,
+              "totalShotAttempts": 45
+            },
+            {
+              "blockedShots": 10,
+              "blockedShotsPer60": 3.74,
+              "emptyNetAssists": 0,
+              "emptyNetGoals": 0,
+              "emptyNetPoints": 0,
+              "firstGoals": 1,
+              "gamesPlayed": 11,
+              "giveaways": 2,
+              "giveawaysPer60": 0.74,
+              "hits": 30,
+              "hitsPer60": 11.22,
+              "lastName": "Parise",
+              "missedShotCrossbar": 0,
+              "missedShotFailedBankAttempt": null,
+              "missedShotGoalpost": 1,
+              "missedShotOverNet": 0,
+              "missedShotShort": 0,
+              "missedShotWideOfNet": 7,
+              "missedShots": 8,
+              "otGoals": 0,
+              "playerId": 8470610,
+              "positionCode": "L",
+              "seasonId": 20232024,
+              "shootsCatches": "L",
+              "shotAttemptsBlocked": 4,
+              "skaterFullName": "Zach Parise",
+              "takeaways": 2,
+              "takeawaysPer60": 0.74,
+              "teamAbbrevs": "COL",
+              "timeOnIcePerGame": 874.81,
+              "totalShotAttempts": 31
+            },
+            {
+              "blockedShots": 17,
+              "blockedShotsPer60": 4.07,
+              "emptyNetAssists": 0,
+              "emptyNetGoals": 0,
+              "emptyNetPoints": 0,
+              "firstGoals": 1,
+              "gamesPlayed": 11,
+              "giveaways": 7,
+              "giveawaysPer60": 1.67,
+              "hits": 6,
+              "hitsPer60": 1.43,
+              "lastName": "Burns",
+              "missedShotCrossbar": 0,
+              "missedShotFailedBankAttempt": null,
+              "missedShotGoalpost": 0,
+              "missedShotOverNet": 0,
+              "missedShotShort": 0,
+              "missedShotWideOfNet": 8,
+              "missedShots": 8,
+              "otGoals": 0,
+              "playerId": 8470613,
+              "positionCode": "D",
+              "seasonId": 20232024,
+              "shootsCatches": "R",
+              "shotAttemptsBlocked": 32,
+              "skaterFullName": "Brent Burns",
+              "takeaways": 8,
+              "takeawaysPer60": 1.91,
+              "teamAbbrevs": "CAR",
+              "timeOnIcePerGame": 1366.36,
+              "totalShotAttempts": 64
+            }
+          ],
+          "total": 3
+        }
+    adapter_metadata:
+      vcr_decompressed: gzip
+  recorded_at: Mon, 21 Dec 2026 01:42:32 GMT
+- request:
+    method: get
+    uri: https://api.nhle.com/stats/rest/en/skater/summary?cayenneExp=gameTypeId=3%20and%20seasonId%3C=20242025%20and%20seasonId%3E=20242025&isAggregate=false&isGame=false&limit=100&sort=%5B%7B%22property%22:%22playerId%22,%22direction%22:%22ASC%22%7D%5D&start=0
+    body:
+      encoding: US-ASCII
+      string: ''
+    headers:
+      Accept-Encoding:
+      - gzip
+      Accept:
+      - "*/*"
+      User-Agent:
+      - sports_ingest/0.1.0 (+https://github.com/BryceARich/sports_ingest)
+      Host:
+      - api.nhle.com
+  response:
+    status:
+      code: 200
+      message: OK
+    headers:
+      Content-Type:
+      - application/json
+      Transfer-Encoding:
+      - chunked
+      Connection:
+      - keep-alive
+      Vary:
+      - Accept-Encoding
+      - Origin
+      Content-Security-Policy:
+      - default-src 'none'; frame-ancestors 'none'
+      Strict-Transport-Security:
+      - max-age=157680000; includeSubDomains
+      - max-age=31622400
+      X-Content-Type-Options:
+      - nosniff
+      Referrer-Policy:
+      - no-referrer,strict-origin-when-cross-origin
+      Permissions-Policy:
+      - attribution-reporting=(), hid=(), window-management=(), document-domain=(),
+        usb=(), xr-spatial-tracking=(), midi=(), compute-pressure=(), display-capture=(),
+        accelerometer=(), payment=(), camera=(), microphone=(), magnetometer=(), autoplay=(),
+        gyroscope=(), idle-detection=(), screen-wake-lock=(), ambient-light-sensor=(),
+        otp-credentials=(), publickey-credentials-create=(), speaker-selection=(),
+        bluetooth=(), fullscreen=(), serial=(), gamepad=(), local-fonts=(), picture-in-picture=(),
+        identity-credentials-get=(), encrypted-media=(), web-share=(), geolocation=()
+      Cache-Control:
+      - max-age=60, stale-while-revalidate=60, stale-if-error=600
+      Server:
+      - cloudflare
+    body:
+      encoding: UTF-8
+      string: |
+        {
+          "data": [
+            {
+              "assists": 1,
+              "evGoals": 0,
+              "evPoints": 1,
+              "faceoffWinPct": null,
+              "gameWinningGoals": 0,
+              "gamesPlayed": 5,
+              "goals": 0,
+              "lastName": "Suter",
+              "otGoals": 0,
+              "penaltyMinutes": 0,
+              "playerId": 8470600,
+              "plusMinus": -2,
+              "points": 1,
+              "pointsPerGame": 0.2,
+              "positionCode": "D",
+              "ppGoals": 0,
+              "ppPoints": 0,
+              "seasonId": 20242025,
+              "shGoals": 0,
+              "shPoints": 0,
+              "shootingPct": 0.0,
+              "shootsCatches": "L",
+              "shots": 2,
+              "skaterFullName": "Ryan Suter",
+              "teamAbbrevs": "STL",
+              "timeOnIcePerGame": 1014.4
+            },
+            {
+              "assists": 4,
+              "evGoals": 1,
+              "evPoints": 3,
+              "faceoffWinPct": null,
+              "gameWinningGoals": 0,
+              "gamesPlayed": 15,
+              "goals": 1,
+              "lastName": "Burns",
+              "otGoals": 0,
+              "penaltyMinutes": 10,
+              "playerId": 8470613,
+              "plusMinus": 1,
+              "points": 5,
+              "pointsPerGame": 0.33333,
+              "positionCode": "D",
+              "ppGoals": 0,
+              "ppPoints": 2,
+              "seasonId": 20242025,
+              "shGoals": 0,
+              "shPoints": 0,
+              "shootingPct": 0.03846,
+              "shootsCatches": "R",
+              "shots": 26,
+              "skaterFullName": "Brent Burns",
+              "teamAbbrevs": "CAR",
+              "timeOnIcePerGame": 1375.1333
+            },
+            {
+              "assists": 4,
+              "evGoals": 5,
+              "evPoints": 7,
+              "faceoffWinPct": 0.0,
+              "gameWinningGoals": 1,
+              "gamesPlayed": 22,
+              "goals": 10,
+              "lastName": "Perry",
+              "otGoals": 0,
+              "penaltyMinutes": 12,
+              "playerId": 8470621,
+              "plusMinus": -2,
+              "points": 14,
+              "pointsPerGame": 0.63636,
+              "positionCode": "R",
+              "ppGoals": 5,
+              "ppPoints": 7,
+              "seasonId": 20242025,
+              "shGoals": 0,
+              "shPoints": 0,
+              "shootingPct": 0.2439,
+              "shootsCatches": "R",
+              "shots": 41,
+              "skaterFullName": "Corey Perry",
+              "teamAbbrevs": "EDM",
+              "timeOnIcePerGame": 915.9545
+            }
+          ],
+          "total": 3
+        }
+    adapter_metadata:
+      vcr_decompressed: gzip
+  recorded_at: Mon, 21 Dec 2026 01:42:33 GMT
+- request:
+    method: get
+    uri: https://api.nhle.com/stats/rest/en/skater/realtime?cayenneExp=gameTypeId=3%20and%20seasonId%3C=20242025%20and%20seasonId%3E=20242025&isAggregate=false&isGame=false&limit=100&sort=%5B%7B%22property%22:%22playerId%22,%22direction%22:%22ASC%22%7D%5D&start=0
+    body:
+      encoding: US-ASCII
+      string: ''
+    headers:
+      Accept-Encoding:
+      - gzip
+      Accept:
+      - "*/*"
+      User-Agent:
+      - sports_ingest/0.1.0 (+https://github.com/BryceARich/sports_ingest)
+      Host:
+      - api.nhle.com
+  response:
+    status:
+      code: 200
+      message: OK
+    headers:
+      Content-Type:
+      - application/json
+      Transfer-Encoding:
+      - chunked
+      Connection:
+      - keep-alive
+      Vary:
+      - Accept-Encoding
+      - Origin
+      Content-Security-Policy:
+      - default-src 'none'; frame-ancestors 'none'
+      Strict-Transport-Security:
+      - max-age=157680000; includeSubDomains
+      - max-age=31622400
+      X-Content-Type-Options:
+      - nosniff
+      Referrer-Policy:
+      - no-referrer,strict-origin-when-cross-origin
+      Permissions-Policy:
+      - attribution-reporting=(), hid=(), window-management=(), document-domain=(),
+        usb=(), xr-spatial-tracking=(), midi=(), compute-pressure=(), display-capture=(),
+        accelerometer=(), payment=(), camera=(), microphone=(), magnetometer=(), autoplay=(),
+        gyroscope=(), idle-detection=(), screen-wake-lock=(), ambient-light-sensor=(),
+        otp-credentials=(), publickey-credentials-create=(), speaker-selection=(),
+        bluetooth=(), fullscreen=(), serial=(), gamepad=(), local-fonts=(), picture-in-picture=(),
+        identity-credentials-get=(), encrypted-media=(), web-share=(), geolocation=()
+      Cache-Control:
+      - max-age=60, stale-while-revalidate=60, stale-if-error=600
+      Server:
+      - cloudflare
+    body:
+      encoding: UTF-8
+      string: |
+        {
+          "data": [
+            {
+              "blockedShots": 9,
+              "blockedShotsPer60": 6.38,
+              "emptyNetAssists": 0,
+              "emptyNetGoals": 0,
+              "emptyNetPoints": 0,
+              "firstGoals": 0,
+              "gamesPlayed": 5,
+              "giveaways": 7,
+              "giveawaysPer60": 4.96,
+              "hits": 2,
+              "hitsPer60": 1.41,
+              "lastName": "Suter",
+              "missedShotCrossbar": 0,
+              "missedShotFailedBankAttempt": 0,
+              "missedShotGoalpost": 0,
+              "missedShotOverNet": 1,
+              "missedShotShort": 0,
+              "missedShotWideOfNet": 5,
+              "missedShots": 6,
+              "otGoals": 0,
+              "playerId": 8470600,
+              "positionCode": "D",
+              "seasonId": 20242025,
+              "shootsCatches": "L",
+              "shotAttemptsBlocked": 1,
+              "skaterFullName": "Ryan Suter",
+              "takeaways": 0,
+              "takeawaysPer60": 0.0,
+              "teamAbbrevs": "STL",
+              "timeOnIcePerGame": 1014.4,
+              "totalShotAttempts": 9
+            },
+            {
+              "blockedShots": 19,
+              "blockedShotsPer60": 3.31,
+              "emptyNetAssists": 1,
+              "emptyNetGoals": 0,
+              "emptyNetPoints": 1,
+              "firstGoals": 0,
+              "gamesPlayed": 15,
+              "giveaways": 14,
+              "giveawaysPer60": 2.44,
+              "hits": 10,
+              "hitsPer60": 1.74,
+              "lastName": "Burns",
+              "missedShotCrossbar": 2,
+              "missedShotFailedBankAttempt": 0,
+              "missedShotGoalpost": 0,
+              "missedShotOverNet": 2,
+              "missedShotShort": 1,
+              "missedShotWideOfNet": 18,
+              "missedShots": 23,
+              "otGoals": 0,
+              "playerId": 8470613,
+              "positionCode": "D",
+              "seasonId": 20242025,
+              "shootsCatches": "R",
+              "shotAttemptsBlocked": 31,
+              "skaterFullName": "Brent Burns",
+              "takeaways": 6,
+              "takeawaysPer60": 1.04,
+              "teamAbbrevs": "CAR",
+              "timeOnIcePerGame": 1375.13,
+              "totalShotAttempts": 80
+            },
+            {
+              "blockedShots": 3,
+              "blockedShotsPer60": 0.53,
+              "emptyNetAssists": 0,
+              "emptyNetGoals": 0,
+              "emptyNetPoints": 0,
+              "firstGoals": 2,
+              "gamesPlayed": 22,
+              "giveaways": 11,
+              "giveawaysPer60": 1.96,
+              "hits": 35,
+              "hitsPer60": 6.25,
+              "lastName": "Perry",
+              "missedShotCrossbar": 0,
+              "missedShotFailedBankAttempt": 0,
+              "missedShotGoalpost": 1,
+              "missedShotOverNet": 2,
+              "missedShotShort": 1,
+              "missedShotWideOfNet": 16,
+              "missedShots": 20,
+              "otGoals": 0,
+              "playerId": 8470621,
+              "positionCode": "R",
+              "seasonId": 20242025,
+              "shootsCatches": "R",
+              "shotAttemptsBlocked": 19,
+              "skaterFullName": "Corey Perry",
+              "takeaways": 1,
+              "takeawaysPer60": 0.17,
+              "teamAbbrevs": "EDM",
+              "timeOnIcePerGame": 915.95,
+              "totalShotAttempts": 80
+            }
+          ],
+          "total": 3
+        }
+    adapter_metadata:
+      vcr_decompressed: gzip
+  recorded_at: Mon, 21 Dec 2026 01:42:33 GMT
+recorded_with: VCR 6.4.1

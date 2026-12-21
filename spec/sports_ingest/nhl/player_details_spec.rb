@@ -44,7 +44,7 @@ RSpec.describe SportsIngest::NHL::PlayerDetails do
 
   describe SportsIngest::NHL::StatLine do
     it "rejects an unknown stat or game type" do
-      expect { described_class.new(game_type: :regular, hits: 3) }.to raise_error(ArgumentError, /hits/)
+      expect { described_class.new(game_type: :regular, missed_shots: 3) }.to raise_error(ArgumentError, /missed_shots/)
       expect { described_class.new(game_type: :exhibition) }.to raise_error(ArgumentError, /game_type/)
     end
   end
