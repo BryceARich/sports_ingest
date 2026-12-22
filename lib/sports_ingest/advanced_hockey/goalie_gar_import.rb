@@ -4,7 +4,7 @@ module SportsIngest
   module AdvancedHockey
     # Imports Evolving-Hockey's goalie GAR table from a manually exported CSV (ADR 0044).
     #
-    # Rows come back one model per row, in file order. Extra columns are ignored; a missing one
+    # Rows come back one model per row, in file order. Extra columns are ignored, and the component columns load under either name (+EVD+ or +EVD_GAR+); a missing one
     # raises {SourceChangedError}, as does a cell that doesn't fit its column.
     #
     # @example
@@ -20,6 +20,10 @@ module SportsIngest
       FLOAT_COLUMNS = %i[
         toi_ev toi_sh fa_ev fa_sh evd shd take draw gar war spar
       ].freeze
+
+      # Headers Evolving-Hockey's own export uses for the component columns, which a hand-trimmed export
+      # shortens to +EVD+, +SHD+, +Take+ and +Draw+. Either spelling loads.
+      ALIASES = {"EVD_GAR" => :evd, "SHD_GAR" => :shd, "TAKE_GAR" => :take, "DRAW_GAR" => :draw}.freeze
 
       # Every column the export must have, by normalized name ({CsvTable.normalize}).
       COLUMNS = (%i[player season team position gp] + FLOAT_COLUMNS).freeze
@@ -44,7 +48,7 @@ module SportsIngest
       # @raise [ParseError] if the text isn't valid CSV
       # @raise [SourceChangedError] if a column is missing or a cell doesn't fit its column
       def parse(text)
-        CsvTable.rows(text, table: TABLE, required: COLUMNS).map do |row|
+        CsvTable.rows(text, table: TABLE, required: COLUMNS, aliases: ALIASES).map do |row|
           GoalieGar.new(
             player: row.string(:player),
             season: row.season(:season),

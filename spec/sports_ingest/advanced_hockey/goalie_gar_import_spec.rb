@@ -34,6 +34,13 @@ RSpec.describe SportsIngest::AdvancedHockey::GoalieGarImport do
       )
     end
 
+    it "reads Evolving-Hockey's own component headers (EVD_GAR, SHD_GAR, Take_GAR, Draw_GAR)" do
+      text = "Player,Season,Team,Position,GP,TOI_EV,TOI_SH,FA_EV,FA_SH,EVD_GAR,SHD_GAR,Take_GAR,Draw_GAR,GAR,WAR,SPAR\n" \
+        "Casey Fixturenko,25-26,N.J,G,20,1180.5,12.3,612.4,6.1,0.4,-0.1,NA,0.2,1.2,0.6,0.8\n"
+      goalie = described_class.parse(text).first
+      expect([goalie.evd, goalie.shd, goalie.take, goalie.draw]).to eq([0.4, -0.1, nil, 0.2])
+    end
+
     it "reads NA as nil in a numeric column" do
       expect(by_season.first.take).to be_nil
     end
