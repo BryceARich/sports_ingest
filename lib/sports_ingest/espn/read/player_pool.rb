@@ -198,7 +198,16 @@ module SportsIngest
 
           PlayerStats.new(player_id: player_id(player), full_name: player["fullName"],
             pro_team_id: player["proTeamId"], default_position_id: player["defaultPositionId"],
-            eligible_slots: eligible_slots(player), game: game, season: year, stats: line_stats(line))
+            eligible_slots: eligible_slots(player), game: game, season: year, injury_status: injury_status(player),
+            stats: line_stats(line))
+        end
+
+        # ESPN's injury label, or +nil+ when it sends none; a value that isn't a String is a source change.
+        def injury_status(player)
+          status = player["injuryStatus"]
+          changed!("a player's \"injuryStatus\" should be a String, got #{status.class}") unless status.nil? || status.is_a?(String)
+
+          status
         end
 
         # The season's own eligibility, from the same payload as the stats; slot-ID order, no repeats.
