@@ -169,6 +169,16 @@ RSpec.describe SportsIngest::HTTP::Client do
       expect(response).to have_attributes(body: "moved", url: "https://api.example.test/v1/moved")
     end
 
+    it "keeps caller headers on a same-origin redirect" do
+      moved = "https://api.example.test/v1/moved"
+      stub_request(:get, url).to_return(status: 302, headers: {"Location" => moved})
+      stub_request(:get, moved).to_return(status: 200)
+
+      client.get(url, headers: {"Cookie" => "secret"})
+
+      expect(a_request(:get, moved).with(headers: {"Cookie" => "secret"})).to have_been_made
+    end
+
     it "drops caller headers when a redirect leaves the host" do
       other = "https://cdn.example.test/file"
       stub_request(:get, url).to_return(status: 302, headers: {"Location" => other})
@@ -178,6 +188,44 @@ RSpec.describe SportsIngest::HTTP::Client do
 
       expect(a_request(:get, url).with(headers: {"Cookie" => "secret"})).to have_been_made
       expect(a_request(:get, other).with { |req| !req.headers.key?("Cookie") }).to have_been_made
+    end
+
+    it "drops caller headers when a redirect changes the scheme" do
+      plain = "http://api.example.test/v1/thing"
+      secure = "https://api.example.test/v1/moved"
+      stub_request(:get, plain).to_return(status: 302, headers: {"Location" => secure})
+      stub_request(:get, secure).to_return(status: 200)
+
+      client.get(plain, headers: {"Cookie" => "secret"})
+
+      expect(a_request(:get, plain).with(headers: {"Cookie" => "secret"})).to have_been_made
+      expect(a_request(:get, secure).with { |req| !req.headers.key?("Cookie") }).to have_been_made
+    end
+
+    it "drops caller headers when a redirect changes the port" do
+      other_port = "https://api.example.test:8443/v1/moved"
+      stub_request(:get, url).to_return(status: 302, headers: {"Location" => other_port})
+      stub_request(:get, other_port).to_return(status: 200)
+
+      client.get(url, headers: {"Cookie" => "secret"})
+
+      expect(a_request(:get, url).with(headers: {"Cookie" => "secret"})).to have_been_made
+      expect(a_request(:get, other_port).with { |req| !req.headers.key?("Cookie") }).to have_been_made
+    end
+
+    it "refuses to redirect an https request to http" do
+      downgrade = "http://api.example.test/v1/moved"
+      stub_request(:get, url).to_return(status: 302, headers: {"Location" => downgrade})
+
+      expect { client.get(url, headers: {"Cookie" => "secret"}) }
+        .to raise_error(SportsIngest::HTTPError, /https to http/)
+      expect(a_request(:get, downgrade)).not_to have_been_made
+    end
+
+    it "raises HTTPError for an invalid redirect Location" do
+      stub_request(:get, url).to_return(status: 302, headers: {"Location" => "http://exa mple.test/v1/moved"})
+
+      expect { client.get(url) }.to raise_error(SportsIngest::HTTPError, /invalid redirect location/)
     end
 
     it "gives up after MAX_REDIRECTS" do

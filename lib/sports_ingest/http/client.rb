@@ -18,9 +18,11 @@ module SportsIngest
     # - **Headers:** +User-Agent+ comes from {SportsIngest::Configuration#user_agent} at request time;
     #   +Accept-Encoding: gzip+ is sent and gzip bodies are decoded.
     # - **Redirects:** followed up to {MAX_REDIRECTS} times. Caller headers (cookies, say) are
-    #   dropped when a redirect leaves the original host.
+    #   dropped when a redirect leaves the original origin (scheme, host and port). An https
+    #   request is never redirected to http.
     # - **Errors** (ADR 0012): 401/403 raise {AuthError}, 404 {NotFound}, anything else that isn't
-    #   2xx after retries {HTTPError}. A broken gzip body raises {ParseError}.
+    #   2xx after retries {HTTPError}. A broken gzip body raises {ParseError}. An invalid redirect
+    #   location raises {HTTPError}.
     #
     # @example
     #   client = SportsIngest::HTTP::Client.new(source: :nhl)
@@ -108,11 +110,11 @@ module SportsIngest
       #     headers: {"Cookie" => cookie_secret})
       def get(url, params: {}, headers: {})
         uri = build_uri(url, params)
-        origin_host = uri.host
+        origin = uri_origin(uri)
         redirects = 0
 
         loop do
-          sent = (uri.host == origin_host) ? headers : {}
+          sent = (uri_origin(uri) == origin) ? headers : {}
           response = fetch_with_retries(uri, sent)
           location = response.header("location")
           return response if (200..299).cover?(response.status)
@@ -121,7 +123,7 @@ module SportsIngest
           redirects += 1
           raise HTTPError.new("too many redirects (#{MAX_REDIRECTS})", url: uri.to_s, source: source) if redirects > MAX_REDIRECTS
 
-          uri = build_uri(uri.merge(location), {})
+          uri = redirect_uri(uri, location)
         end
       end
 
@@ -134,6 +136,23 @@ module SportsIngest
 
       def configuration
         @configuration || SportsIngest.configuration
+      end
+
+      # Returns the origin tuple used to decide whether caller headers stay on a redirect.
+      def uri_origin(uri)
+        [uri.scheme, uri.host, uri.port]
+      end
+
+      # Resolves a redirect Location against uri, refusing transport downgrades and invalid URLs.
+      def redirect_uri(uri, location)
+        target = build_uri(uri.merge(location), {})
+        if uri.scheme == "https" && target.scheme != "https"
+          raise HTTPError.new("refusing redirect from https to #{target.scheme}: #{target}",
+            url: uri.to_s, source: source)
+        end
+        target
+      rescue URI::Error => e
+        raise HTTPError.new("invalid redirect location: #{e.message}", url: uri.to_s, source: source)
       end
 
       def build_uri(url, params)
