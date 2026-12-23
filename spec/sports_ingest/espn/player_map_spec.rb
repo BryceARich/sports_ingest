@@ -119,6 +119,21 @@ RSpec.describe SportsIngest::ESPN::PlayerMap do
       expect(undated.birth_date(espn_player(4_000_007, "Connor McDavid", team_id: 6, position_id: 1))).to be_nil
     end
 
+    it "returns nil for an ambiguous name" do
+      expect(hockey.birth_date(espn_player(4_000_008, "Sebastian Aho"))).to be_nil
+    end
+
+    it "returns nil when an override names a player the matcher doesn't know" do
+      overrides = SportsIngest::Identity::Overrides.new([{source: "espn", source_id: "4000009", canonical_id: "8478402"}])
+      map = described_class.new(game: :hockey, matcher: SportsIngest::Identity::Matcher.new(
+        [nhl_player(8478427, "Sebastian", "Aho", "C", "CAR", "1997-07-26")], overrides: overrides
+      ))
+      player = espn_player(4_000_009, "Connor McDavid")
+
+      expect(map.match(player).ref.canonical_id).to eq("8478402")
+      expect(map.birth_date(player)).to be_nil
+    end
+
     it "is hockey only" do
       football = described_class.new(game: :football, id_map: Object.new)
 
