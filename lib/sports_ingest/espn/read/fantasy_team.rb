@@ -18,10 +18,12 @@ module SportsIngest
       # @!attribute [r] entries
       #   @return [Array<RosterEntry>] the roster, in ESPN's order
       #
+      # Schema version 2: football entries saved before it have hockey codes in +pro_team+ (#174).
+      #
       # @example
       #   team.name          # => "Tampa Bay Rays"
       #   team.entries.size # => 16
-      FantasyTeam = Model.define(:id, :location, :nickname, :abbrev, :owner_ids, :entries) do
+      FantasyTeam = Model.define(:id, :location, :nickname, :abbrev, :owner_ids, :entries, schema_version: 2) do
         # Builds a team, turning each roster entry hash into a {RosterEntry}.
         #
         # @param entries [Array<RosterEntry, Hash>] the roster

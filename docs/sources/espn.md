@@ -91,7 +91,10 @@ adds `roster.entries[]`: each has `playerId`, `lineupSlotId`, `acquisitionType` 
 player IDs until the crosswalk (M3) maps them to NHL IDs.
 
 Players carry a `proTeamId` (0 means free agent). It's ESPN's team ID, and maps to a team through
-`SportsIngest::Teams.find_by_source_id(:espn, id)`; checked against the player pool on 2026-11-22.
+`SportsIngest::Teams.find_by_source_id(:espn, id, sport: client.sport)`. The sport matters: ESPN uses
+the same IDs in both, so 7 is the Hurricanes in hockey and the Broncos in football. Hockey's IDs were
+checked against the player pool on 2026-11-22. Football's were checked against the Fantasy API's own
+team list, `/seasons/2026?view=proTeamSchedules_wl`, on 2026-12-23.
 ESPN's abbreviations differ from the NHL's for `LA`, `NJ`, `SJ`, `TB` and `UTAH`.
 
 Pass views as `views: [...]`; the client sends each as its own `view=` parameter.

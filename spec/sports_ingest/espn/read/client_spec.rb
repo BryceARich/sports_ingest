@@ -29,6 +29,12 @@ RSpec.describe SportsIngest::ESPN::Read::Client do
       expect(described_class.new(game: "FHL", http: http).game).to eq("fhl")
     end
 
+    it "names the sport of its game, whichever name it was given" do
+      sports = %i[hockey fhl football ffl].map { described_class.new(game: it, http: http).sport }
+
+      expect(sports).to eq(%i[hockey hockey football football])
+    end
+
     it "rejects an unknown game" do
       expect { described_class.new(game: :curling) }.to raise_error(ArgumentError, /game must be one of/)
     end
