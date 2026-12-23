@@ -1,13 +1,19 @@
 # frozen_string_literal: true
 
 module SportsIngest
-  # The team table, and lookups from any source's team code (ADR 0016).
+  # The team tables, one per sport, and lookups from any source's team code (ADRs 0016 and 0167).
   #
-  # The table ships with the gem as Ruby data ({Teams::Hockey::ROWS}): the NHL's
-  # team IDs, tri-codes, names, conferences and divisions, colors, plus the codes and IDs that
-  # ESPN, the advanced-stats provider (+:advanced_stats+, Evolving-Hockey today) and the salary
-  # cap source (+:salary_cap+) use for each team. It lives in core so every source can
-  # resolve teams without loading another source.
+  # The tables ship with the gem as Ruby data, in core, so every source can resolve teams without
+  # loading another source:
+  #
+  # - {Teams::Hockey::ROWS}, the default: the NHL's team IDs, tri-codes, names, conferences and
+  #   divisions, colors, plus the codes and IDs that ESPN, the advanced-stats provider
+  #   (+:advanced_stats+, Evolving-Hockey today) and the salary cap source (+:salary_cap+) use
+  #   for each team.
+  # - {Teams::Football::ROWS}: ESPN's team IDs, codes, names and colors, conferences and
+  #   divisions, plus nflverse's codes.
+  #
+  # The sports share some codes, such as +"DAL"+, so football lookups need +sport: :football+.
   #
   # Codes and names match loosely: case, accents, spaces and punctuation are ignored, so
   # +"T.B"+, +"tb"+ and +"TB"+ are the same code, and +"Montreal Canadiens"+ matches
@@ -19,9 +25,10 @@ module SportsIngest
   #   SportsIngest::Teams.find("Tampa Bay Lightning").tri_code   # => "TBL"
   #   SportsIngest::Teams.find_by_source_id(:espn, 20).tri_code  # => "TBL"
   #   SportsIngest::Teams.find("XYZ")                            # => nil
+  #   SportsIngest::Teams.find("DAL", sport: :football).name     # => "Dallas Cowboys"
   module Teams
     # Sports with a team table.
-    SPORTS = %i[hockey].freeze
+    SPORTS = %i[hockey football].freeze
 
     class << self
       # Every team in a sport.

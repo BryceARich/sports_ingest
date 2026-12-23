@@ -78,6 +78,10 @@ Download: `https://github.com/nflverse/nflverse-data/releases/download/{tag}/{fi
 | `rosters` | `roster_{season}.csv` | M5-03 |
 | every tag | `timestamp.json`: `{"last_updated": "YYYY-MM-DD HH:MM:SS EST"}` | M5-01 |
 
+The nflverse codes and divisions in `Teams::Football::ROWS` were copied from
+`https://github.com/nflverse/nflverse-pbp/raw/master/teams_colors_logos.csv` on 2026-12-23 (M9-02). It
+also lists old codes (`OAK`, `SD`, `STL`), which the table leaves out. The gem doesn't request it.
+
 List a tag's assets: `https://api.github.com/repos/nflverse/nflverse-data/releases/tags/{tag}`.
 
 ## Auth

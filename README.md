@@ -56,6 +56,7 @@ team = SportsIngest::Teams.fetch("T.B")    # the advanced-stats code; "TBL", "TB
 team.tri_code                              # => "TBL"
 team.division                              # => "Atlantic"
 SportsIngest::Teams.find("UTAH", source: :espn).name # => "Utah Mammoth"
+SportsIngest::Teams.fetch("DEN", sport: :football).name # => "Denver Broncos"; hockey is the default
 ```
 
 ## Development
