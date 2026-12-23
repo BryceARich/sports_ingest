@@ -108,6 +108,35 @@ RSpec.describe SportsIngest::ESPN::Read::Rosters do
     end
   end
 
+  describe "#fetch for a football league" do
+    let(:client) { SportsIngest::ESPN::Read::Client.new(game: :football, http: http, configuration: config) }
+    let(:league_url) { "https://lm-api-reads.fantasy.espn.com/apis/v3/games/ffl/seasons/2026/segments/0/leagues/12345" }
+    # ESPN's ID 7 is the Broncos in football and the Hurricanes in hockey.
+    let(:player) { {"id" => 5_001, "fullName" => "Sample Quarterback", "proTeamId" => 7, "defaultPositionId" => 1} }
+
+    before { stub_league }
+
+    it "looks the real team up in the football table" do
+      expect(rosters.fetch(12_345, season: 2026).first.entries.map(&:pro_team)).to eq(["DEN", nil])
+    end
+
+    it "leaves pro_team nil for an ID only hockey has" do
+      player["proTeamId"] = 37
+      stub_league
+
+      expect(SportsIngest::Teams.find_by_source_id(:espn, 37)).not_to be_nil
+      expect(rosters.fetch(12_345, season: 2026).first.entries.first.pro_team).to be_nil
+    end
+
+    it "saves the football code, under a schema version that makes entries from before the fix misses" do
+      rosters.fetch(12_345, season: 2026)
+
+      entry = processed.read("espn/ffl/leagues/12345/2026/teams", model: SportsIngest::ESPN::Read::FantasyTeam)
+      expect(entry.models.first.entries.first.pro_team).to eq("DEN")
+      expect(entry.schema_version).to eq(2)
+    end
+  end
+
   describe "#fetch for a past season" do
     let(:base) { "https://lm-api-reads.fantasy.espn.com/apis/v3/games/fhl" }
     let(:history_entry) do

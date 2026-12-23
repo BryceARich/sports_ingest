@@ -31,6 +31,9 @@ module SportsIngest
         # Game names accepted by +game:+, mapped to ESPN's segment.
         GAMES = {hockey: "fhl", fhl: "fhl", football: "ffl", ffl: "ffl"}.freeze
 
+        # The sport each of ESPN's segments is about, as {Teams} names it.
+        SPORTS = {"fhl" => :hockey, "ffl" => :football}.freeze
+
         # The source recorded on errors and used for the cache TTL.
         SOURCE = :espn
 
@@ -50,6 +53,13 @@ module SportsIngest
           @configuration = configuration
           @http = http || Cache::Raw.new(client: HTTP::Client.new(source: SOURCE, configuration: configuration),
             configuration: configuration)
+        end
+
+        # The sport this client reads, for lookups that are per sport, such as {Teams.find_by_source_id}.
+        #
+        # @return [Symbol] +:hockey+ or +:football+
+        def sport
+          SPORTS.fetch(game)
         end
 
         # Game metadata for a season: its name, dates and current scoring period.
@@ -214,7 +224,6 @@ module SportsIngest
         def no_season(league_id, season, league_error)
           return league_error if league_error.is_a?(AuthError)
 
-          sport = (game == "fhl") ? "hockey" : "football"
           NotFound.new("ESPN #{sport} league #{league_id} has no season #{season} (neither the league " \
             "nor its leagueHistory has it)", source: SOURCE)
         end

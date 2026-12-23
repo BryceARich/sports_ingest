@@ -44,7 +44,7 @@ module SportsIngest
           teams
         end
 
-        # Maps a league payload to teams.
+        # Maps a league payload to teams. The real teams' IDs are looked up in the client's sport.
         #
         # @param payload [Hash] the parsed league JSON, with the +mTeam+ and +mRoster+ views
         # @return [Array<FantasyTeam>]
@@ -91,11 +91,12 @@ module SportsIngest
             acquisition_type: row["acquisitionType"])
         end
 
-        # ESPN's team ID mapped to the NHL tri-code; +0+ (a free agent) and unknown IDs give +nil+.
+        # ESPN's team ID mapped to the tri-code in the client's sport, since ESPN reuses the same IDs
+        # in both (7 is the Hurricanes and the Broncos); +0+ (a free agent) and unknown IDs give +nil+.
         def pro_team_code(id)
           return nil unless id.is_a?(Integer) && id.positive?
 
-          SportsIngest::Teams.find_by_source_id(:espn, id)&.tri_code
+          SportsIngest::Teams.find_by_source_id(:espn, id, sport: @client.sport)&.tri_code
         end
 
         def changed!(message)
