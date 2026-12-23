@@ -109,6 +109,26 @@ RSpec.describe SportsIngest::ESPN::Read::PlayerPool do
       expect(pool.actual_stats(seasons: [2026]).map(&:eligible_slots)).to eq([[], %w[BE slot_42]])
     end
 
+    it "carries ESPN's injury label on actual and projected lines, nil when ESPN sends none" do
+      stub_pool(hockey, 2027, [player.merge("injuryStatus" => "DAY_TO_DAY"), player.merge("id" => 4_000_007).except("injuryStatus")])
+
+      expect(pool.actual_stats(seasons: [2026]).map(&:injury_status)).to eq(["DAY_TO_DAY", nil])
+      expect(pool.projected_stats(seasons: [2026]).map(&:injury_status)).to eq(["DAY_TO_DAY", nil])
+    end
+
+    it "raises SourceChangedError when injuryStatus isn't a String" do
+      stub_pool(hockey, 2027, [player.merge("injuryStatus" => 3)])
+
+      expect { pool.actual_stats(seasons: [2026]) }.to raise_error(SportsIngest::SourceChangedError, /injuryStatus/)
+    end
+
+    it "builds a line without an injury label (older callers and caches)" do
+      line = SportsIngest::ESPN::Read::PlayerStats.new(player_id: 1, full_name: "A", pro_team_id: 1, default_position_id: 1,
+        eligible_slots: [], game: :hockey, season: 2025, stats: {})
+      expect(line.injury_status).to be_nil
+      expect(SportsIngest::ESPN::Read::PlayerStats.from_h(line.to_h)).to eq(line)
+    end
+
     it "names football's slots" do
       football_client = SportsIngest::ESPN::Read::Client.new(game: :football, http: http, configuration: config)
       football_pool = described_class.new(game: :football, client: football_client, today: Date.new(2026, 11, 23))

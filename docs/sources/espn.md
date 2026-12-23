@@ -214,6 +214,7 @@ Checked 2026-12-20 against the public pools (`fhl/seasons/{2026,2027}/players`,
   (`ESPN::Read::LineupSlots`). `PlayerStats#eligible_slots` reads them from the same payload as
   the stats, sorted by slot ID. Eligibility changes between seasons (166 hockey players' C/LW/RW/D/G
   eligibility differs from 2024-25 to 2025-26), so ask for the season you are valuing.
+- **Injury status is ESPN's label at the time of the request.** Each player in the pool can carry `injuryStatus` (`ACTIVE`, `DAY_TO_DAY`, `OUT`, `INJURY_RESERVE`, `SUSPENSION`, or none); `PlayerStats#injury_status` reads it for actual and projected lines. Past seasons return the label as ESPN holds it now, with no date, so it is not the status at that season's draft: use it for the live board, not to backtest.
 - **Draft-time or end-of-season can't be told.** The payload has no date or history for `eligibleSlots`, so
   a past season's list may be what ESPN held at the end of that season, or later. Treat it as ESPN's
   final word for that season.
