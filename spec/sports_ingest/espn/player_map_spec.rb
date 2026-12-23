@@ -100,6 +100,32 @@ RSpec.describe SportsIngest::ESPN::PlayerMap do
     end
   end
 
+  describe "#birth_date" do
+    it "returns the matched NHL player's birth date" do
+      date = hockey.birth_date(espn_player(4_000_005, "Connor McDavid", team_id: 6, position_id: 1))
+
+      expect(date).to eq(Date.new(1997, 1, 13))
+    end
+
+    it "returns nil for an unmatched player" do
+      expect(hockey.birth_date(espn_player(4_000_006, "Nobody Atall", team_id: 6, position_id: 1))).to be_nil
+    end
+
+    it "returns nil when the matched NHL player has no birth date" do
+      undated = described_class.new(game: :hockey, matcher: SportsIngest::Identity::Matcher.new(
+        [nhl_player(8478402, "Connor", "McDavid", "C", "EDM", nil)]
+      ))
+
+      expect(undated.birth_date(espn_player(4_000_007, "Connor McDavid", team_id: 6, position_id: 1))).to be_nil
+    end
+
+    it "is hockey only" do
+      football = described_class.new(game: :football, id_map: Object.new)
+
+      expect { football.birth_date(espn_player(1, "Patrick Mahomes")) }.to raise_error(ArgumentError, /hockey only/)
+    end
+  end
+
   describe "football" do
     let(:id_map) { double("id_map") }
     let(:football) { described_class.new(game: :football, id_map: id_map) }
