@@ -59,7 +59,7 @@ RSpec.describe SportsIngest::Teams do
 
   it "rejects unknown sources and sports" do
     expect { described_class.find("TBL", source: :yahoo) }.to raise_error(ArgumentError, /yahoo/)
-    expect { described_class.all(sport: :football) }.to raise_error(ArgumentError, /football/)
+    expect { described_class.all(sport: :curling) }.to raise_error(ArgumentError, /curling/)
   end
 
   it "finds a team by a source's ID" do
@@ -72,6 +72,67 @@ RSpec.describe SportsIngest::Teams do
     teams.each do |team|
       expect(team.colors.keys).to eq(%i[primary secondary])
       expect(team.colors.values).to all(match(/\A#[0-9A-F]{6}\z/))
+    end
+  end
+
+  describe "football" do
+    let(:teams) { described_class.all(sport: :football) }
+
+    it "has the 32 NFL teams, sorted by code, with unique IDs" do
+      expect(teams.size).to eq(32)
+      expect(teams.map(&:tri_code)).to eq(teams.map(&:tri_code).sort)
+      expect(teams.map(&:id).uniq.size).to eq(32)
+      expect(teams.map(&:sport)).to all(eq(:football))
+    end
+
+    it "splits the teams into two conferences of 16 and eight divisions of 4" do
+      expect(teams.group_by(&:conference).transform_values(&:size)).to eq("AFC" => 16, "NFC" => 16)
+
+      divisions = %w[AFC NFC].product(%w[East North South West]).map { |parts| parts.join(" ") }
+      expect(teams.group_by(&:division).transform_values(&:size)).to eq(divisions.to_h { |name| [name, 4] })
+      expect(teams).to all(satisfy { |team| team.division.start_with?("#{team.conference} ") })
+    end
+
+    it "resolves every team by code, full name, ESPN ID and nflverse code" do
+      teams.each do |team|
+        expect(described_class.fetch(team.tri_code, sport: :football)).to eq(team)
+        expect(described_class.fetch(team.tri_code, source: :espn, sport: :football)).to eq(team)
+        expect(described_class.fetch(team.name, sport: :football)).to eq(team)
+        expect(described_class.find_by_source_id(:espn, team.id, sport: :football)).to eq(team)
+
+        expect(team.codes_for(:nflverse)).not_to be_empty, "#{team.tri_code} has no nflverse code"
+        team.codes_for(:nflverse).each do |code|
+          expect(described_class.fetch(code, source: :nflverse, sport: :football)).to eq(team)
+        end
+      end
+    end
+
+    it "resolves two-letter codes and the codes nflverse spells differently" do
+      {"KC" => "KC", "gb" => "GB", "LA" => "LAR", "WAS" => "WSH"}.each do |code, tri_code|
+        expect(described_class.fetch(code, sport: :football).tri_code).to eq(tri_code)
+      end
+    end
+
+    it "keeps the codes both sports use apart, with hockey as the default" do
+      shared = teams.map(&:tri_code) & described_class.all.map(&:tri_code)
+
+      expect(shared).to match_array(%w[BUF CAR CHI DAL DET MIN PHI PIT SEA WSH])
+      shared.each do |code|
+        expect(described_class.fetch(code).sport).to eq(:hockey)
+        expect(described_class.fetch(code, sport: :football).sport).to eq(:football)
+      end
+    end
+
+    it "keeps names and IDs apart too" do
+      expect(described_class.find("Denver Broncos")).to be_nil
+      expect(described_class.find_by_source_id(:espn, 7).name).to eq("Carolina Hurricanes")
+      expect(described_class.find_by_source_id(:espn, 7, sport: :football).name).to eq("Denver Broncos")
+    end
+
+    it "reads a team back from its JSON unchanged" do
+      team = described_class.fetch("LAR", sport: :football)
+
+      expect(SportsIngest::Team.from_h(JSON.parse(team.to_json))).to eq(team)
     end
   end
 

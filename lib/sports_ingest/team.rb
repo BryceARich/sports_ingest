@@ -1,8 +1,9 @@
 # frozen_string_literal: true
 
 module SportsIngest
-  # One team: the NHL's ID and tri-code plus names, conference, division, colors, and each
-  # source's own codes and IDs for it (ADR 0016). Look teams up through {Teams}.
+  # One team: the canonical source's ID and code (the NHL's for hockey, ESPN's for football) plus
+  # names, conference, division, colors, and each source's own codes and IDs for it (ADRs 0016
+  # and 0167). Look teams up through {Teams}.
   #
   # Like {Identity::PlayerRef}, IDs are Strings, and the canonical source's entries are filled
   # in from +id+ and +tri_code+, so +source_id(:nhl)+ and +codes_for(:nhl)+ always work.
@@ -21,7 +22,7 @@ module SportsIngest
   # Reopened so constants and methods resolve inside the class.
   class Team
     # The source whose IDs and codes are canonical, per sport.
-    CANONICAL_SOURCES = {hockey: :nhl}.freeze
+    CANONICAL_SOURCES = {hockey: :nhl, football: :espn}.freeze
 
     # A color: +#+ and six uppercase hex digits.
     COLOR = /\A#[0-9A-F]{6}\z/
@@ -30,11 +31,12 @@ module SportsIngest
     TEXT_FIELDS = %i[name place_name common_name conference division].freeze
 
     # @!attribute [r] sport
-    #   @return [Symbol] +:hockey+
+    #   @return [Symbol] +:hockey+ or +:football+
     # @!attribute [r] id
     #   @return [String] the canonical source's team ID, such as +"14"+
     # @!attribute [r] tri_code
-    #   @return [String] the canonical source's code, such as +"TBL"+
+    #   @return [String] the canonical source's code, such as +"TBL"+; football has two-letter
+    #     codes too, such as +"KC"+
     # @!attribute [r] name
     #   @return [String] the full name, such as +"Tampa Bay Lightning"+
     # @!attribute [r] place_name
@@ -42,9 +44,9 @@ module SportsIngest
     # @!attribute [r] common_name
     #   @return [String] such as +"Lightning"+
     # @!attribute [r] conference
-    #   @return [String] such as +"Eastern"+
+    #   @return [String] such as +"Eastern"+ or +"AFC"+
     # @!attribute [r] division
-    #   @return [String] such as +"Atlantic"+
+    #   @return [String] such as +"Atlantic"+ or +"AFC West"+
     # @!attribute [r] colors
     #   @return [Hash{Symbol => String}] +:primary+ and +:secondary+, as +"#RRGGBB"+
     # @!attribute [r] source_ids
