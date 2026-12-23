@@ -9,6 +9,9 @@ module SportsIngest
       # ID later (ADR 0037). +pro_team+ is the real team's tri-code, or +nil+ for a free agent or an
       # ESPN team ID the table doesn't know.
       #
+      # Its schema version stays 1 although +pro_team+ changed meaning for football (#174): entries
+      # are only saved inside {FantasyTeam}, whose version was bumped.
+      #
       # @!attribute [r] player_id
       #   @return [Integer] ESPN's player ID
       # @!attribute [r] full_name

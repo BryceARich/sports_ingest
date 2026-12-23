@@ -17,9 +17,10 @@ NHL's (ADR 0026), and the crosswalk that maps other sources to it is M3, which i
   `espn/<game>/leagues/<id>/<season>/teams`.
 - `RosterEntry#player_id` is ESPN's ID. It is not canonical yet. The NHL ID is added to the
   player's `source_ids` when the crosswalk maps it (M3), not here.
-- `RosterEntry#pro_team` is the NHL tri-code, from `Teams.find_by_source_id(:espn, proTeamId)`.
-  Free agents (`proTeamId` 0) and unknown IDs give `nil`, which keeps a bad table entry from
-  failing the whole roster.
+- `RosterEntry#pro_team` is the NHL or NFL team's tri-code, from
+  `Teams.find_by_source_id(:espn, proTeamId, sport: client.sport)`, since ESPN reuses team IDs
+  across sports. Free agents (`proTeamId` 0) and unknown IDs give `nil`, which keeps a bad table
+  entry from failing the whole roster.
 - Both models are plain `Model`s with no team-level derivations beyond `FantasyTeam#name`.
 
 ## Alternatives considered
