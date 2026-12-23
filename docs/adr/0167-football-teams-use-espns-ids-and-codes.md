@@ -31,6 +31,8 @@ teams (`Team::CANONICAL_SOURCES[:football]` is `:espn`), because live scores wil
   names two divisions.
 - Colors are ESPN's, with Denver's two swapped. ESPN lists navy first, and the maintainer wants
   orange for the Broncos on the scoreboard.
+- `:football` names the sport, as in `PlayerRef`, and its table holds the NFL, just as `:hockey`'s
+  holds the NHL. Another league, such as college football, would need a league field, not rows here.
 - Hockey stays the default sport, so existing callers don't change. Football lookups pass
   `sport: :football`.
 
@@ -50,6 +52,8 @@ teams (`Team::CANONICAL_SOURCES[:football]` is `:espn`), because live scores wil
 - Canonical player and team IDs for football come from different sources: nflverse for players,
   ESPN for teams.
 - `Identity::Matcher` now resolves football team codes through the table, so `WAS` and `WSH` count
-  as the same team when matching players.
+  as the same team when matching players. It can't take the gem's own football players yet:
+  `Nflverse::RosterEntry` has no `birth_date` and `Nflverse::Player` no `full_name`, so callers have to
+  wrap them. That was so before this change.
 - No spec compares the rows with a recorded response, unlike the hockey table. When a team moves,
   is renamed or changes colors, nothing fails; someone has to edit its row.

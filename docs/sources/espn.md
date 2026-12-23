@@ -240,6 +240,12 @@ Checked 2026-12-20 against the public pools (`fhl/seasons/{2026,2027}/players`,
 - **Not verified live:** the acceptance criterion (over 98% mapped automatically) needs a real
   league's rosters, which the offline specs don't have.
 
+## NFL team list (M9-02)
+
+The IDs, codes, names and colors in `Teams::Football::ROWS` were copied from
+`https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams?limit=50` on 2026-12-23 (public, no
+cookies; Denver's colors are swapped, ADR 0167). The gem doesn't request it.
+
 ## An account's leagues (M4-11)
 
 `SportsIngest::ESPN::Read::Leagues.new(game: :football).fetch(season: 2026)` returns

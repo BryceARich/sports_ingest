@@ -168,6 +168,20 @@ RSpec.describe SportsIngest::Identity::Matcher do
     end
   end
 
+  describe "football teams" do
+    it "matches a team across the sources' spellings" do
+      known = Struct.new(:ref, :full_name, :birth_date, :position, :team)
+      players = [["00-0000001", "WAS"], ["00-0000002", "NYG"]].map do |id, team|
+        ref = SportsIngest::Identity::PlayerRef.new(sport: :football, canonical_id: id)
+        known.new(ref, "Same Name", nil, "WR", team)
+      end
+
+      match = described_class.new(players).match(source: :espn, name: "Same Name", position: "WR", team: "WSH")
+
+      expect([match.ref&.canonical_id, match.reason]).to eq(["00-0000001", :name_position_team])
+    end
+  end
+
   describe "building" do
     it "keeps a player listed twice once" do
       expect(described_class.new([stutzle, stutzle]).match(source: :x, name: "Tim Stutzle").reason).to eq(:unique_name)

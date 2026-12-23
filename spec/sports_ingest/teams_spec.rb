@@ -123,6 +123,10 @@ RSpec.describe SportsIngest::Teams do
       end
     end
 
+    it "puts Denver's orange first, unlike ESPN" do
+      expect(described_class.fetch("DEN", sport: :football).colors).to eq(primary: "#FC4C02", secondary: "#0A2343")
+    end
+
     it "keeps names and IDs apart too" do
       expect(described_class.find("Denver Broncos")).to be_nil
       expect(described_class.find_by_source_id(:espn, 7).name).to eq("Carolina Hurricanes")
