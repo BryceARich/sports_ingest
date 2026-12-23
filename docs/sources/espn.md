@@ -237,6 +237,8 @@ Checked 2026-12-20 against the public pools (`fhl/seasons/{2026,2027}/players`,
 - **Hockey:** `proTeamId` maps through `Teams.find_by_source_id(:espn, …)`. `defaultPositionId`
   is read as 1 C, 2 LW, 3 RW, 4 D, 5 G, checked against the public pool's `eligibleSlots` (M4-13).
 - **Football:** the ID maps through `Nflverse::IdMap#gsis_id(source: :espn, …)`.
+- **Birth date (hockey only, #172):** ESPN has none. `PlayerMap#birth_date(player)` matches the
+  player, then returns the NHL player's `Date` (`nil` if unmatched or the NHL has none).
 - **Not verified live:** the acceptance criterion (over 98% mapped automatically) needs a real
   league's rosters, which the offline specs don't have.
 
