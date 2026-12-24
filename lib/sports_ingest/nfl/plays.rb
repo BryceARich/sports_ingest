@@ -51,7 +51,7 @@ module SportsIngest
         sides = summary.fetch("header").fetch("competitions").fetch(0).fetch("competitors")
           .to_h { |side| [side.fetch("homeAway"), side.fetch("id").to_s] }
         teams = {home: sides.fetch("home"), away: sides.fetch("away")}
-        scorers = (summary["scoringPlays"] || []).to_h { |play| [play.fetch("id"), play.fetch("text")] }
+        scorers = (summary["scoringPlays"] || []).to_h { |play| [play["id"], play["text"]] }
         score = {home: 0, away: 0}
 
         raw_plays(summary).map do |raw|
@@ -74,34 +74,51 @@ module SportsIngest
 
       def build(raw, score, marks)
         start = raw["start"] || {}
-        down = start["down"]
-        down = nil unless (1..4).cover?(down)
-        yards = start["yardsToEndzone"]
-        yards = nil unless down && (1..100).cover?(yards)
+        down = in_range(start["down"], 1..4)
+        distance = in_range(start["distance"], 0..)
+        yards = in_range(start["yardsToEndzone"], 1..100)
         clock = raw.dig("clock", "displayValue")
 
         Play.new(
           id: raw.fetch("id").to_s, sequence: Integer(raw.fetch("sequenceNumber"), 10),
           quarter: Integer(raw.fetch("period").fetch("number")),
-          seconds_remaining: clock && seconds(clock),
+          seconds_remaining: seconds(clock),
           type_id: raw.fetch("type").fetch("id").to_s, type: raw.fetch("type").fetch("text"),
           text: raw["text"].to_s, team_id: start.dig("team", "id")&.to_s,
-          down: down, distance: down && start["distance"], yards_to_endzone: yards,
+          down: down, distance: down && distance, yards_to_endzone: down && yards,
           home_score: score[:home], away_score: score[:away], marks: marks
         )
       end
 
+      # As {GameScore}: a number out of range reads as nil, and one that changed type raises.
+      def in_range(value, range)
+        return nil if value.nil?
+        raise TypeError, "#{value.inspect} is not an Integer" unless value.is_a?(Integer)
+
+        value if range.cover?(value)
+      end
+
+      # +M:SS+, or bare seconds; nil for anything unreadable, such as +"--"+.
       def seconds(clock)
-        minutes, secs = clock.split(":", 2).map { |part| Float(part) }
-        secs ? (minutes * 60 + secs).to_i : minutes.to_i
+        return nil if clock.nil?
+        raise TypeError, "the clock is a #{clock.class}" unless clock.is_a?(String)
+
+        match = clock.match(/\A(?:(\d+):)?(\d+)(?:\.\d+)?\z/)
+        match && match[1].to_i * 60 + match[2].to_i
       end
 
       def marks(raw, before, after, teams, scoring_text)
-        ruling = raw["text"].to_s.split("the play was REVERSED.").last.to_s
+        text = raw["text"].to_s
+        reversed = text.include?(REVERSAL)
+        ruling = reversed ? text.split(REVERSAL, -1).last.delete_prefix(".") : text
         scores = score_marks(raw, before, after, teams, ruling, scoring_text)
-        turnover = turnover_mark(raw, teams, ruling, scores)
+        turnover = turnover_mark(raw, teams, ruling, reversed, scores)
         [turnover, *scores].compact
       end
+
+      # What ESPN writes between an overturned ruling and the one that stands.
+      REVERSAL = "the play was REVERSED"
+      private_constant :REVERSAL
 
       def score_marks(raw, before, after, teams, ruling, scoring_text)
         return [] unless raw["scoringPlay"]
@@ -112,32 +129,34 @@ module SportsIngest
         name = scoring_text && scoring_text[/\A(.+?) \d+ Y(?:ar)?ds? /i, 1]
 
         case points
-        when 6.. then [Mark.new(kind: :touchdown, team_id: team, player: name), two_point(raw, team, scoring_text)]
+        when 6.. then [Mark.new(kind: :touchdown, team_id: team, player: name), two_point(raw, team, points, scoring_text)]
         when 3 then [Mark.new(kind: :field_goal, team_id: team, player: name)]
         when 2 then [ruling.match?(/TWO-POINT|CONVERSION/i) ? Mark.new(kind: :two_point, team_id: team) : Mark.new(kind: :safety, team_id: team)]
         else []
         end.compact
       end
 
-      def two_point(raw, team, scoring_text)
-        return unless raw.dig("pointAfterAttempt", "value") == 2
+      def two_point(raw, team, points, scoring_text)
+        return unless points == 8 || raw.dig("pointAfterAttempt", "value") == 2
 
         name = scoring_text && scoring_text[/\((?:.+? Pass to )?(.+?) (?:Run )?for (?:a )?Two-Point/i, 1]
         Mark.new(kind: :two_point, team_id: team, player: name)
       end
 
-      def turnover_mark(raw, teams, ruling, scores)
+      # After a reversal the play type may describe the overturned ruling, so only the final
+      # ruling's words count.
+      def turnover_mark(raw, teams, ruling, reversed, scores)
         type = raw.fetch("type").fetch("id").to_s
         from = raw.dig("start", "team", "id")&.to_s
         to = raw.dig("end", "team", "id")&.to_s
-        touchdown = scores.find { |mark| mark.kind == :touchdown }
+        scorer = scores.find { |mark| mark.kind == :touchdown }&.team_id
 
-        if INTERCEPTION_TYPES.include?(type)
-          team = touchdown&.team_id || defense(raw) || to
+        if reversed ? ruling.include?("INTERCEPTED") : INTERCEPTION_TYPES.include?(type)
+          team = defense(raw) || to
           kind = :interception
           player = ruling[/INTERCEPTED by (#{NAME})/o, 1]
-        elsif FUMBLE_LOST_TYPES.include?(type) || kicker_recovered?(type, ruling, from, to)
-          team = touchdown&.team_id || to
+        else
+          team = fumble_winner(type, ruling, reversed, from, to, scorer)
           kind = :fumble_recovery
           player = ruling.scan(/recovered by [A-Z]{2,3}-(#{NAME})/io).flatten.last
         end
@@ -146,14 +165,26 @@ module SportsIngest
         Mark.new(kind: kind, team_id: team, player: player&.delete_suffix("."))
       end
 
+      # The team that took a fumble or muff from the side that had it, or +nil+.
+      def fumble_winner(type, ruling, reversed, from, to, scorer)
+        loose = ruling.match?(/FUMBLES|MUFF/) && ruling.match?(/recovered by/i)
+        return if reversed && !loose
+
+        # A kick is lost only if the kicking team gets it back, which leaves possession where it
+        # started.
+        if KICK_TYPES.include?(type) || ruling.match?(/\b(?:punts|kicks)\b/)
+          return (loose && !from.nil? && (from == to || from == scorer)) ? from : nil
+        end
+        return unless reversed ? loose : FUMBLE_LOST_TYPES.include?(type)
+
+        return scorer if scorer && scorer != from
+
+        (to == from) ? nil : to
+      end
+
       # A player as play text writes one, such as +D.Thieneman+ or +A.St. Brown+.
       NAME = /[A-Z][a-z]?\.(?:St\. )?[\w'-]+/
       private_constant :NAME
-
-      def kicker_recovered?(type, ruling, from, to)
-        KICK_TYPES.include?(type) && !from.nil? && from == to &&
-          ruling.match?(/FUMBLES|MUFF/) && ruling.match?(/recovered by/i)
-      end
 
       def defense(raw)
         raw["teamParticipants"]&.find { |side| side["type"] == "defense" }&.fetch("id")&.to_s

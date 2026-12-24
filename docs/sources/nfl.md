@@ -26,7 +26,7 @@ plays = SportsIngest::NFL.plays(game.id)  # every play so far, in game order
 plays.flat_map(&:marks).map { |m| [m.kind, m.team_id, m.player] }
 ```
 
-A play can gain a mark on a later read, so remember (play ID, kind) for what you've handled
+A play can gain a mark on a later read, or lose one after a review, so remember (play ID, kind) for what you've handled
 ([ADR 0169](../adr/0169-nfl-plays-marked-from-score-and-ruling.md)).
 
 ## Endpoints used
@@ -78,6 +78,11 @@ In summaries of finished games:
   touchdown play (`pointAfterAttempt`, value 2 for a successful try).
 - `start.yardsToEndzone` is 0 on most plays without a snap, and `down` can be 0 or -1.
 - An overturned play's text holds both rulings, split by "the play was REVERSED".
+
+`spec/fixtures/nfl/plays.json` holds plays trimmed from two of those captures, saved on 2026-12-23
+from `.../nfl/summary?event=<id>`: `401873126` (CHI at BUF) and `401873128` (BAL at PIT), both
+played 2026-12-20. Also checked by hand: `401873129` (CIN at CAR) and `401671802` (JAX at CHI,
+2024-10-13).
 
 Assumed for a game in progress: `drives.current.plays[]` holds the drive being played. No safety or
 turnover returned for a touchdown has been seen.

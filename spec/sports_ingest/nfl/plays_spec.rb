@@ -106,6 +106,103 @@ RSpec.describe SportsIngest::NFL::Plays do
     expect(marks(reversed)).to eq([])
   end
 
+  describe "after a reversal" do
+    def reversed(before, after) = "#{before} The ruling was challenged, and the play was REVERSED. #{after}"
+
+    %w[26 36].each do |type|
+      it "doesn't mark type #{type} when the interception was overturned" do
+        expect(marks(play(1, type: type, to: "21", text: reversed("Pass INTERCEPTED by D.Back.", "Pass incomplete.")))).to eq([])
+      end
+    end
+
+    %w[29 39].each do |type|
+      it "doesn't mark type #{type} when the fumble was overturned" do
+        text = reversed("FUMBLES, RECOVERED by PHI-L.Backer.", "Rush for 3 yards.")
+
+        expect(marks(play(1, type: type, text: text))).to eq([])
+      end
+    end
+
+    it "doesn't mark a fumble the offense turned out to recover" do
+      text = reversed("FUMBLES, RECOVERED by PHI-L.Backer.", "FUMBLES, recovered by DAL-R.Back.")
+
+      expect(marks(play(1, type: "29", text: text))).to eq([])
+    end
+
+    it "marks an interception the review gave, whatever the type says" do
+      text = reversed("Pass incomplete.", "Pass INTERCEPTED by D.Back.")
+
+      expect(marks(play(1, type: "3", to: "21", text: text))).to eq([[:interception, "21", "D.Back"]])
+    end
+
+    it "keeps a fumble that stood" do
+      text = reversed("Rush for no gain.", "FUMBLES, RECOVERED by PHI-L.Backer.")
+
+      expect(marks(play(1, to: "21", text: text))).to eq([[:fumble_recovery, "21", "L.Backer"]])
+    end
+  end
+
+  it "doesn't mark a receiver recovering their own muff" do
+    expect(marks(play(1, type: "52", to: "21", text: "Punt. MUFFS catch, recovered by PHI-R.Man."))).to eq([])
+  end
+
+  it "doesn't mark a receiver's own muff after a review" do
+    text = "Punts. MUFFS catch, recovered by PHI-R.Man. The ruling was challenged, and the play was REVERSED. " \
+      "Punts. MUFFS catch, recovered by PHI-R.Man."
+
+    expect(marks(play(1, type: "52", to: "21", text: text))).to eq([])
+  end
+
+  it "keeps the defense's credit for an interception fumbled back for a touchdown" do
+    pick = play(1, type: "26", home: 7, scoring: true, text: "INTERCEPTED by D.Back. FUMBLES, RECOVERED by DAL-O.Line.")
+
+    expect(marks(pick)).to eq([[:interception, "21", "D.Back"], [:touchdown, "6", nil]])
+  end
+
+  it "marks the two-point try of an 8-point touchdown with no attempt field" do
+    expect(marks(play(1, type: "67", home: 8, scoring: true)).map(&:first)).to eq(%i[touchdown two_point])
+  end
+
+  it "reads an unreadable clock and out-of-range numbers as nil" do
+    expect(read(summary([play(1, clock: "--", down: 2).tap { |p| p["start"]["distance"] = -1 }])).first)
+      .to have_attributes(seconds_remaining: nil, down: 2, distance: nil)
+  end
+
+  it "raises SourceChangedError when a number changes type" do
+    body = summary([play(1).tap { |p| p["start"]["distance"] = "ten" }])
+
+    expect { read(body) }.to raise_error(SportsIngest::SourceChangedError)
+  end
+
+  it "loses only the player name when the scoring text is missing" do
+    body = summary([play(1, type: "59", home: 3, scoring: true)])
+    body["scoringPlays"] = [{"id" => "91"}]
+
+    expect(read(body).first.marks.map(&:to_h)).to eq([{kind: :field_goal, team_id: "6", player: nil}])
+  end
+
+  describe "real plays, trimmed from finished games" do
+    let(:games) { JSON.parse(File.read(File.expand_path("../../fixtures/nfl/plays.json", __dir__), encoding: "UTF-8")) }
+
+    def found(game_id)
+      client = instance_double(SportsIngest::NFL::Client, get_json: games.fetch(game_id))
+      SportsIngest::NFL.plays(game_id, client: client)
+    end
+
+    it "marks a two-point try and an interception, and nothing on an overturned catch" do
+      plays = found("401873126")
+
+      expect(plays.flat_map(&:marks).map { |m| [m.kind, m.player] })
+        .to include([:interception, "D.Thieneman"], [:two_point, "Josh Allen"])
+      expect(plays.select { |p| p.text.include?("REVERSED. ") }.flat_map(&:marks)).to eq([])
+    end
+
+    it "marks a fumble recovery, and a punt the kicking team got back" do
+      expect(found("401873128").flat_map(&:marks).select { |m| m.kind == :fumble_recovery }.map { |m| [m.team_id, m.player] })
+        .to eq([["33", "M.Starks"], ["33", "J.Cuevas"]])
+    end
+  end
+
   it "includes the drive in progress, each play once, in order" do
     body = summary([play(2), play(1)], current: [play(3), play(2, home: 7)])
 

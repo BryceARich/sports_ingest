@@ -1,0 +1,507 @@
+{
+ "401873126": {
+  "header": {
+   "competitions": [
+    {
+     "competitors": [
+      {
+       "homeAway": "home",
+       "id": "2"
+      },
+      {
+       "homeAway": "away",
+       "id": "3"
+      }
+     ]
+    }
+   ]
+  },
+  "drives": {
+   "previous": [
+    {
+     "plays": [
+      {
+       "id": "4018731261886",
+       "sequenceNumber": "188600",
+       "type": {
+        "id": "21",
+        "text": "Timeout"
+       },
+       "text": "Timeout #1 by BUF at 00:25.",
+       "awayScore": 14,
+       "homeScore": 9,
+       "scoringPlay": false,
+       "period": {
+        "number": 2
+       },
+       "clock": {
+        "displayValue": "0:25"
+       },
+       "start": {
+        "down": 2,
+        "distance": 5,
+        "yardsToEndzone": 0,
+        "team": {
+         "id": "2"
+        }
+       },
+       "end": {
+        "down": 2,
+        "distance": 5,
+        "yardsToEndzone": 55,
+        "team": {
+         "id": "2"
+        }
+       },
+       "teamParticipants": [
+        {
+         "id": "2",
+         "type": "offense"
+        },
+        {
+         "id": "3",
+         "type": "defense"
+        }
+       ]
+      },
+      {
+       "id": "4018731261898",
+       "sequenceNumber": "189800",
+       "type": {
+        "id": "26",
+        "text": "Pass Interception Return"
+       },
+       "text": "(Shotgun) J.Allen pass deep left intended for D.Moore INTERCEPTED by D.Thieneman at CHI 10. D.Thieneman to CHI 10 for no gain (D.Moore). CHI-D.Thieneman was injured during the play.  The Replay Official reviewed the interception ruling, and the play was Upheld. The ruling on the field stands.",
+       "awayScore": 14,
+       "homeScore": 9,
+       "scoringPlay": false,
+       "period": {
+        "number": 2
+       },
+       "clock": {
+        "displayValue": "0:25"
+       },
+       "start": {
+        "down": 2,
+        "distance": 5,
+        "yardsToEndzone": 55,
+        "team": {
+         "id": "2"
+        }
+       },
+       "end": {
+        "down": 1,
+        "distance": 10,
+        "yardsToEndzone": 90,
+        "team": {
+         "id": "3"
+        }
+       },
+       "teamParticipants": [
+        {
+         "id": "3",
+         "type": "defense"
+        },
+        {
+         "id": "2",
+         "type": "offense"
+        }
+       ]
+      },
+      {
+       "id": "4018731262824",
+       "sequenceNumber": "282400",
+       "type": {
+        "id": "24",
+        "text": "Pass Reception"
+       },
+       "text": "(Shotgun) J.Allen pass short middle to K.Shakir to CHI 4 for 6 yards (T.Edwards).",
+       "awayScore": 14,
+       "homeScore": 9,
+       "scoringPlay": false,
+       "period": {
+        "number": 3
+       },
+       "clock": {
+        "displayValue": "2:01"
+       },
+       "start": {
+        "down": 3,
+        "distance": 9,
+        "yardsToEndzone": 10,
+        "team": {
+         "id": "2"
+        }
+       },
+       "end": {
+        "down": 4,
+        "distance": 3,
+        "yardsToEndzone": 4,
+        "team": {
+         "id": "2"
+        }
+       },
+       "teamParticipants": [
+        {
+         "id": "2",
+         "type": "offense"
+        },
+        {
+         "id": "3",
+         "type": "defense"
+        }
+       ]
+      },
+      {
+       "id": "4018731262849",
+       "sequenceNumber": "284900",
+       "type": {
+        "id": "67",
+        "text": "Passing Touchdown"
+       },
+       "text": "J.Allen pass short left to D.Moore for 4 yards, TOUCHDOWN. TWO-POINT CONVERSION ATTEMPT. J.Allen rushes left guard. ATTEMPT SUCCEEDS.",
+       "awayScore": 14,
+       "homeScore": 17,
+       "scoringPlay": true,
+       "pointAfterAttempt": {
+        "id": 16,
+        "text": "Two Point Rush",
+        "abbreviation": "Two Point Rush",
+        "value": 2
+       },
+       "period": {
+        "number": 3
+       },
+       "clock": {
+        "displayValue": "1:13"
+       },
+       "start": {
+        "down": 4,
+        "distance": 3,
+        "yardsToEndzone": 4,
+        "team": {
+         "id": "2"
+        }
+       },
+       "end": {
+        "down": -1,
+        "distance": 10,
+        "yardsToEndzone": 0,
+        "team": {
+         "id": "2"
+        }
+       },
+       "teamParticipants": [
+        {
+         "id": "2",
+         "type": "offense"
+        },
+        {
+         "id": "3",
+         "type": "defense"
+        }
+       ]
+      },
+      {
+       "id": "4018731263326",
+       "sequenceNumber": "332600",
+       "type": {
+        "id": "53",
+        "text": "Kickoff"
+       },
+       "text": "T.Doman kicks 59 yards from BUF 35 to CHI 6. Z.Thomas pushed ob at CHI 26 for 20 yards (J.Hancock).",
+       "awayScore": 14,
+       "homeScore": 24,
+       "scoringPlay": false,
+       "period": {
+        "number": 4
+       },
+       "clock": {
+        "displayValue": "11:22"
+       },
+       "start": {
+        "down": 0,
+        "distance": 0,
+        "yardsToEndzone": 65,
+        "team": {
+         "id": "2"
+        }
+       },
+       "end": {
+        "down": 1,
+        "distance": 10,
+        "yardsToEndzone": 74,
+        "team": {
+         "id": "3"
+        }
+       },
+       "teamParticipants": [
+        {
+         "id": "3",
+         "type": "offense"
+        },
+        {
+         "id": "2",
+         "type": "defense"
+        }
+       ]
+      },
+      {
+       "id": "4018731263354",
+       "sequenceNumber": "335400",
+       "type": {
+        "id": "3",
+        "text": "Pass Incompletion"
+       },
+       "text": "C.Williams pass deep right to R.Odunze ran ob at CHI 43 for 17 yards. Buffalo challenged the pass completion ruling, and the play was REVERSED. C.Williams pass incomplete deep right to R.Odunze.",
+       "awayScore": 14,
+       "homeScore": 24,
+       "scoringPlay": false,
+       "period": {
+        "number": 4
+       },
+       "clock": {
+        "displayValue": "11:14"
+       },
+       "start": {
+        "down": 1,
+        "distance": 10,
+        "yardsToEndzone": 74,
+        "team": {
+         "id": "3"
+        }
+       },
+       "end": {
+        "down": 2,
+        "distance": 10,
+        "yardsToEndzone": 74,
+        "team": {
+         "id": "3"
+        }
+       },
+       "teamParticipants": [
+        {
+         "id": "3",
+         "type": "offense"
+        },
+        {
+         "id": "2",
+         "type": "defense"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "scoringPlays": [
+   {
+    "id": "4018731262849",
+    "text": "DJ Moore 4 Yd pass from Josh Allen (Josh Allen Run for Two-Point Conversion)"
+   }
+  ]
+ },
+ "401873128": {
+  "header": {
+   "competitions": [
+    {
+     "competitors": [
+      {
+       "homeAway": "home",
+       "id": "23"
+      },
+      {
+       "homeAway": "away",
+       "id": "33"
+      }
+     ]
+    }
+   ]
+  },
+  "drives": {
+   "previous": [
+    {
+     "plays": [
+      {
+       "id": "4018731282948",
+       "sequenceNumber": "294800",
+       "type": {
+        "id": "5",
+        "text": "Rush"
+       },
+       "text": "R.Dowdle up the middle to BLT 42 for 4 yards (B.Washington). ** Injury Update: BLT-M.Humphrey has returned to the game.",
+       "awayScore": 7,
+       "homeScore": 10,
+       "scoringPlay": false,
+       "period": {
+        "number": 3
+       },
+       "clock": {
+        "displayValue": "1:56"
+       },
+       "start": {
+        "down": 1,
+        "distance": 10,
+        "yardsToEndzone": 46,
+        "team": {
+         "id": "23"
+        }
+       },
+       "end": {
+        "down": 2,
+        "distance": 6,
+        "yardsToEndzone": 42,
+        "team": {
+         "id": "23"
+        }
+       },
+       "teamParticipants": [
+        {
+         "id": "23",
+         "type": "offense"
+        },
+        {
+         "id": "33",
+         "type": "defense"
+        }
+       ]
+      },
+      {
+       "id": "4018731282977",
+       "sequenceNumber": "297700",
+       "type": {
+        "id": "29",
+        "text": "Fumble Recovery (Opponent)"
+       },
+       "text": "(Shotgun) R.Dowdle left guard to BLT 36 for 6 yards (M.Humphrey). FUMBLES (M.Humphrey), touched at BLT 37, RECOVERED by BLT-M.Starks at BLT 37.",
+       "awayScore": 7,
+       "homeScore": 10,
+       "scoringPlay": false,
+       "period": {
+        "number": 3
+       },
+       "clock": {
+        "displayValue": "1:16"
+       },
+       "start": {
+        "down": 2,
+        "distance": 6,
+        "yardsToEndzone": 42,
+        "team": {
+         "id": "23"
+        }
+       },
+       "end": {
+        "down": 1,
+        "distance": 10,
+        "yardsToEndzone": 63,
+        "team": {
+         "id": "33"
+        }
+       },
+       "teamParticipants": [
+        {
+         "id": "33",
+         "type": "defense"
+        },
+        {
+         "id": "23",
+         "type": "offense"
+        }
+       ]
+      },
+      {
+       "id": "4018731283232",
+       "sequenceNumber": "323200",
+       "type": {
+        "id": "3",
+        "text": "Pass Incompletion"
+       },
+       "text": "(Shotgun) J.Brissett pass incomplete deep right to J.Lane.",
+       "awayScore": 7,
+       "homeScore": 10,
+       "scoringPlay": false,
+       "period": {
+        "number": 4
+       },
+       "clock": {
+        "displayValue": "12:59"
+       },
+       "start": {
+        "down": 3,
+        "distance": 14,
+        "yardsToEndzone": 96,
+        "team": {
+         "id": "33"
+        }
+       },
+       "end": {
+        "down": 4,
+        "distance": 14,
+        "yardsToEndzone": 96,
+        "team": {
+         "id": "33"
+        }
+       },
+       "teamParticipants": [
+        {
+         "id": "33",
+         "type": "offense"
+        },
+        {
+         "id": "23",
+         "type": "defense"
+        }
+       ]
+      },
+      {
+       "id": "4018731283255",
+       "sequenceNumber": "325500",
+       "type": {
+        "id": "29",
+        "text": "Fumble Recovery (Opponent)"
+       },
+       "text": "R.Eckley punts 56 yards to PIT 40, Center-N.Moore. M.Hurleman to PIT 41 for 1 yard (T.Tampa). FUMBLES (T.Tampa), RECOVERED by BLT-J.Cuevas at PIT 38. Penalty on PIT-D.Slaughter, Offensive Holding, declined.",
+       "awayScore": 7,
+       "homeScore": 10,
+       "scoringPlay": false,
+       "period": {
+        "number": 4
+       },
+       "clock": {
+        "displayValue": "12:54"
+       },
+       "start": {
+        "down": 4,
+        "distance": 14,
+        "yardsToEndzone": 96,
+        "team": {
+         "id": "33"
+        }
+       },
+       "end": {
+        "down": 1,
+        "distance": 10,
+        "yardsToEndzone": 38,
+        "team": {
+         "id": "33"
+        }
+       },
+       "teamParticipants": [
+        {
+         "id": "33",
+         "type": "offense"
+        },
+        {
+         "id": "23",
+         "type": "defense"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "scoringPlays": []
+ }
+}
