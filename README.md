@@ -27,11 +27,12 @@ projects (fantasy tools, dashboards, a future API) consume.
 | Source | Module | Notes |
 |---|---|---|
 | [NHL](docs/sources/nhl.md) (`api-web.nhle.com`, `api.nhle.com/stats/rest`) | `sports_ingest/nhl` | public, no auth |
+| [NFL live games](docs/sources/nfl.md) (`site.api.espn.com`) | `sports_ingest/nfl` | public, no auth, no cookies |
 | [ESPN Fantasy](docs/sources/espn.md) | `sports_ingest/espn` | read-only; private leagues need `espn_s2` + `SWID` cookies |
 | [nflverse releases](docs/sources/nflverse.md) | `sports_ingest/nflverse` | GitHub release files |
 | [Evolving-Hockey + PuckPedia](docs/sources/advanced_hockey.md) | `sports_ingest/advanced_hockey` | licensed, manually exported files only |
 
-They arrive in milestones M2 to M6. So far: the NHL adapter, the Evolving-Hockey skater GAR import,
+They arrive in milestones M2 to M6. So far: the NHL adapter, NFL live scores, the Evolving-Hockey skater GAR import,
 the ESPN Fantasy client and nflverse release downloads. Each source's usage examples are in its
 doc, linked above; [`docs/sources/README.md`](docs/sources/README.md) indexes the notes.
 

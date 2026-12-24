@@ -44,6 +44,7 @@ module SportsIngest
     # Built-in raw-cache TTLs per source, in seconds.
     DEFAULT_TTLS = {
       nhl: 3600,
+      nfl: 3600,
       espn: 900,
       nflverse: 86_400
     }.freeze
@@ -153,7 +154,7 @@ module SportsIngest
     #
     # @return [Hash{Symbol => Integer}] a frozen copy; change TTLs with {#ttls=}
     # @example
-    #   config.ttls # => {nhl: 3600, espn: 900, nflverse: 86400}
+    #   config.ttls # => {nhl: 3600, nfl: 3600, espn: 900, nflverse: 86400}
     def ttls
       @ttls.dup.freeze
     end

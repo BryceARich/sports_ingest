@@ -4,7 +4,7 @@ module SportsIngest
   # Gives a source module its own Zeitwerk loader (ADR 0009).
   module SourceLoader
     # Acronyms in source file names.
-    INFLECTIONS = {"nhl" => "NHL", "espn" => "ESPN"}.freeze
+    INFLECTIONS = {"nhl" => "NHL", "nfl" => "NFL", "espn" => "ESPN"}.freeze
 
     # @return [Zeitwerk::Loader] the source's loader
     attr_reader :loader

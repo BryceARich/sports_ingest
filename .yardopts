@@ -5,6 +5,7 @@ lib/**/*.rb
 README.md
 CHANGELOG.md
 docs/sources/nhl.md
+docs/sources/nfl.md
 docs/sources/espn.md
 docs/sources/nflverse.md
 docs/sources/advanced_hockey.md
