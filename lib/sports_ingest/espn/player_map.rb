@@ -67,6 +67,28 @@ module SportsIngest
         (game == :hockey) ? match_hockey(player) : match_football(player)
       end
 
+      # The NHL birth date of an ESPN hockey player, through the same match as {#match}.
+      #
+      # ESPN carries no birth date, so the player is matched first (an ESPN ID alone can't be
+      # looked up, since it's on no NHL record). Hockey only.
+      #
+      # Build the matcher from every NHL roster. Any match counts, even a low-confidence one, so
+      # call {#match} first when that matters.
+      #
+      # @param player [#player_id, #full_name, #pro_team_id, #default_position_id] as {#match} takes
+      # @return [Date, nil] the matched player's birth date; +nil+ if the player is unmatched, the
+      #   NHL has no birth date for them, or the matched player isn't among the matcher's known
+      #   players (an override can name one)
+      # @raise [ArgumentError] if this map is for football, or the matcher rejects the record
+      # @example
+      #   map.birth_date(stats_line) # => #<Date: 1997-01-13>
+      def birth_date(player)
+        raise ArgumentError, "birth dates come from the NHL, so this is hockey only (map is for #{game})" unless game == :hockey
+
+        ref = match(player).ref
+        ref && @matcher.birth_date_for(ref.canonical_id)
+      end
+
       # Resolves many ESPN players, in order.
       #
       # @param players [Enumerable] as {#match} takes

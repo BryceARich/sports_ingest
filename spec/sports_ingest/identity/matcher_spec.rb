@@ -20,6 +20,20 @@ RSpec.describe SportsIngest::Identity::Matcher do
   let(:stutzle) { player(8482116, "Tim", "Stützle", "C", "OTT", "2002-01-15") }
   let(:matcher) { described_class.new([pettersson_c, pettersson_d, aho_car, aho_nyi, stutzle]) }
 
+  describe "#birth_date_for" do
+    it "returns a known player's birth date, from a String or Integer ID" do
+      expect(matcher.birth_date_for("8480012")).to eq(Date.new(1998, 11, 12))
+      expect(matcher.birth_date_for(8480012)).to eq(Date.new(1998, 11, 12))
+    end
+
+    it "returns nil for an unknown player or one with no birth date" do
+      undated = described_class.new([player(8480012, "Elias", "Pettersson", "C", "VAN", nil)])
+
+      expect(matcher.birth_date_for(1)).to be_nil
+      expect(undated.birth_date_for(8480012)).to be_nil
+    end
+  end
+
   describe "acceptance: players who share a name" do
     it "tells the two Elias Petterssons apart by birth date" do
       expect(matcher.match(source: :evolving_hockey, name: "Elias Pettersson", birth_date: "1998-11-12").ref.canonical_id)

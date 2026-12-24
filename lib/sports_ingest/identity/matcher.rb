@@ -107,6 +107,15 @@ module SportsIngest
         overridden(*override, source, id)
       end
 
+      # The birth date a known player was built with.
+      #
+      # @param canonical_id [String, Integer] a known player's canonical ID
+      # @return [Date, nil] the birth date, or +nil+ if the player has none or isn't known
+      # @raise [ArgumentError] if +canonical_id+ is blank or not a String or Integer
+      def birth_date_for(canonical_id)
+        @by_canonical[PlayerRef.coerce_id(canonical_id)]&.birth_date
+      end
+
       private
 
       def match_by_name(record, source, id)
