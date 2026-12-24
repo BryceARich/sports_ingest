@@ -32,9 +32,10 @@ module SportsIngest
     #   @return [Integer, nil] yards to go
     # @!attribute [r] yard_line
     #   @return [Integer, nil] yards from the home team's goal line, +0+ to +100+
+    #     (assumed; not yet seen live, see +docs/sources/nfl.md+)
     # @!attribute [r] yards_to_endzone
     #   @return [Integer, nil] yards the side with the ball has left, from +yard_line+ and
-    #     +possession+
+    #     +possession+; rests on the same assumption as +yard_line+
     # @!attribute [r] red_zone
     #   @return [Boolean, nil] ESPN's red zone flag
     # @!attribute [r] codes
@@ -166,10 +167,10 @@ module SportsIngest
             id: event.fetch("id"),
             start_time: event.fetch("date"),
             phase: phase,
-            quarter: started ? status.fetch("period") : nil,
+            quarter: started ? in_range(status.fetch("period"), 1..) : nil,
             seconds_remaining: started ? Float(status.fetch("clock")).ceil : nil,
-            home_team: parse_side(home, started, situation["homeTimeouts"]),
-            away_team: parse_side(away, started, situation["awayTimeouts"]),
+            home_team: parse_side(home, started, in_range(situation["homeTimeouts"], 0..)),
+            away_team: parse_side(away, started, in_range(situation["awayTimeouts"], 0..)),
             possession: possession,
             down: in_range(situation["down"], 1..4),
             distance: in_range(situation["distance"], 0..),

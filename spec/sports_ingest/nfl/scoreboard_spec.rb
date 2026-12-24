@@ -127,6 +127,17 @@ RSpec.describe SportsIngest::NFL::Scoreboard do
       expect(game).to have_attributes(down: nil, distance: nil, yard_line: 35, yards_to_endzone: nil)
     end
 
+    it "reads out-of-range timeouts as nil" do
+      game = read(situation: situation(homeTimeouts: -1, awayTimeouts: -1))
+
+      expect([game.home_team.timeouts, game.away_team.timeouts]).to eq([nil, nil])
+    end
+
+    it "reads a quarter of 0 as nil" do
+      expect(read(period: 0).quarter).to be_nil
+      expect(read(name: "STATUS_CANCELED", state: "post", completed: true, period: 0).quarter).to be_nil
+    end
+
     it "is ignored once the game isn't live" do
       game = read(name: "STATUS_FINAL", state: "post", completed: true, situation: situation)
 

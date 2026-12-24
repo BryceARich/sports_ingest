@@ -44,7 +44,7 @@ Seen in real responses:
 
 Assumed, to check against a capture of a live game:
 
-- Status names `STATUS_IN_PROGRESS`, `STATUS_END_PERIOD` and `STATUS_HALFTIME` (state `in`). Any
+- Status names `STATUS_IN_PROGRESS`, `STATUS_END_PERIOD`, `STATUS_HALFTIME` and `STATUS_OVERTIME` (state `in`). Any
   other `in` status reads as in play, with a warning.
 - `situation` fields `possession` (a team ID), `down`, `distance`, `yardLine`, `isRedZone`,
   `homeTimeouts` and `awayTimeouts`, and what they hold between plays.

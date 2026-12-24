@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 
+require "json"
+
 RSpec.describe SportsIngest::Teams do
   let(:teams) { described_class.all }
 
@@ -66,6 +68,21 @@ RSpec.describe SportsIngest::Teams do
     expect(described_class.find_by_source_id(:nhl, 68).name).to eq("Utah Mammoth")
     expect(described_class.find_by_source_id("espn", "20").tri_code).to eq("TBL")
     expect(described_class.find_by_source_id(:nhl, 59)).to be_nil
+  end
+
+  it "matches ESPN's recorded football team list" do
+    path = File.expand_path("../fixtures/nfl/teams.json", __dir__)
+    recorded = JSON.parse(File.read(path, encoding: "UTF-8")).to_h do |team|
+      colors = ["##{team["color"]}".upcase, "##{team["alternateColor"]}".upcase]
+      # ESPN lists Denver's navy first; the table leads with orange (ADR 0167).
+      colors.reverse! if team["abbreviation"] == "DEN"
+      [team["id"], [team["abbreviation"], team["displayName"], *colors]]
+    end
+    table = described_class.all(sport: :football).to_h do |team|
+      [team.id, [team.tri_code, team.name, *team.colors.values_at(:primary, :secondary)]]
+    end
+
+    expect(table).to eq(recorded)
   end
 
   it "gives every team well-formed colors" do

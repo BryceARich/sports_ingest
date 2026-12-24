@@ -55,5 +55,6 @@ teams (`Team::CANONICAL_SOURCES[:football]` is `:espn`), because live scores wil
   as the same team when matching players. It can't take the gem's own football players yet:
   `Nflverse::RosterEntry` has no `birth_date` and `Nflverse::Player` no `full_name`, so callers have to
   wrap them. That was so before this change.
-- No spec compares the rows with a recorded response, unlike the hockey table. When a team moves,
-  is renamed or changes colors, nothing fails; someone has to edit its row.
+- A spec compares the rows with a recorded ESPN team list (added with #168), so an edit that
+  disagrees with ESPN fails. When a team moves, is renamed or changes colors, nothing fails until
+  the fixture is re-recorded; someone has to edit its row.
