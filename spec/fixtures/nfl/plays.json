@@ -6,11 +6,17 @@
      "competitors": [
       {
        "homeAway": "home",
-       "id": "2"
+       "id": "2",
+       "team": {
+        "abbreviation": "BUF"
+       }
       },
       {
        "homeAway": "away",
-       "id": "3"
+       "id": "3",
+       "team": {
+        "abbreviation": "CHI"
+       }
       }
      ]
     }
@@ -308,11 +314,17 @@
      "competitors": [
       {
        "homeAway": "home",
-       "id": "23"
+       "id": "23",
+       "team": {
+        "abbreviation": "PIT"
+       }
       },
       {
        "homeAway": "away",
-       "id": "33"
+       "id": "33",
+       "team": {
+        "abbreviation": "BAL"
+       }
       }
      ]
     }

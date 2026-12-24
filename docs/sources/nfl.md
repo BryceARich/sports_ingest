@@ -1,8 +1,8 @@
 # NFL live games (ESPN site API)
 
 - **Module:** `sports_ingest/nfl` (M9)
-- **Last verified:** 2026-12-23: `/scoreboard` for weeks 15 and 16, by hand with `curl`. Every
-  game was scheduled or final. **Nothing about a game in progress has been seen live**; see below.
+- **Last verified:** 2026-12-23: `/scoreboard` for weeks 15 and 16 and `/summary` for finished games, by hand with `curl`. Every
+  game was scheduled or final. `/summary` was read the same day for four finished games (below). **Nothing about a game in progress has been seen live**; see below.
 - **Default raw-cache TTL:** 3600 seconds (`SPORTS_INGEST_TTL_NFL`); `NFL.scores` uses 5.
 
 Public and undocumented. Separate from [ESPN Fantasy](espn.md): no cookies are ever sent.

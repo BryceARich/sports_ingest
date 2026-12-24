@@ -3,7 +3,8 @@
 require "json"
 require "sports_ingest/nfl"
 
-# Offline. Plays are invented, in the shape of ESPN's summary; no game in progress has been seen.
+# Offline. Most plays are invented, in the shape of ESPN's summary; a few real ones from finished games
+# are in spec/fixtures/nfl/plays.json. No game in progress has been seen.
 RSpec.describe SportsIngest::NFL::Plays do
   # Home team 6 against away team 21.
   def play(id, type: "5", text: "Rush up the middle.", home: 0, away: 0, from: "6", to: from, scoring: false,
@@ -19,7 +20,8 @@ RSpec.describe SportsIngest::NFL::Plays do
   end
 
   def summary(plays, current: nil, scoring: [])
-    competitors = [{"homeAway" => "home", "id" => "6"}, {"homeAway" => "away", "id" => "21"}]
+    competitors = [{"homeAway" => "home", "id" => "6", "team" => {"abbreviation" => "DAL"}},
+      {"homeAway" => "away", "id" => "21", "team" => {"abbreviation" => "PHI"}}]
     drives = {"previous" => [{"plays" => plays}]}
     drives["current"] = {"plays" => current} if current
     {"header" => {"competitions" => [{"competitors" => competitors}]}, "drives" => drives,
@@ -119,14 +121,14 @@ RSpec.describe SportsIngest::NFL::Plays do
       it "doesn't mark type #{type} when the fumble was overturned" do
         text = reversed("FUMBLES, RECOVERED by PHI-L.Backer.", "Rush for 3 yards.")
 
-        expect(marks(play(1, type: type, text: text))).to eq([])
+        expect(marks(play(1, type: type, to: "21", text: text))).to eq([])
       end
     end
 
     it "doesn't mark a fumble the offense turned out to recover" do
       text = reversed("FUMBLES, RECOVERED by PHI-L.Backer.", "FUMBLES, recovered by DAL-R.Back.")
 
-      expect(marks(play(1, type: "29", text: text))).to eq([])
+      expect(marks(play(1, type: "29", to: "21", text: text))).to eq([])
     end
 
     it "marks an interception the review gave, whatever the type says" do
@@ -140,6 +142,12 @@ RSpec.describe SportsIngest::NFL::Plays do
 
       expect(marks(play(1, to: "21", text: text))).to eq([[:fumble_recovery, "21", "L.Backer"]])
     end
+  end
+
+  it "doesn't mark the offense recovering its own fumble on a failed fourth down" do
+    text = "Rush. FUMBLES. The ruling was challenged, and the play was REVERSED. Rush. FUMBLES, recovered by DAL-R.Back."
+
+    expect(marks(play(1, to: "21", text: text))).to eq([])
   end
 
   it "doesn't mark a receiver recovering their own muff" do

@@ -51,12 +51,14 @@ module SportsIngest
         sides = summary.fetch("header").fetch("competitions").fetch(0).fetch("competitors")
           .to_h { |side| [side.fetch("homeAway"), side.fetch("id").to_s] }
         teams = {home: sides.fetch("home"), away: sides.fetch("away")}
+        codes = summary["header"]["competitions"][0]["competitors"]
+          .to_h { |side| [side["id"].to_s, side.dig("team", "abbreviation")] }
         scorers = (summary["scoringPlays"] || []).to_h { |play| [play["id"], play["text"]] }
         score = {home: 0, away: 0}
 
         raw_plays(summary).map do |raw|
           after = {home: Integer(raw.fetch("homeScore")), away: Integer(raw.fetch("awayScore"))}
-          play = build(raw, after, marks(raw, score, after, teams, scorers[raw.fetch("id")]))
+          play = build(raw, after, marks(raw, score, after, teams, codes, scorers[raw.fetch("id")]))
           score = after
           play
         end
@@ -107,12 +109,12 @@ module SportsIngest
         match && match[1].to_i * 60 + match[2].to_i
       end
 
-      def marks(raw, before, after, teams, scoring_text)
+      def marks(raw, before, after, teams, codes, scoring_text)
         text = raw["text"].to_s
         reversed = text.include?(REVERSAL)
         ruling = reversed ? text.split(REVERSAL, -1).last.delete_prefix(".") : text
         scores = score_marks(raw, before, after, teams, ruling, scoring_text)
-        turnover = turnover_mark(raw, teams, ruling, reversed, scores)
+        turnover = turnover_mark(raw, teams, codes, ruling, reversed, scores)
         [turnover, *scores].compact
       end
 
@@ -145,7 +147,7 @@ module SportsIngest
 
       # After a reversal the play type may describe the overturned ruling, so only the final
       # ruling's words count.
-      def turnover_mark(raw, teams, ruling, reversed, scores)
+      def turnover_mark(raw, teams, codes, ruling, reversed, scores)
         type = raw.fetch("type").fetch("id").to_s
         from = raw.dig("start", "team", "id")&.to_s
         to = raw.dig("end", "team", "id")&.to_s
@@ -156,7 +158,7 @@ module SportsIngest
           kind = :interception
           player = ruling[/INTERCEPTED by (#{NAME})/o, 1]
         else
-          team = fumble_winner(type, ruling, reversed, from, to, scorer)
+          team = fumble_winner(type, ruling, reversed, from, to, scorer, codes[from])
           kind = :fumble_recovery
           player = ruling.scan(/recovered by [A-Z]{2,3}-(#{NAME})/io).flatten.last
         end
@@ -166,7 +168,7 @@ module SportsIngest
       end
 
       # The team that took a fumble or muff from the side that had it, or +nil+.
-      def fumble_winner(type, ruling, reversed, from, to, scorer)
+      def fumble_winner(type, ruling, reversed, from, to, scorer, offense)
         loose = ruling.match?(/FUMBLES|MUFF/) && ruling.match?(/recovered by/i)
         return if reversed && !loose
 
@@ -179,8 +181,16 @@ module SportsIngest
 
         return scorer if scorer && scorer != from
 
+        # A turnover on downs also moves the ball, so the side named as recovering has to differ.
+        recovered = ruling.scan(/recovered by ([A-Z]{2,3})-/i).flatten.last&.upcase
+        return if recovered && TEXT_CODES.fetch(recovered, recovered) == offense
+
         (to == from) ? nil : to
       end
+
+      # Codes play text writes differently from the team's own.
+      TEXT_CODES = {"ARZ" => "ARI", "BLT" => "BAL", "CLV" => "CLE", "HST" => "HOU"}.freeze
+      private_constant :TEXT_CODES
 
       # A player as play text writes one, such as +D.Thieneman+ or +A.St. Brown+.
       NAME = /[A-Z][a-z]?\.(?:St\. )?[\w'-]+/
