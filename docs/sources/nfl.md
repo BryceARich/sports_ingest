@@ -25,6 +25,16 @@ SportsIngest::NFL::PollInterval.for(game) # => 10
 
 `GET https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard`: the current week.
 
+`GET .../apis/site/v2/sports/football/nfl/teams`: not called by the gem. The team table spec's
+fixture, `spec/fixtures/nfl/teams.json`, is ESPN's response saved on 2026-12-23, trimmed to
+`id`, `abbreviation`, `displayName`, `color` and `alternateColor`; it wasn't built from the
+gem's table. It matched the live response again that day. To re-record:
+
+```sh
+curl -s https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams |
+  jq -c '[.sports[0].leagues[0].teams[].team|{id,abbreviation,displayName,color,alternateColor}]'
+```
+
 ## Auth
 
 None.
