@@ -6,6 +6,7 @@ require "rbconfig"
 RSpec.describe "Modular loading" do
   source_modules = {
     "nhl" => "NHL",
+    "nfl" => "NFL",
     "espn" => "ESPN",
     "nflverse" => "Nflverse",
     "advanced_hockey" => "AdvancedHockey"

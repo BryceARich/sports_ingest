@@ -15,7 +15,7 @@ require "zeitwerk"
 #   SportsIngest::VERSION # => "0.1.0"
 module SportsIngest
   # Sources that load separately, through their own loader (ADR 0009).
-  SOURCES = %w[nhl espn nflverse advanced_hockey].freeze
+  SOURCES = %w[nhl nfl espn nflverse advanced_hockey].freeze
 
   # The Zeitwerk loader for the gem's core.
   #

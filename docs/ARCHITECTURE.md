@@ -14,6 +14,7 @@ Data flows one way: **sources → adapters → models → caches → consumers**
 flowchart LR
     subgraph sources["Sources"]
         nhl_api["NHL APIs<br/>api-web.nhle.com<br/>api.nhle.com/stats/rest"]
+        nfl_api["ESPN site API (NFL)<br/>site.api.espn.com"]
         espn_api["ESPN Fantasy<br/>lm-api-reads.fantasy.espn.com"]
         nflverse_rel["nflverse<br/>GitHub release files"]
         licensed["Evolving-Hockey + PuckPedia<br/>manually exported files<br/>(licensed, outside the repo)"]
@@ -26,6 +27,7 @@ flowchart LR
 
     subgraph adapters["Adapters (one module per source)"]
         nhl["SportsIngest::NHL"]
+        nfl["SportsIngest::NFL"]
         espn["SportsIngest::ESPN"]
         nflverse["SportsIngest::Nflverse"]
         adv["SportsIngest::AdvancedHockey"]
@@ -41,15 +43,18 @@ flowchart LR
     end
 
     nhl_api --> http
+    nfl_api --> http
     espn_api --> http
     nflverse_rel --> http
     http <--> raw
     http --> nhl
+    http --> nfl
     http --> espn
     http --> nflverse
     licensed -->|file import| adv
 
     nhl --> models
+    nfl --> models
     espn --> models
     nflverse --> models
     adv --> models
@@ -92,6 +97,7 @@ Planned layout under `lib/` (Zeitwerk autoloading, one constant per file, paths 
 | `lib/sports_ingest/seasons.rb` | `SportsIngest::Seasons`: resolves `seasons:` / `last:` for every source ([ADR 0024](adr/0024-nhl-season-stat-tables-and-current-season.md)) | core | M2-09 |
 | `lib/sports_ingest/team.rb`, `teams.rb` + `teams/hockey.rb`, `teams/football.rb` | `SportsIngest::Team`, `SportsIngest::Teams`: the team tables and lookups from any source's codes ([ADR 0016](adr/0016-bundled-team-table-in-core.md), [ADR 0167](adr/0167-football-teams-use-espns-ids-and-codes.md)) | core | M2-01, M9-02 |
 | `lib/sports_ingest/nhl.rb` + `nhl/` | `SportsIngest::NHL`: `Client`, `Schedule`, `Game`, `GameTeam` ([ADR 0017](adr/0017-nhl-schedule-and-game-model.md)); `Scoreboard`, `GameScore` ([ADR 0018](adr/0018-nhl-scoreboard-from-score-endpoint.md)), `Situation` ([ADR 0019](adr/0019-nhl-live-game-state-on-gamescore.md)); `Goal`, `GoalEvents` ([ADR 0020](adr/0020-nhl-goal-events-from-play-by-play.md)); `Standings`, `Standing`, `Record` ([ADR 0021](adr/0021-nhl-standings-models.md)); `Season`, `Player`, `Rosters` ([ADR 0022](adr/0022-nhl-player-model-and-rosters.md)); `Players`, `PlayerDetails`, `StatLine`, `Draft`, `GameLogEntry` ([ADR 0023](adr/0023-nhl-player-details-and-game-logs.md)); `SeasonStats`, `SeasonTotal` ([ADR 0024](adr/0024-nhl-season-stat-tables-and-current-season.md)); `PollInterval` ([ADR 0025](adr/0025-nhl-poll-interval-from-game-phase.md)); `TeamStats`, `GameStats`, `TeamGameStats`, `PowerPlay` ([ADR 0123](adr/0123-nhl-team-stats-from-right-rail.md)) | `require "sports_ingest/nhl"` | M2 |
+| `lib/sports_ingest/nfl.rb` + `nfl/` | `SportsIngest::NFL`: `Client`, `Scoreboard`, `GameScore`, `GameTeam`, `PollInterval` ([ADR 0168](adr/0168-nfl-live-scores-from-the-espn-site-api.md)) | `require "sports_ingest/nfl"` | M9 |
 | `lib/sports_ingest/espn.rb` + `espn/` | `SportsIngest::ESPN` (reads in `ESPN::Read`, reserved `ESPN::Write`) | `require "sports_ingest/espn"` | M4 |
 | `lib/sports_ingest/nflverse.rb` + `nflverse/` | `SportsIngest::Nflverse`: `ReleaseDownloader`, `ReleaseFile` ([ADR 0040](adr/0040-nflverse-release-files-on-disk.md)), `Players`, `Rosters` ([ADR 0042](adr/0042-nflverse-players-and-rosters.md)), `PlayerStats`, `PlayerWeekStats`, `PlayerSeasonStats` ([ADR 0041](adr/0041-nflverse-player-stats-models.md)), `IdMap`, `PlayerId` ([ADR 0043](adr/0043-player-id-map-from-players-release.md)) | `require "sports_ingest/nflverse"` | M5 |
 | `lib/sports_ingest/advanced_hockey.rb` + `advanced_hockey/` | `SportsIngest::AdvancedHockey` (CSV imports such as `SkaterGarImport` and `GoalieGarImport`, [ADR 0044](adr/0044-eh-tables-as-csv-with-loose-headers.md)) | `require "sports_ingest/advanced_hockey"` | M6 |
