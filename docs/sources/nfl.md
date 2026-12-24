@@ -21,9 +21,20 @@ game.phase                                # => :in_progress
 SportsIngest::NFL::PollInterval.for(game) # => 10
 ```
 
+```ruby
+plays = SportsIngest::NFL.plays(game.id)  # every play so far, in game order
+plays.flat_map(&:marks).map { |m| [m.kind, m.team_id, m.player] }
+```
+
+A play can gain a mark on a later read, so remember (play ID, kind) for what you've handled
+([ADR 0169](../adr/0169-nfl-plays-marked-from-score-and-ruling.md)).
+
 ## Endpoints used
 
 `GET https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard`: the current week.
+
+`GET .../apis/site/v2/sports/football/nfl/summary?event=<id>`: `NFL.plays`, cached 5 seconds. Each
+response is about half a megabyte, so read it when a score or possession changes, not every poll.
 
 `GET .../apis/site/v2/sports/football/nfl/teams`: not called by the gem. The team table spec's
 fixture, `spec/fixtures/nfl/teams.json`, is ESPN's response saved on 2026-12-23, trimmed to
@@ -60,6 +71,16 @@ Assumed, to check against a capture of a live game:
   `homeTimeouts` and `awayTimeouts`, and what they hold between plays.
 - `yardLine` counts from the home team's goal line. Game summaries do this; the scoreboard's
   `situation` may not, which would break `yards_to_endzone`.
+
+In summaries of finished games:
+
+- Plays are under `drives.previous[].plays[]`; extra points and two-point tries are inside the
+  touchdown play (`pointAfterAttempt`, value 2 for a successful try).
+- `start.yardsToEndzone` is 0 on most plays without a snap, and `down` can be 0 or -1.
+- An overturned play's text holds both rulings, split by "the play was REVERSED".
+
+Assumed for a game in progress: `drives.current.plays[]` holds the drive being played. No safety or
+turnover returned for a touchdown has been seen.
 
 ## Terms of use
 
