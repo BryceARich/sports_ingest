@@ -8,7 +8,12 @@ module SportsIngest
     #
     # +quarter+ and the clock are +nil+ before the game starts. +possession+, +down+, +distance+,
     # +yard_line+, +yards_to_endzone+, +red_zone+ and each side's timeouts exist only while the
-    # game is in progress, and are +nil+ whenever ESPN doesn't give them.
+    # game is in progress, and are +nil+ whenever ESPN doesn't give them. All are +nil+ at
+    # halftime. All but the timeouts are +nil+ when no down is waiting to be played, as after a
+    # score (ADR 0166).
+    #
+    # Values are what ESPN reports at that read. A score or clock can go backwards when ESPN
+    # corrects itself (or briefly gets it wrong), so don't treat a decrease as impossible.
     #
     # @!attribute [r] id
     #   @return [String] ESPN's event ID
@@ -32,10 +37,9 @@ module SportsIngest
     #   @return [Integer, nil] yards to go
     # @!attribute [r] yard_line
     #   @return [Integer, nil] yards from the home team's goal line, +0+ to +100+
-    #     (assumed; not yet seen live, see +docs/sources/nfl.md+)
     # @!attribute [r] yards_to_endzone
     #   @return [Integer, nil] yards the side with the ball has left, from +yard_line+ and
-    #     +possession+; rests on the same assumption as +yard_line+
+    #     +possession+
     # @!attribute [r] red_zone
     #   @return [Boolean, nil] ESPN's red zone flag
     # @!attribute [r] codes
@@ -159,9 +163,15 @@ module SportsIngest
           phase = phase_for(type, status.fetch("period"), event.fetch("id"))
           live = LIVE_PHASES.include?(phase)
           started = live || phase == :final
-          situation = (live && competition["situation"]) || {}
-          possession = side_with_ball(situation["possession"], home, away)
-          yard_line = in_range(situation["yardLine"], 0..100)
+          # At halftime ESPN reports 0 timeouts and then 3, with a placeholder down.
+          situation = (live && phase != :halftime && competition["situation"]) || {}
+          down = in_range(situation["down"], 1..4)
+          # After a score ESPN gives down -1, or a down 1 with no downDistanceText for the kickoff
+          # to come, along with a leftover spot, possession and red zone flag.
+          down = nil unless situation["downDistanceText"]
+          spot = down ? situation : {}
+          possession = side_with_ball(spot["possession"], home, away)
+          yard_line = in_range(spot["yardLine"], 0..100)
 
           new(
             id: event.fetch("id"),
@@ -172,11 +182,11 @@ module SportsIngest
             home_team: parse_side(home, started, in_range(situation["homeTimeouts"], 0..)),
             away_team: parse_side(away, started, in_range(situation["awayTimeouts"], 0..)),
             possession: possession,
-            down: in_range(situation["down"], 1..4),
-            distance: in_range(situation["distance"], 0..),
+            down: down,
+            distance: in_range(spot["distance"], 1..),
             yard_line: yard_line,
             yards_to_endzone: yards_left(yard_line, possession),
-            red_zone: situation["isRedZone"],
+            red_zone: spot["isRedZone"],
             codes: {status: type.fetch("name"), state: type.fetch("state")}
           )
         rescue ArgumentError, IndexError, TypeError, NoMethodError => e
