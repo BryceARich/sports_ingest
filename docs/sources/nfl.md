@@ -147,7 +147,8 @@ touchdown play.
 ## Fixtures
 
 `spec/fixtures/nfl/`, described in its README. `plays.json` holds plays from `401873126` (CHI at
-BUF) and `401873128` (BAL at PIT), both played 2026-12-20. Full captures are kept outside the repo.
+BUF) and `401873128` (BAL at PIT), both played 2026-12-20. Summaries of `401873129` (CIN at CAR) and
+`401671802` (JAX at CHI, 2024-10-13) were also checked by hand. Full captures are kept outside the repo.
 
 ## Terms of use
 

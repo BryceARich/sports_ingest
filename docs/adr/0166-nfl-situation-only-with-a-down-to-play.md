@@ -13,9 +13,11 @@ it reports 0 timeouts for both teams, then 3.
 
 ## Decision
 
-- A down counts only when it is 1 to 4 and ESPN also sends `downDistanceText`.
+- A down counts only when it is 1 to 4 and ESPN also sends a `downDistanceText` that isn't blank.
 - Without one, `possession`, `down`, `distance`, `yard_line`, `yards_to_endzone` and `red_zone` are
   `nil`. Timeouts are still read.
+- On a kickoff ESPN sends a down, a spot and `downDistanceText` but no possession. The down and
+  spot are kept; `possession` and `yards_to_endzone` are `nil`.
 - At halftime the whole situation, timeouts included, is `nil`.
 - Scores and clocks are not smoothed. A read that goes backwards is passed on as it is.
 

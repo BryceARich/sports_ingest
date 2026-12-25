@@ -168,7 +168,7 @@ module SportsIngest
           down = in_range(situation["down"], 1..4)
           # After a score ESPN gives down -1, or a down 1 with no downDistanceText for the kickoff
           # to come, along with a leftover spot, possession and red zone flag.
-          down = nil unless situation["downDistanceText"]
+          down = nil if situation["downDistanceText"].to_s.strip.empty?
           spot = down ? situation : {}
           possession = side_with_ball(spot["possession"], home, away)
           yard_line = in_range(spot["yardLine"], 0..100)
@@ -183,7 +183,7 @@ module SportsIngest
             away_team: parse_side(away, started, in_range(situation["awayTimeouts"], 0..)),
             possession: possession,
             down: down,
-            distance: in_range(spot["distance"], 1..),
+            distance: in_range(spot["distance"], 0..),
             yard_line: yard_line,
             yards_to_endzone: yards_left(yard_line, possession),
             red_zone: spot["isRedZone"],

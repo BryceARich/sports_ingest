@@ -196,6 +196,22 @@ RSpec.describe SportsIngest::NFL::Scoreboard do
       expect([game.home_team.timeouts, game.away_team.timeouts]).to eq([3, 1])
     end
 
+    it "keeps a distance of 0 on a real down" do
+      game = read(situation: situation(down: 4, distance: 0, downDistanceText: "4th & 0 at PHI 12"))
+
+      expect(game).to have_attributes(down: 4, distance: 0)
+    end
+
+    ["", "  "].each do |text|
+      it "has no down or spot when downDistanceText is #{text.inspect}" do
+        game = read(situation: situation(downDistanceText: text))
+
+        expect(game).to have_attributes(possession: nil, down: nil, distance: nil, yard_line: nil,
+          yards_to_endzone: nil, red_zone: nil)
+        expect([game.home_team.timeouts, game.away_team.timeouts]).to eq([3, 1])
+      end
+    end
+
     it "reads out-of-range timeouts as nil" do
       game = read(situation: situation(homeTimeouts: -1, awayTimeouts: -1))
 
