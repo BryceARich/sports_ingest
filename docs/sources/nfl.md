@@ -75,7 +75,8 @@ Assumed, to check against a capture of a live game:
 In summaries of finished games:
 
 - Plays are under `drives.previous[].plays[]`; extra points and two-point tries are inside the
-  touchdown play (`pointAfterAttempt`, value 2 for a successful try).
+  touchdown play (`pointAfterAttempt`). A try was good only if the
+  play added 8: its `value` is not proof, as it can read 2 on a failed try.
 - `start.yardsToEndzone` is 0 on most plays without a snap, and `down` can be 0 or -1.
 - An overturned play's text holds both rulings, split by "the play was REVERSED".
 

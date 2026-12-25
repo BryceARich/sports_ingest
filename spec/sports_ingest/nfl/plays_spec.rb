@@ -69,6 +69,10 @@ RSpec.describe SportsIngest::NFL::Plays do
     expect(marks(play(1, type: "67", home: 6, scoring: true, pat: 0))).to eq([[:touchdown, "6", nil]])
   end
 
+  it "marks no two-point try when the attempt reads 2 but the score shows it failed" do
+    expect(marks(play(1, type: "67", home: 6, scoring: true, pat: 2))).to eq([[:touchdown, "6", nil]])
+  end
+
   it "marks a safety for the team that gets the points" do
     expect(marks(play(1, type: "20", away: 2, scoring: true))).to eq([[:safety, "21", nil]])
   end
