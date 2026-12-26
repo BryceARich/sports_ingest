@@ -131,15 +131,18 @@ module SportsIngest
         name = scoring_text && scoring_text[/\A(.+?) \d+ Y(?:ar)?ds? /i, 1]
 
         case points
-        when 6.. then [Mark.new(kind: :touchdown, team_id: team, player: name), two_point(raw, team, points, scoring_text)]
+        when 6.. then [Mark.new(kind: :touchdown, team_id: team, player: name), two_point(team, points, ruling, scoring_text)]
         when 3 then [Mark.new(kind: :field_goal, team_id: team, player: name)]
         when 2 then [ruling.match?(/TWO-POINT|CONVERSION/i) ? Mark.new(kind: :two_point, team_id: team) : Mark.new(kind: :safety, team_id: team)]
         else []
         end.compact
       end
 
-      def two_point(raw, team, points, scoring_text)
-        return unless points == 8 || raw.dig("pointAfterAttempt", "value") == 2
+      # The score has to show the try was good, since +pointAfterAttempt+ isn't proof, and the
+      # text must not end on a failure.
+      def two_point(team, points, ruling, scoring_text)
+        return unless points == 8
+        return if ruling.scan(/ATTEMPT (SUCCEEDS|FAILS)/).last == ["FAILS"]
 
         name = scoring_text && scoring_text[/\((?:.+? Pass to )?(.+?) (?:Run )?for (?:a )?Two-Point/i, 1]
         Mark.new(kind: :two_point, team_id: team, player: name)
