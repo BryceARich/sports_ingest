@@ -4,10 +4,11 @@ module SportsIngest
   module NHL
     # One play of a game (ADR 0170): when, what, who it belongs to and the score after it.
     #
-    # +team_id+, +team+ and +side+ are +nil+ for a play no team owns, such as the start of a period.
+    # +team_id+, +team+ and +side+ are +nil+ for a play no team owns, such as the start of a period;
+    # +team+ and +side+ also when the ID is neither of the game's teams.
     #
     # @!attribute [r] id
-    #   @return [Integer] the NHL's +eventId+, unique within a game and kept when the play is corrected
+    #   @return [Integer] the NHL's +eventId+, unique within a game; assumed to be kept when the play is corrected
     # @!attribute [r] sequence
     #   @return [Integer] the NHL's order within the game (+sortOrder+)
     # @!attribute [r] period
@@ -37,9 +38,47 @@ module SportsIngest
 
     # Reopened so methods resolve inside the class.
     class Play
+      # The period types a play can have, as {#period_type} names them.
+      PERIOD_TYPES = %w[REG OT SO].freeze
+
+      # @param side [Symbol, String, nil]
+      # @raise [ArgumentError] if a field is the wrong type or out of range, or a goal that counts has
+      #   no side or scorer
+      def initialize(id:, sequence:, period:, period_type:, time_in_period:, clock:, type:, home_score:, away_score:,
+        team_id: nil, team: nil, side: nil, scorer_id: nil)
+        {id: id, sequence: sequence, home_score: home_score, away_score: away_score}.each { |name, value| check_integer(name, value, min: 0) }
+        check_integer(:period, period, min: 1)
+        {team_id: team_id, scorer_id: scorer_id}.each { |name, value| check_integer(name, value, min: 0) unless value.nil? }
+        {time_in_period: time_in_period, clock: clock}.each { |name, value| check_clock(name, value) }
+        raise ArgumentError, "period_type must be one of #{PERIOD_TYPES.join(", ")}, got #{period_type.inspect}" unless PERIOD_TYPES.include?(period_type)
+        raise ArgumentError, "type must be a String, got #{type.inspect}" unless type.is_a?(String) && !type.empty?
+        raise ArgumentError, "side must be :home, :away or nil, got #{side.inspect}" unless side.nil? || %i[home away].include?(side.to_sym)
+        raise ArgumentError, "goal #{id} has no side or scorer" if type == "goal" && period_type != "SO" && !(side && scorer_id)
+
+        super(
+          id: id, sequence: sequence, period: period, period_type: period_type, time_in_period: time_in_period,
+          clock: clock, type: type, team_id: team_id, team: team, side: side&.to_sym, scorer_id: scorer_id,
+          home_score: home_score, away_score: away_score
+        )
+      end
+
       # @return [Boolean] whether the play is a goal that counts: a shootout's aren't, as in {GoalEvents}
       def goal?
         type == "goal" && period_type != "SO"
+      end
+
+      private
+
+      def check_integer(name, value, min:)
+        return if value.is_a?(Integer) && value >= min
+
+        raise ArgumentError, "#{name} must be an Integer of at least #{min}, got #{value.inspect}"
+      end
+
+      def check_clock(name, value)
+        return if value.is_a?(String) && value.match?(/\A\d{1,2}:\d{2}\z/)
+
+        raise ArgumentError, "#{name} must be MM:SS, got #{value.inspect}"
       end
     end
   end

@@ -57,6 +57,35 @@ RSpec.describe SportsIngest::NHL::Plays do
       expect(without.map(&:id)).not_to include(last)
     end
 
+    it "refuses a goal with a missing or text score, and a missing clock" do
+      [["details", "homeScore", nil], ["details", "homeScore", "1"], [nil, "timeRemaining", nil]].each do |inside, key, value|
+        expect do
+          changed(payload) do |list|
+            goal = list.find { |play| play["eventId"] == 105 }
+            (inside ? goal.fetch(inside) : goal)[key] = value
+          end
+        end.to raise_error(SportsIngest::SourceChangedError)
+      end
+    end
+
+    it "doesn't count a shootout goal, and gives no scorer to other plays" do
+      shot = changed(payload) { |list| list.find { |play| play["eventId"] == 105 }["periodDescriptor"]["periodType"] = "SO" }
+
+      expect(shot.select(&:goal?).size).to eq(4)
+      expect(shot.find { |play| play.id == 105 }).to have_attributes(goal?: false, home_score: 0, away_score: 0)
+      expect(all.reject { |play| play.type == "goal" }.map(&:scorer_id).uniq).to eq([nil])
+    end
+
+    it "sorts by the NHL's order" do
+      expect(changed(payload, &:reverse!)).to eq(all)
+    end
+
+    it "gives no team for an ID that is neither side's" do
+      odd = changed(payload) { |list| list.find { |play| play["typeDescKey"] == "faceoff" }["details"]["eventOwnerTeamId"] = 9999 }
+
+      expect(odd.find { |play| play.team_id == 9999 }).to have_attributes(team: nil, side: nil)
+    end
+
     it "is what NHL.plays and NHL.play_by_play return" do
       expect(SportsIngest::NHL.plays(2026020378, client: client)).to eq(all)
       expect(SportsIngest::NHL.play_by_play(2026020378, client: client)).to eq(payload)

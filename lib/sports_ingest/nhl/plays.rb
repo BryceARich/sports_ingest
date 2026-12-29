@@ -7,8 +7,8 @@ module SportsIngest
     # {#payload} is the NHL's answer as it came, for a consumer to save; {.parse} reads it, or a saved
     # copy of it, into {Play}s. The default client keeps entries fresh for {Scoreboard::TTL} seconds.
     #
-    # A play keeps its ID when the NHL corrects it (a changed scorer or clock). A goal that is
-    # overturned leaves the list, and the scores after it no longer count it.
+    # Assumed, not yet seen live: a play keeps its ID when the NHL corrects it (a changed scorer or
+    # clock), and an overturned goal leaves the list, so the scores after it no longer count it.
     #
     # @example Save a game and read it back
     #   payload = SportsIngest::NHL.play_by_play(2026020378)
@@ -88,7 +88,7 @@ module SportsIngest
         def play_from(play, details, teams, score)
           descriptor = play.fetch("periodDescriptor")
           team_id = details["eventOwnerTeamId"]
-          owner = team_id ? teams.fetch(team_id) : {side: nil, team: nil}
+          owner = teams.fetch(team_id, {side: nil, team: nil})
           Play.new(
             id: play.fetch("eventId"), sequence: play.fetch("sortOrder"), period: descriptor.fetch("number"),
             period_type: descriptor.fetch("periodType"), time_in_period: play.fetch("timeInPeriod"),

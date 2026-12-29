@@ -15,7 +15,8 @@ needs a public method, shaped like `NFL.plays` (ADR 0169), and a way to read a s
   team, side, scorer and the score after it.
 - `NHL.play_by_play(game_id)` returns the NHL's payload. That is what a consumer saves, and
   `NHL::Plays.parse` reads it, fresh or saved, into the same plays.
-- A play keeps its `eventId` when corrected, so it is the same play. An overturned goal leaves the list.
+- Assumed, not yet seen live: a corrected play keeps its `eventId`, so it is the same play, and an overturned
+  goal leaves the list.
 - `NHL.goals` and `GoalEvents` stay as they are.
 
 ## Alternatives considered
