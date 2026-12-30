@@ -79,6 +79,19 @@ goal.side            # => :away; home_score, away_score after the goal
 
 Each is an `NHL::Goal`. Shootout attempts aren't goals and are left out (ADR 0020).
 
+### NHL plays
+
+Every play of a game, live or finished, and the payload to save and read back (ADR 0170):
+
+```ruby
+plays = SportsIngest::NHL.plays(2026020378)
+plays.select(&:goal?).map { [it.period, it.clock, it.team, it.scorer_id] }
+payload = SportsIngest::NHL.play_by_play(2026020378)   # save this as JSON
+SportsIngest::NHL::Plays.parse(payload) == plays       # read it back later
+```
+
+It is assumed, not yet seen live, that a corrected play keeps its ID and an overturned goal leaves the list.
+
 ### NHL team stats
 
 One game's team stats, home and away, while it's on or after:
@@ -186,7 +199,7 @@ saved to the processed cache under `nhl/season_stats/<skaters|goalies>/<20252026
 | `/gamecenter/{gameId}/landing` | one game: state, `clock`, `periodDescriptor`, `sog`, `situation`, summary (~10 KB); not used yet, `/score` covers live state (ADR 0019) | — |
 | `/gamecenter/{gameId}/boxscore` | box score | M2-04 |
 | `/gamecenter/{gameId}/right-rail` | `teamGameStats` (once the game starts), linescore, shots by period (~5 KB) | M2-13 |
-| `/gamecenter/{gameId}/play-by-play` | every event, including goals with strength and assists | M2-05 |
+| `/gamecenter/{gameId}/play-by-play` | every event, including goals with strength and assists | M2-05, M9-05 |
 | `/standings/{YYYY-MM-DD}` | standings as of that date; also checks the team table's codes, names, conference and division | M2-06, M2-01 |
 | `/roster/{TEAM}/{season}` | current roster by position | M2-07 |
 | `/player/{playerId}/landing` | bio, career totals, last games | M2-08 |
