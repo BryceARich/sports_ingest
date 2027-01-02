@@ -15,6 +15,11 @@ module SportsIngest
 
       private
 
+      # College play text writes penalties its own way, which isn't read.
+      def flags(_raw, _codes)
+        []
+      end
+
       def source
         :ncaaf
       end

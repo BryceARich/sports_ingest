@@ -24,6 +24,7 @@ SportsIngest::NFL::PollInterval.for(game) # => 10
 ```ruby
 plays = SportsIngest::NFL.plays(game.id)  # every play so far, in game order
 plays.flat_map(&:marks).map { |m| [m.kind, m.team_id, m.player] }
+plays.flat_map(&:flags).map { |f| [f.infraction, f.team_id, f.status, f.yards] }
 ```
 
 A play can gain a mark on a later read, or lose one after a review, so remember (play ID, kind) for what you've handled
@@ -86,6 +87,17 @@ played 2026-12-20. Also checked by hand: `401873129` (CIN at CAR) and `401671802
 
 Assumed for a game in progress: `drives.current.plays[]` holds the drive being played. No safety or
 turnover returned for a touchdown has been seen.
+
+## Penalty flags
+
+Checked 2027-01-02 on 27 finished games from weeks 10 and 11 of 2026 (event IDs
+401873052, 401873053, 401873058, 401873056, 401873060, 401873057, 401873059, 401873055, 401873054,
+401873062, 401873061, 401873063, 401873064, 401873065, 401873066, 401873070, 401873071, 401873073,
+401873072, 401873067, 401873076, 401873068, 401873074, 401873075, 401873069, 401873077, 401873078). A flag reads
+`Penalty on TEAM-Player, Infraction, outcome` (`PENALTY` when enforced); the player is left out for a team
+foul, and one play can have several. The outcome is `N yards` (accepted), `declined`, `offsetting`, `superseded`, or on a
+kickoff foul `placed at <spot>`. Team codes in text differ from ESPN's own for `ARZ`, `BLT`, `CLV`, `HST`,
+`LA` and `WAS`. The `penalty` field on a play holds only one flag and isn't read (ADR 0185).
 
 ## Terms of use
 
