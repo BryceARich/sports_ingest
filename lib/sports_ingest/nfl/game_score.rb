@@ -146,9 +146,10 @@ module SportsIngest
         # Builds a score from one event of ESPN's scoreboard payload.
         #
         # @param event [Hash] ESPN's event object
+        # @param league [Symbol] +:nfl+ or +:ncaaf+
         # @return [GameScore]
         # @raise [SourceChangedError] if a field is missing or the wrong type
-        def parse(event)
+        def parse(event, league: :nfl)
           status = event.fetch("status")
           type = status.fetch("type")
           competition = event.fetch("competitions").fetch(0)
@@ -169,8 +170,8 @@ module SportsIngest
             phase: phase,
             quarter: started ? in_range(status.fetch("period"), 1..) : nil,
             seconds_remaining: started ? Float(status.fetch("clock")).ceil : nil,
-            home_team: parse_side(home, started, in_range(situation["homeTimeouts"], 0..)),
-            away_team: parse_side(away, started, in_range(situation["awayTimeouts"], 0..)),
+            home_team: parse_side(home, started, in_range(situation["homeTimeouts"], 0..), league),
+            away_team: parse_side(away, started, in_range(situation["awayTimeouts"], 0..), league),
             possession: possession,
             down: in_range(situation["down"], 1..4),
             distance: in_range(situation["distance"], 0..),
@@ -181,8 +182,8 @@ module SportsIngest
           )
         rescue ArgumentError, IndexError, TypeError, NoMethodError => e
           id = event["id"] if event.is_a?(Hash)
-          raise SourceChangedError.new("NFL game #{id.inspect} isn't shaped as expected: #{e.message}",
-            source: Client::SOURCE)
+          raise SourceChangedError.new("#{league.upcase} game #{id.inspect} isn't shaped as expected: #{e.message}",
+            source: league)
         end
 
         private
@@ -213,9 +214,12 @@ module SportsIngest
             "it reads as in play (see GameScore#codes)")
         end
 
-        def parse_side(side, started, timeouts)
+        def parse_side(side, started, timeouts, league)
           team = side.fetch("team")
-          {id: team.fetch("id"), tri_code: team.fetch("abbreviation"),
+          # ESPN ranks an unranked team 99.
+          rank = side.dig("curatedRank", "current")
+          {id: team.fetch("id"), tri_code: team.fetch("abbreviation"), name: team["shortDisplayName"],
+           rank: (rank if (1..25).cover?(rank)), league: league,
            score: started ? Integer(side.fetch("score"), 10) : nil, timeouts: timeouts}
         end
 
