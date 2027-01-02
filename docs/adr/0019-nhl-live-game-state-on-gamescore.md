@@ -1,6 +1,6 @@
 # 0019. Live NHL game state on `GameScore`, from the same `/score` request
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-11-23
 - **Issue:** #19
 

@@ -1,6 +1,6 @@
 # 0027. Normalize player names to a lossy match key
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-11-23
 - **Issue:** #27
 

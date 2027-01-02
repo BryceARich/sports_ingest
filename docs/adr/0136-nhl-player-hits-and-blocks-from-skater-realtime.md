@@ -1,6 +1,6 @@
 # 0136. Read player hits, blocks, giveaways and takeaways from skater/realtime
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-12-20
 - **Issue:** #136
 

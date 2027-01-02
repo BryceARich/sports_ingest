@@ -82,7 +82,7 @@ untracked `.env`). Never put them in a committed file. Other settings (`SPORTS_I
 | Caches | `$XDG_CACHE_HOME/sports_ingest` or `~/.cache/sports_ingest`; override with `SPORTS_INGEST_CACHE_DIR` (M1-04) |
 | Data | **Outside the repo** by default; `/data/` and `/exports/` are gitignored (M1-11) |
 | `script/licensed-data-guard`, `.githooks/` | Licensed-data guard and the pre-commit hook that runs it (ADR 0014) |
-| EH / PuckPedia exports | A local folder you drop exports into, never inside the repo |
+| EH exports | A local folder you drop exports into, never inside the repo |
 
 ## Setup gotchas
 

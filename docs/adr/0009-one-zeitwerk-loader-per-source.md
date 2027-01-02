@@ -1,6 +1,6 @@
 # 0009. Give each source its own Zeitwerk loader
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-11-22
 - **Issue:** #6
 

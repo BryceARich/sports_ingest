@@ -1,6 +1,6 @@
 # 0137. Read past ESPN league settings and rosters from the league, falling back to leagueHistory
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-12-20
 - **Issue:** #137
 

@@ -1,6 +1,6 @@
 # 0016. Ship the team table as Ruby data in core, with per-source codes
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-11-22
 - **Issue:** #16
 

@@ -1,6 +1,6 @@
 # 0039. Namespace ESPN reads as `ESPN::Read` and reserve `ESPN::Write` behind an explicit opt-in
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-11-24
 - **Issue:** #39
 

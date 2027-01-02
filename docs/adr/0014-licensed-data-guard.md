@@ -1,6 +1,6 @@
 # 0014. Guard against licensed data with a pre-commit hook and a CI check
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-11-22
 - **Issue:** #14
 

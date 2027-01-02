@@ -1,6 +1,6 @@
 # 0023. Wrap `NHL::Player` in `PlayerDetails` and share one stat model across skaters and goalies
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-11-23
 - **Issue:** #23
 

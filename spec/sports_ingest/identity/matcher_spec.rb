@@ -131,7 +131,7 @@ RSpec.describe SportsIngest::Identity::Matcher do
     let(:overrides) do
       SportsIngest::Identity::Overrides.new([
         {source: "evolving_hockey", source_id: "ELIAS.PETTERSSON2", canonical_id: "8483678"},
-        {source: "puckpedia", source_name: "Sebastian Aho", canonical_id: "8478427"}
+        {source: "example", source_name: "Sebastian Aho", canonical_id: "8478427"}
       ])
     end
     let(:matcher) { described_class.new([pettersson_c, pettersson_d, aho_car, aho_nyi, stutzle], overrides: overrides) }
@@ -146,7 +146,7 @@ RSpec.describe SportsIngest::Identity::Matcher do
     end
 
     it "applies a name override to records without an ID, whatever their position or team" do
-      match = matcher.match(source: :puckpedia, name: "Sebastian Aho", position: "D", team: "NYI")
+      match = matcher.match(source: :example, name: "Sebastian Aho", position: "D", team: "NYI")
 
       expect([match.ref.canonical_id, match.reason]).to eq(["8478427", :override])
     end

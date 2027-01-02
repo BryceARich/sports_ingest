@@ -1,6 +1,6 @@
 # 0007. Pin Ruby with mise, autoload with Zeitwerk, lint with Standard
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-11-22
 - **Issue:** #4
 

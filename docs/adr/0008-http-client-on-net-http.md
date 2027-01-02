@@ -1,6 +1,6 @@
 # 0008. Build the shared HTTP client on Net::HTTP
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-11-22
 - **Issue:** #8
 

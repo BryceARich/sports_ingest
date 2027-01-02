@@ -1,6 +1,6 @@
 # 0032. Read ESPN through one client per game, cookies from configuration on every request
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-11-23
 - **Issue:** #32
 

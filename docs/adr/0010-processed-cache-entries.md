@@ -1,6 +1,6 @@
 # 0010. Store processed collections per model class and check the round trip on write
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-11-22
 - **Issue:** #10
 

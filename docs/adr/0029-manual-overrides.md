@@ -1,6 +1,6 @@
 # 0029. Manual identity overrides in a YAML file, checked before every tier
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-11-24
 - **Issue:** #29
 

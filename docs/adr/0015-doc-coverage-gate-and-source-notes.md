@@ -1,6 +1,6 @@
 # 0015. Gate YARD coverage at 90% in CI and keep a dated note per source
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-11-22
 - **Issue:** #15
 

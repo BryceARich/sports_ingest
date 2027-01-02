@@ -1,6 +1,6 @@
 # 0037. ESPN rosters and teams: ESPN IDs kept until the crosswalk
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-11-23
 - **Issue:** #37
 

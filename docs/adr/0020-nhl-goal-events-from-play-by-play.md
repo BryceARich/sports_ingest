@@ -1,6 +1,6 @@
 # 0020. NHL goal events from the play-by-play, with a diff keyed on `eventId`
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-11-24
 - **Issue:** #20
 

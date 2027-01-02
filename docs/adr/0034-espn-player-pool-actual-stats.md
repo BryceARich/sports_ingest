@@ -1,6 +1,6 @@
 # 0034. ESPN player pool: actual season totals as raw stat lines, with a per-season NotFound
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-11-23
 - **Issue:** #34
 

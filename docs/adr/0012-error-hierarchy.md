@@ -1,6 +1,6 @@
 # 0012. Raise one flat hierarchy of gem errors
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-11-22
 - **Issue:** #12
 

@@ -54,7 +54,7 @@ RSpec.describe SportsIngest::Configuration do
         "SPORTS_INGEST_RAW_CACHE" => "Memory",
         "SPORTS_INGEST_PROCESSED_CACHE" => "off",
         "SPORTS_INGEST_TTL_NHL" => "60",
-        "SPORTS_INGEST_TTL_PUCKPEDIA" => "0",
+        "SPORTS_INGEST_TTL_EXAMPLE" => "0",
         "SPORTS_INGEST_EVICT_AFTER" => "86400",
         "SPORTS_INGEST_EVICT_AFTER_ESPN" => "7200",
         "SPORTS_INGEST_ESPN_S2" => s2,
@@ -70,7 +70,7 @@ RSpec.describe SportsIngest::Configuration do
       expect(config.raw_cache).to eq(:memory)
       expect(config.processed_cache).to eq(:off)
       expect(config.ttl_for(:nhl)).to eq(60)
-      expect(config.ttl_for(:puckpedia)).to eq(0)
+      expect(config.ttl_for(:example)).to eq(0)
       expect(config.ttl_for(:espn)).to eq(900)
       expect(config.ttl_for(:other)).to eq(120)
       expect(config.default_evict_after).to eq(86_400)

@@ -1,6 +1,6 @@
 # 0026. Store canonical IDs as sport-scoped strings in a `PlayerRef` model
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-11-22
 - **Issue:** #26
 

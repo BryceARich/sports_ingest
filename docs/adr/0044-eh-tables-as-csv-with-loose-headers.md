@@ -1,6 +1,6 @@
 # 0044. Import Evolving-Hockey tables from CSV, matching columns by name
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-11-22
 - **Issue:** #44
 

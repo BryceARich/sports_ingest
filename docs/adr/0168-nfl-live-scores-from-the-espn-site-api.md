@@ -1,6 +1,6 @@
 # 0168. Read NFL live scores from ESPN's site API as their own source
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-12-23
 - **Issue:** #168
 

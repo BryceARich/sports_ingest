@@ -80,7 +80,7 @@ RSpec.describe SportsIngest::Identity::PlayerRef do
     it "looks up by Symbol or String and returns nil when missing" do
       expect(hockey.source_id(:espn)).to eq("3895074")
       expect(hockey.source_id("espn")).to eq("3895074")
-      expect(hockey.source_id(:puckpedia)).to be_nil
+      expect(hockey.source_id(:example)).to be_nil
     end
   end
 

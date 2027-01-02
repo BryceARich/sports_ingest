@@ -1,6 +1,6 @@
 # 0072. Keep changelog entries in fragments, name ADRs after their issue, and index ADRs at release
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-11-22
 - **Issue:** #72
 

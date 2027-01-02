@@ -3,8 +3,8 @@
 A Ruby gem for **reading** sports data and turning it into clean, cached Ruby models that other
 projects (fantasy tools, dashboards, a future API) consume.
 
-> **Status:** early development (M1 Foundation). The gem skeleton exists; no source adapters yet.
-> See [`docs/RESUME.md`](docs/RESUME.md) for current status and the next issues.
+> **Status:** in development. The NHL, NFL live game, ESPN Fantasy and nflverse readers work; the
+> Evolving-Hockey imports are partly built. See [`docs/RESUME.md`](docs/RESUME.md) for current status and the next issues.
 
 ## Goals
 
@@ -17,20 +17,18 @@ projects (fantasy tools, dashboards, a future API) consume.
   processed cache of normalized models, both JSON on disk. No database.
 - **Load only what you use.** `require "sports_ingest/nhl"` loads core plus NHL, nothing else.
 - **Runs on a Raspberry Pi.** Core has no native-extension dependencies.
-- **Respect licensed data.** Evolving-Hockey and PuckPedia exports are read from files you export
-  yourself and never enter git.
+- **Respect licensed data.** Evolving-Hockey exports are read from files you export yourself and
+  never enter git. (PuckPedia is not a source: [ADR 0052](docs/adr/0052-automated-access-to-licensed-sources.md).)
 
 ## Sources
 
-| Source | Module | Notes |
-|---|---|---|
 | Source | Module | Notes |
 |---|---|---|
 | [NHL](docs/sources/nhl.md) (`api-web.nhle.com`, `api.nhle.com/stats/rest`) | `sports_ingest/nhl` | public, no auth |
 | [NFL live games](docs/sources/nfl.md) (`site.api.espn.com`) | `sports_ingest/nfl` | public, no auth, no cookies |
 | [ESPN Fantasy](docs/sources/espn.md) | `sports_ingest/espn` | read-only; private leagues need `espn_s2` + `SWID` cookies |
 | [nflverse releases](docs/sources/nflverse.md) | `sports_ingest/nflverse` | GitHub release files |
-| [Evolving-Hockey + PuckPedia](docs/sources/advanced_hockey.md) | `sports_ingest/advanced_hockey` | licensed, manually exported files only |
+| [Evolving-Hockey](docs/sources/advanced_hockey.md) | `sports_ingest/advanced_hockey` | licensed, manually exported files only |
 
 They arrive in milestones M2 to M6. So far: the NHL adapter, NFL live scores and plays, the Evolving-Hockey skater GAR import,
 the ESPN Fantasy client and nflverse release downloads. Each source's usage examples are in its
@@ -83,5 +81,5 @@ per-source endpoints, limits and terms in [`docs/sources/`](docs/sources/README.
 ## License
 
 The code is available under the [MIT License](LICENSE.txt). The license covers this code only:
-data you read with it stays under each source's own terms, and Evolving-Hockey and PuckPedia
-exports are licensed to you personally and never belong in this repo.
+data you read with it stays under each source's own terms. Evolving-Hockey exports are licensed to
+you personally, and neither they nor any PuckPedia data belong in this repo.

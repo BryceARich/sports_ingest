@@ -1,6 +1,6 @@
 # 0123. Read in-game team stats from the NHL's right rail
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-12-04
 - **Issue:** #123
 

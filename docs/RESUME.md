@@ -3,26 +3,28 @@
 Start here after time away. Update this file at the end of every milestone. Setup, commands and
 the file map are in [`SETUP.md`](SETUP.md).
 
-_Last updated: 2026-11-23 (during M2)._
+_Last updated: 2027-01-02._
 
 ## Current status
 
 | Milestone | State |
 |---|---|
 | M0 Documentation & conventions | **done** |
-| M1 Foundation | **done**: skeleton, CI, loading, config, HTTP client, caches, errors, fixtures, licensed-data guard |
-| M2 NHL adapter | **in progress** (12 of 13 merged); in-game team stats (M2-13, #123) is awaiting review |
-| M3 Player identity | started (5 of 6 merged): canonical IDs, name match keys, matcher, overrides, unmatched report; the crosswalk (M3-06, #31) is awaiting review |
-| M4 ESPN Fantasy | started: client and cookies, player pool actual stats; the ESPN → canonical ID mapping (M4-07, #38) is awaiting review |
-| M5 nflverse | started (downloader and players/rosters) |
-| M6 Advanced hockey | started (3: skater, goalie and projection GAR imports) |
+| M1 Foundation | built; follow-ups from the 2026-12-22 audit are open (#157, #158, #161, #162) |
+| M2 NHL adapter | built through M2-16; open: games per season (#141), cache and stale-data fixes (#159, #160), penalty detail (#184, #186) |
+| M3 Player identity | **done** |
+| M4 ESPN Fantasy | **done** (read only); the draft order request (#171) is open |
+| M5 nflverse | built; three fixes are open (#154, #155, #156) |
+| M6 Advanced hockey | skater, goalie and projection GAR imports done; PuckPedia is ruled out (ADR 0052), so #47 to #51 need rescoping |
 | M7, M8 Later | not started |
+| M9 NFL live games | in progress: #166, #181, #185, #187, #188 are open |
 
 ## Next issues to take
 
-`script/claude/ready-issues` lists every issue whose blockers have merged, in build order. At
-the time of writing: **M2-05** play-by-play (#20), **M2-10** polling helper (#25), **M2-11**
-shared field checks on `Model` (#98).
+`script/claude/ready-issues` lists every issue whose blockers have merged, in build order. At the
+time of writing most open bugs and requests have a pull request waiting for review, and **M1-18**
+(#161, shared helpers) is the next one ready; take it after those merge, since it touches the same
+files.
 
 All issues and their order are on GitHub: <https://github.com/BryceARich/sports_ingest/issues>.
 The `[Mx-yy]` prefix in each title is the build order.

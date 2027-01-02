@@ -1,12 +1,12 @@
-# Evolving-Hockey and PuckPedia
+# Evolving-Hockey
 
 - **Module:** `sports_ingest/advanced_hockey` (M6)
 - **Last verified:** 2026-11-23, skater GAR (both groupings, 2026-27 regular season). Goalie GAR
   (its header row, from the maintainer's export; no data checked against a live export here).
-  Projections and PuckPedia: not yet; their importers update this line.
+  Projections: not yet; their importer updates this line.
 - **Default raw-cache TTL:** none; these are local files, not HTTP.
 
-**Licensed data.** Both subscriptions are licensed to the maintainer personally. Exports, and
+**Licensed data.** The subscription is licensed to the maintainer personally. Exports, and
 anything derived from them, **never enter git** (ADR 0005, ADR 0014). Fixtures use the real column
 layouts with invented values, under `spec/fixtures/advanced_hockey/`.
 
@@ -52,7 +52,6 @@ None. Input is files the user exports by hand and drops into a local folder outs
 | EH skater GAR table | `SkaterGarImport` | M6-01 |
 | EH goalie GAR table | `GoalieGarImport` | M6-02 |
 | EH GAR projections | `ProjectionGarImport` | M6-03 |
-| PuckPedia cap hits (CSV) | contract import | M6-04 |
 
 Each importer adds its export's columns, file naming and an example row (invented values) here.
 
@@ -88,7 +87,7 @@ Grouped by team and season, the same player has a row for `N.J` and one for `WPG
 
 ## Auth
 
-Each site's own login, used only by the person exporting. The gem never signs in.
+The site's own login, used only by the person exporting. The gem never signs in.
 
 ## Rate limits
 
@@ -118,6 +117,8 @@ Not applicable.
 
 ## Terms of use
 
-Both are paid, personal subscriptions. Don't scrape or auto-download from either site
-(M6-09 decides whether that ever changes), don't commit or share exports, and don't publish data
-derived from them.
+A paid, personal subscription. Don't scrape or auto-download from the site, don't commit or share
+exports, and don't publish data derived from them.
+
+PuckPedia is not an eligible source: see
+[ADR 0052](../adr/0052-automated-access-to-licensed-sources.md).

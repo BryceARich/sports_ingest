@@ -1,6 +1,6 @@
 # 0081. Evict raw cache entries at 10 × TTL, on read and in an hourly sweep
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-11-22
 - **Issue:** #81
 

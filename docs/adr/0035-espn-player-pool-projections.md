@@ -1,6 +1,6 @@
 # 0035. ESPN projected season totals: the same player pool, with the projection row
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-12-19
 - **Issue:** #35
 
