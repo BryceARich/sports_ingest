@@ -16,7 +16,7 @@ Sources, in build order:
 | NFL live games (`site.api.espn.com`) | `sports_ingest/nfl` | public, no auth, no cookies |
 | ESPN Fantasy (`lm-api-reads.fantasy.espn.com`) | `sports_ingest/espn` | read-only; private leagues need `espn_s2` + `SWID` cookies |
 | nflverse releases | `sports_ingest/nflverse` | GitHub release files |
-| Evolving-Hockey + PuckPedia | `sports_ingest/advanced_hockey` | **licensed**, manually exported files only |
+| Evolving-Hockey | `sports_ingest/advanced_hockey` | **licensed**, manually exported files only |
 
 Data flows **sources → adapters → models → caches → consumers**. See
 [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) for the diagram, module map, and how to add a source.
@@ -96,8 +96,9 @@ Evolving-Hockey and PuckPedia data is licensed to the user personally. **It neve
 - Never commit real EH or PuckPedia exports, or anything derived from them (cached JSON, snapshots).
 - Data and cache directories default to locations **outside the repo** (or gitignored paths).
 - Test fixtures for these sources use the **real column layouts with invented values**.
-- Don't add code that scrapes or auto-downloads from EH or PuckPedia. Input is manually exported
-  files, until an ADR (M6-09) says otherwise.
+- Don't add code that scrapes or auto-downloads from either. Input is manually exported EH files.
+- PuckPedia is not an eligible source: no import, parser, fixture or column layout
+  ([ADR 0052](docs/adr/0052-automated-access-to-licensed-sources.md)).
 - If you see a file that looks like a real export staged for commit, stop and say so.
   `script/licensed-data-guard` enforces this as a pre-commit hook (`bin/setup` turns it on) and in
   CI (ADR 0014), but it's a heuristic: don't rely on it.
