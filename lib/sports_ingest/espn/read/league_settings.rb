@@ -106,7 +106,7 @@ module SportsIngest
           changed!("draftSettings should be an object, got #{draft.class}") unless draft.is_a?(Hash)
 
           order, type, millis = draft.values_at("pickOrder", "orderType", "date")
-          changed!("pickOrder should be an array of team IDs") unless order.nil? || (order.is_a?(Array) && order.all?(Integer))
+          changed!("pickOrder should be an array of team IDs") if order && !(order.is_a?(Array) && order.all?(Integer))
           changed!("orderType should be a string, got #{type.class}") unless type.nil? || type.is_a?(String)
           changed!("a draft date should be an integer, got #{millis.class}") unless millis.nil? || millis.is_a?(Integer)
 
