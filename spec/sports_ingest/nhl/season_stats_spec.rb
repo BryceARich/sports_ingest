@@ -130,6 +130,20 @@ RSpec.describe SportsIngest::NHL::SeasonStats do
     expect(stats.skaters(last: 1)).to eq([])
   end
 
+  it "saves skaters read with and without realtime stats under separate keys, in either order" do
+    stub_page(20_262_027, 0, [skater(1)], 1)
+    stub_realtime(20_262_027, [realtime_row(1)])
+
+    [[true, false], [false, true]].each do |order|
+      order.each { stats.skaters(seasons: [2026], realtime: it) }
+      hits = ["regular", "regular-realtime"].map do |key|
+        processed.read("nhl/season_stats/skaters/20262027/#{key}", model: SportsIngest::NHL::SeasonTotal).models.first.stats.hits
+      end
+
+      expect(hits).to eq([nil, 10])
+    end
+  end
+
   it "leaves hits and blocks nil, without reading skater/realtime, unless asked" do
     stub_page(20_262_027, 0, [skater(1)], 1)
     expect(stats.skaters(seasons: [2026]).first.stats).to have_attributes(hits: nil, blocked_shots: nil)

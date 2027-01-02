@@ -15,7 +15,8 @@ module SportsIngest
     #   skaters is ~100 requests the first time instead of ~50; the raw cache serves repeats.
     # - **Cache:** each season is saved to the processed cache under
     #   +nhl/season_stats/<skaters|goalies>/<season ID>/<regular|playoffs>+ (read with
-    #   +model: NHL::SeasonTotal+).
+    #   +model: NHL::SeasonTotal+). Skaters read with +realtime: true+ are saved under the same key
+    #   with +-realtime+ on the end, so neither read replaces the other (ADR 0136).
     #
     # @example
     #   stats = SportsIngest::NHL::SeasonStats.new
@@ -126,7 +127,8 @@ module SportsIngest
         extra = realtime ? realtime_index(year, code) : {}
         rows = summary.map { row(it, kind, game_type, extra) }
         rows.sort_by! { it.player_id.to_i }
-        @processed&.write("nhl/season_stats/#{kind}/#{Season.id(year)}/#{game_type}", rows,
+        variant = "-realtime" if realtime
+        @processed&.write("nhl/season_stats/#{kind}/#{Season.id(year)}/#{game_type}#{variant}", rows,
           source: Client::SOURCE, fetched_at: fetched_at, model: SeasonTotal)
         rows
       end

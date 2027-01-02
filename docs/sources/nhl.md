@@ -183,6 +183,8 @@ row.stats.avg_toi_seconds               # the same StatLine player details use
 The current season turns over on October 1, so `last: 3` in the summer still counts the season
 that just ended. Each season is one table of 100-row pages (~10 for skaters, 1 or 2 for goalies),
 saved to the processed cache under `nhl/season_stats/<skaters|goalies>/<20252026>/<regular|playoffs>`.
+Skaters read with `realtime: true` are saved under `<regular|playoffs>-realtime`, so the read without
+hits and blocks never replaces the one with them.
 
 ## Endpoints used
 
