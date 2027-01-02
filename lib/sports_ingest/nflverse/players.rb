@@ -6,7 +6,8 @@ module SportsIngest
     #
     # The file is downloaded through {ReleaseDownloader}, so it's reused until upstream changes
     # (ADR 0040). Rows with a blank +gsis_id+ are skipped: a player without one has no canonical
-    # ID to key on. A +gsis_id+ that isn't in nflverse's format is a changed source.
+    # ID to key on, and so are rows with a legacy ID (ADR 0154). Any other +gsis_id+ that isn't in
+    # nflverse's format is a changed source.
     #
     # Results are also written to the processed cache under +nflverse/players+ (read with
     # +model: Nflverse::Player+).
@@ -54,7 +55,7 @@ module SportsIngest
 
       def parse_row(row)
         gsis_id = CsvReader.text(row["gsis_id"])
-        return nil if gsis_id.nil?
+        return nil if gsis_id.nil? || CsvReader.legacy_gsis_id?(gsis_id)
 
         Player.new(
           ref: Identity::PlayerRef.new(sport: :football, canonical_id: gsis_id),

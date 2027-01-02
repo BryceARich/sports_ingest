@@ -13,6 +13,17 @@ module SportsIngest
     module CsvReader
       module_function
 
+      # nflverse's older player IDs, such as +ABB498348+, on about 6,000 mostly retired players.
+      LEGACY_GSIS_ID = /\A[A-Z]{3}\d{6}\z/
+
+      # Whether a +gsis_id+ is one the players readers skip: not a canonical ID (ADR 0154).
+      #
+      # @param gsis_id [String]
+      # @return [Boolean]
+      def legacy_gsis_id?(gsis_id)
+        LEGACY_GSIS_ID.match?(gsis_id)
+      end
+
       # @param release [ReleaseFile] the downloaded file
       # @param required [Array<String>] column names the file must have
       # @return [Array<Hash{String => String, nil}>] one hash per data row, keyed by header

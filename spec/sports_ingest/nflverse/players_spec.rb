@@ -32,6 +32,31 @@ RSpec.describe SportsIngest::Nflverse::Players do
   end
 
   describe "#fetch" do
+    it "skips a row with a legacy ID, and the ID map skips it too" do
+      with_legacy = CSV.generate do |csv|
+        csv << [*header, "espn_id", "pfr_id"]
+        csv << ["ABC123456", "Old Timer", "Old", "Timer", "QB", "", "", "GB", "RET", "2001", "555", ""]
+        csv << ["00-0000001", "Example Runner", "Example", "Runner", "RB", "", "", "GB", "ACT", "2016", "1001", ""]
+      end
+      map = SportsIngest::Nflverse::IdMap.new(downloader: NflverseFakeDownloader.new(dir, "players.csv" => with_legacy), processed: nil)
+
+      expect(loader(with_legacy).fetch.map(&:id)).to eq(["00-0000001"])
+      expect(map.gsis_id(source: :espn, id: 555)).to be_nil
+      expect(map.gsis_id(source: :espn, id: 1001)).to eq("00-0000001")
+
+      require "sports_ingest/espn"
+      espn = SportsIngest::ESPN::PlayerMap.new(game: :football, id_map: map)
+      player = Struct.new(:player_id, :full_name).new(555, "Old Timer")
+      expect(espn.match(player)).not_to be_matched
+    end
+
+    it "makes the ID map raise on a gsis_id of any other shape" do
+      csv = "gsis_id,display_name,position,espn_id,pfr_id\nX1,Someone,QB,5,\n"
+      map = SportsIngest::Nflverse::IdMap.new(downloader: NflverseFakeDownloader.new(dir, "players.csv" => csv), processed: nil)
+
+      expect { map.players }.to raise_error(SportsIngest::SourceChangedError, /unknown format/)
+    end
+
     it "returns a Player for each row with a gsis_id, in file order" do
       expect(players.fetch.map(&:id)).to eq(%w[00-0000001 00-0000002])
     end
