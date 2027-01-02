@@ -88,6 +88,7 @@ plays = SportsIngest::NHL.plays(2026020378)
 plays.select(&:goal?).map { [it.period, it.clock, it.team, it.scorer_id] }
 payload = SportsIngest::NHL.play_by_play(2026020378)   # save this as JSON
 SportsIngest::NHL::Plays.parse(payload) == plays       # read it back later
+plays.select { it.type == "penalty" }.map { [it.infraction, it.severity, it.penalty_minutes] }
 ```
 
 It is assumed, not yet seen live, that a corrected play keeps its ID and an overturned goal leaves the list.
@@ -362,6 +363,25 @@ seconds at most while live.
   See ADR 0136.
 - **Shapes change between seasons** without notice. Re-record fixtures at the start of each
   season and update the date above.
+
+## Penalty plays
+
+Verified 2027-01-02 on the first 120 games of 2025-26 (973 `penalty` plays). `details` has `descKey`,
+`typeCode` and `duration` on all of them; `committedByPlayerId` is missing only on bench penalties
+(`BEN`), which carry `servedByPlayerId`. A `delayed-penalty` play names only the team.
+
+- **Severities (`typeCode`, minutes):** `MIN` 2 or 4, `MAJ` 5, `BEN` 2, `MIS` 10, `GAM` 10, `PS` 0.
+- **Infractions (`descKey`):** `tripping`, `hooking`, `roughing`, `interference`, `holding`, `slashing`,
+  `high-sticking`, `high-sticking-double-minor`, `fighting`, `cross-checking`, `holding-the-stick`,
+  `boarding`, `elbowing`, `illegal-check-to-head`, `embellishment`, `closing-hand-on-puck`,
+  `delaying-game`, `delaying-game-puck-over-glass`, `delaying-game-face-off-violation`,
+  `delaying-game-unsuccessful-challenge`, `delaying-game-bench`, `too-many-men-on-the-ice`,
+  `interference-goalkeeper`, `goalie-leave-crease`, `misconduct`, `game-misconduct`,
+  `unsportsmanlike-conduct`, `abusive-language`, `abuse-of-officials`, `instigator`,
+  `instigator-misconduct`, `roughing-removing-opponents-helmet`, `playing-without-a-helmet`, `bench`,
+  and on a penalty shot a `ps-` key such as `ps-tripping-on-breakaway`.
+
+The list isn't closed; a key not on it passes through.
 
 ## Terms of use
 
