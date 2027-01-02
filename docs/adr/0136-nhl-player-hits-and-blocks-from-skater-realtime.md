@@ -20,6 +20,7 @@ We will read `skater/realtime` in `NHL::SeasonStats#skaters(realtime: true)` and
 `giveaways` and `takeaways` into the `StatLine` of each `skater/summary` row, matched by player ID.
 
 - The fields are season-scoped: each row is one season and game type, checked against a recording.
+- The processed cache keeps the two reads apart: `<game type>` without these fields, `<game type>-realtime` with them (#159).
 - `realtime` is off by default: the second table doubles the requests, so existing callers stay at one table and those fields are `nil` until asked for.
 - A player missing from the realtime table keeps `nil`; a zero is a real zero.
 - A realtime row that isn't an object raises `SourceChangedError`.
