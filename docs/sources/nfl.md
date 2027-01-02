@@ -90,9 +90,12 @@ turnover returned for a touchdown has been seen.
 
 ## Penalty flags
 
-Checked 2027-01-02 on 27 finished games from weeks 10 and 11 of 2026. A flag reads
+Checked 2027-01-02 on 27 finished games from weeks 10 and 11 of 2026 (event IDs
+401873052, 401873053, 401873058, 401873056, 401873060, 401873057, 401873059, 401873055, 401873054,
+401873062, 401873061, 401873063, 401873064, 401873065, 401873066, 401873070, 401873071, 401873073,
+401873072, 401873067, 401873076, 401873068, 401873074, 401873075, 401873069, 401873077, 401873078). A flag reads
 `Penalty on TEAM-Player, Infraction, outcome` (`PENALTY` when enforced); the player is left out for a team
-foul, and one play can have several. The outcome is `N yards` (accepted), `declined`, `offsetting`, or on a
+foul, and one play can have several. The outcome is `N yards` (accepted), `declined`, `offsetting`, `superseded`, or on a
 kickoff foul `placed at <spot>`. Team codes in text differ from ESPN's own for `ARZ`, `BLT`, `CLV`, `HST`,
 `LA` and `WAS`. The `penalty` field on a play holds only one flag and isn't read (ADR 0185).
 

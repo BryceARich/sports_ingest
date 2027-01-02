@@ -26,7 +26,7 @@ module SportsIngest
     # Reopened so constants and methods resolve inside the class.
     class Flag
       # What can happen to a flag.
-      STATUSES = %i[accepted declined offsetting].freeze
+      STATUSES = %i[accepted declined offsetting superseded].freeze
 
       # @param text [String] the words the flag was read from
       # @param status [Symbol, String, nil] one of {STATUSES}

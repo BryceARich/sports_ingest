@@ -26,5 +26,5 @@ every flag and whose it was. The text has each one: `PENALTY on NYJ-K.Enagbare, 
 
 ## Consequences
 
-- College play text is written differently, so a college play has no flags.
+- College play text is written differently and is not read, so a college play has no flags.
 - A change in ESPN's wording shows up as unread flags, not as an error.

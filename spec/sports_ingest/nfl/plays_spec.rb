@@ -90,11 +90,32 @@ RSpec.describe SportsIngest::NFL::Plays do
     end
 
     it "keeps a flag it can't read, with its words, and one for a code that is neither team's" do
-      unread = flags("Run.Penalty on DAL-T.Smith, Something New, superseded.").first
+      unread = flags("Run.Penalty on DAL-T.Smith, Something New, picked up.").first
 
       expect(unread).to have_attributes(recognized?: false, infraction: nil, team_id: nil,
-        text: "Penalty on DAL-T.Smith, Something New, superseded.")
+        text: "Penalty on DAL-T.Smith, Something New, picked up.")
       expect(called("Penalty on XYZ, Brand New Foul, 5 yards.")).to eq([["brand-new-foul", nil, nil, :accepted, 5]])
+    end
+
+    it "reads a superseded flag" do
+      expect(called("Run.Penalty on DAL-T.Smith, Offensive Holding, superseded."))
+        .to eq([["offensive-holding", "6", "T.Smith", :superseded, nil]])
+    end
+
+    it "maps the codes text writes differently from the team's own" do
+      {"BLT" => "BAL", "LA" => "LAR", "WAS" => "WSH"}.each do |written, own|
+        body = summary([play(1, text: "Penalty on #{written}, False Start, 5 yards.")])
+        body["header"]["competitions"][0]["competitors"][0]["team"]["abbreviation"] = own
+
+        expect(read(body).first.flags.map(&:team_id)).to eq(["6"])
+      end
+    end
+
+    it "gives an unknown code no team when a side has no abbreviation" do
+      body = summary([play(1, text: "Penalty on XYZ, False Start, 5 yards.")])
+      body["header"]["competitions"][0]["competitors"][0]["team"].delete("abbreviation")
+
+      expect(read(body).first.flags.map(&:team_id)).to eq([nil])
     end
 
     it "has no flags on a play without one" do

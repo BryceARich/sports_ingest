@@ -37,7 +37,8 @@ module SportsIngest
     # @!attribute [r] marks
     #   @return [Array<Mark>] what the play did, turnover first; empty for most plays
     # @!attribute [r] flags
-    #   @return [Array<Flag>] the penalty flags that stood or were announced on the play; empty for most
+    #   @return [Array<Flag>] the penalty flags that stood or were announced on the play; empty for most, and
+    #     for every college play, whose text isn't read
     Play = Model.define(:id, :sequence, :quarter, :seconds_remaining, :type_id, :type, :text,
       :team_id, :down, :distance, :yards_to_endzone, :home_score, :away_score, :marks, :flags,
       schema_version: 2)

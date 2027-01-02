@@ -52,6 +52,8 @@ score, which may name the wrong side in overtime), and whether a finished game's
 `spec/fixtures/nfl/college_scoreboard.json` and `college_plays.json` are trimmed from captures of 2027-01-01.
 Summaries read: 401856658, 401858432, 401858433, 401862694, 401866682, 401868108, 401868343 and 401874298.
 
+**Penalty flags are not read:** college text writes them differently, so `flags` is empty on every college play.
+
 ## Terms of use
 
 As for the [NFL](nfl.md#terms-of-use): ESPN's site API is undocumented and unsupported. Read lightly and don't

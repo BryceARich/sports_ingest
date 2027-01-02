@@ -156,7 +156,8 @@ module SportsIngest
       # Every flag in the final ruling's words. ESPN's own +penalty+ field names only one, and no team.
       def flags(raw, codes)
         ruling, = ruling_of(raw["text"].to_s)
-        ids = codes.invert
+        # A side with no abbreviation must not catch every unknown code.
+        ids = codes.compact.invert
         ruling.split(FLAG_START).drop(1).map { |words| flag(words.strip, ids) }
       end
 
@@ -168,7 +169,7 @@ module SportsIngest
         code = match[:code].upcase
         yards = match[:yards]
         Flag.new(text: text, infraction: match[:name].downcase.gsub(/[^a-z0-9]+/, "-").delete_suffix("-"), name: match[:name],
-          team_id: ids[code] || ids[TEXT_CODES[code]], player: match[:player],
+          team_id: ids[TEXT_CODES.fetch(code, code)] || ids[code], player: match[:player],
           status: match[:outcome] ? match[:outcome].downcase.to_sym : :accepted, yards: yards && Integer(yards, 10))
       end
 
@@ -178,7 +179,7 @@ module SportsIngest
 
       # A flag after {FLAG_START}: the team, its player if one is named, the infraction and what came of it.
       # A kickoff foul says where the ball goes (+"placed at"+) in place of yards.
-      FLAG = /\A(?<code>[A-Z]{2,4})(?:-(?<player>[^,]+?))?, (?<name>[^,]+?), (?:(?<outcome>declined|offsetting)|(?<placed>placed at)|(?<yards>\d+) yards?)\b/i
+      FLAG = /\A(?<code>[A-Z]{2,4})(?:-(?<player>[^,]+?))?, (?<name>[^,]+?), (?:(?<outcome>declined|offsetting|superseded)|(?<placed>placed at)|(?<yards>\d+) yards?)\b/i
       private_constant :FLAG
 
       # What ESPN writes between an overturned ruling and the one that stands.
