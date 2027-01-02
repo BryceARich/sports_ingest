@@ -27,7 +27,9 @@ runtime dependency:
 - **Gzip** by sending `Accept-Encoding: gzip` and inflating with Zlib ourselves, since setting that
   header turns off Net::HTTP's own decoding and doing it explicitly is testable.
 - **Redirects** are followed (up to 5; nflverse's GitHub release downloads redirect to a CDN).
-  Caller headers such as ESPN cookies are dropped when a redirect leaves the original host.
+  Caller headers such as ESPN cookies are dropped when a redirect leaves the original origin
+  (scheme, host and port). An https request is never redirected to http, and an invalid `Location`
+  raises `HTTPError`.
 - **Errors** map per ADR 0012: 401/403 to `AuthError`, 404 to `NotFound`, other failures to
   `HTTPError` (the library error kept as `cause`), an undecodable gzip body to `ParseError`.
 - **Timeouts, retry count, backoff and limiter** are constructor arguments, so each adapter picks
