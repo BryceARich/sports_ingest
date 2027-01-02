@@ -17,9 +17,11 @@ back unmatched. A `gsis_id` of any third shape is still a changed source.
 
 ## Alternatives
 
-- **Accept the format as canonical:** keeps those players, but changes ADR 0026 for rows that are nearly all
+- **Accept the format as canonical:** keeps those players, but changes ADR 0026 for rows that are mostly
   long retired. It can still be done later without undoing this.
 
 ## Consequences
 
-The few legacy rows with a recent season aren't in the players table or the ID map.
+Current players can be missing. Legacy IDs aren't only old ones: two 2026 rookies had one on 2027-01-02
+(`BOR382354` and `HEN032810`), so they are in neither the players table nor the ID map, and their ESPN records
+come back unmatched until nflverse gives them a canonical ID.

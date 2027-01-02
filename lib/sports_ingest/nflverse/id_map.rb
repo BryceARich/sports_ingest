@@ -100,6 +100,9 @@ module SportsIngest
         table.filter_map do |row|
           gsis_id = cell(row["gsis_id"])
           next unless gsis_id && !CsvReader.legacy_gsis_id?(gsis_id)
+          unless Identity::PlayerRef::ID_FORMATS[:football].match?(gsis_id)
+            raise SourceChangedError.new("#{FILE} has a gsis_id in an unknown format: #{gsis_id.inspect}", source: SOURCE)
+          end
 
           ids = ID_COLUMNS.filter_map { |source, column| (id = cell(row[column])) && [source, id] }.to_h
           PlayerId.new(gsis_id: gsis_id, name: cell(row["display_name"]), position: cell(row["position"]), ids: ids)
