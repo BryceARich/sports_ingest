@@ -47,13 +47,49 @@ module SportsIngest
 
       private
 
+      # What college football reads differently (NCAAF::Plays).
+      def source
+        :nfl
+      end
+
+      def interception_types
+        INTERCEPTION_TYPES
+      end
+
+      def kick_play?(type, ruling)
+        KICK_TYPES.include?(type) || ruling.match?(/\b(?:punts|kicks)\b/)
+      end
+
+      def loose_ball?(ruling)
+        ruling.match?(/FUMBLES|MUFF/) && ruling.match?(/recovered by/i)
+      end
+
+      def interceptor(ruling)
+        ruling[/INTERCEPTED by (#{NAME})/o, 1]
+      end
+
+      def recoverer(ruling)
+        ruling.scan(/recovered by [A-Z]{2,3}-(#{NAME})/io).flatten.last
+      end
+
+      # The words that stand for the play, and whether a review changed the call.
+      def ruling_of(text)
+        return [text, false] unless text.include?(REVERSAL)
+
+        [text.split(REVERSAL, -1).last.delete_prefix("."), true]
+      end
+
+      def intercepted?(ruling)
+        ruling.include?("INTERCEPTED")
+      end
+
       def parse(summary, game_id)
         sides = summary.fetch("header").fetch("competitions").fetch(0).fetch("competitors")
           .to_h { |side| [side.fetch("homeAway"), side.fetch("id").to_s] }
         teams = {home: sides.fetch("home"), away: sides.fetch("away")}
         codes = summary["header"]["competitions"][0]["competitors"]
           .to_h { |side| [side["id"].to_s, side.dig("team", "abbreviation")] }
-        scorers = (summary["scoringPlays"] || []).to_h { |play| [play["id"], play["text"]] }
+        scorers = (summary["scoringPlays"] || []).to_h { |play| [play["id"], play] }
         score = {home: 0, away: 0}
 
         raw_plays(summary).map do |raw|
@@ -63,8 +99,8 @@ module SportsIngest
           play
         end
       rescue IndexError, TypeError, NoMethodError, ArgumentError => e
-        raise SourceChangedError.new("NFL game #{game_id}'s plays aren't shaped as expected: #{e.message}",
-          source: Client::SOURCE)
+        raise SourceChangedError.new("#{source.upcase} game #{game_id}'s plays aren't shaped as expected: #{e.message}",
+          source: source)
       end
 
       # Finished drives plus the one in progress, each play once, in ESPN's order.
@@ -109,11 +145,10 @@ module SportsIngest
         match && match[1].to_i * 60 + match[2].to_i
       end
 
-      def marks(raw, before, after, teams, codes, scoring_text)
+      def marks(raw, before, after, teams, codes, scoring)
         text = raw["text"].to_s
-        reversed = text.include?(REVERSAL)
-        ruling = reversed ? text.split(REVERSAL, -1).last.delete_prefix(".") : text
-        scores = score_marks(raw, before, after, teams, ruling, scoring_text)
+        ruling, reversed = ruling_of(text)
+        scores = score_marks(raw, before, after, teams, ruling, scoring)
         turnover = turnover_mark(raw, teams, codes, ruling, reversed, scores)
         [turnover, *scores].compact
       end
@@ -122,8 +157,11 @@ module SportsIngest
       REVERSAL = "the play was REVERSED"
       private_constant :REVERSAL
 
-      def score_marks(raw, before, after, teams, ruling, scoring_text)
+      # +scoring+ is this play's entry in the summary's +scoringPlays+, or nil.
+      def score_marks(raw, before, after, teams, ruling, scoring)
         return [] unless raw["scoringPlay"]
+
+        scoring_text = scoring && scoring["text"]
 
         side = %i[home away].max_by { |s| after[s] - before[s] }
         points = after[side] - before[side]
@@ -156,14 +194,14 @@ module SportsIngest
         to = raw.dig("end", "team", "id")&.to_s
         scorer = scores.find { |mark| mark.kind == :touchdown }&.team_id
 
-        if reversed ? ruling.include?("INTERCEPTED") : INTERCEPTION_TYPES.include?(type)
+        if reversed ? intercepted?(ruling) : interception_types.include?(type)
           team = defense(raw) || to
           kind = :interception
-          player = ruling[/INTERCEPTED by (#{NAME})/o, 1]
+          player = interceptor(ruling)
         else
           team = fumble_winner(type, ruling, reversed, from, to, scorer, codes[from])
           kind = :fumble_recovery
-          player = ruling.scan(/recovered by [A-Z]{2,3}-(#{NAME})/io).flatten.last
+          player = recoverer(ruling)
         end
         return unless team && teams.value?(team)
 
@@ -172,12 +210,12 @@ module SportsIngest
 
       # The team that took a fumble or muff from the side that had it, or +nil+.
       def fumble_winner(type, ruling, reversed, from, to, scorer, offense)
-        loose = ruling.match?(/FUMBLES|MUFF/) && ruling.match?(/recovered by/i)
+        loose = loose_ball?(ruling)
         return if reversed && !loose
 
         # A kick is lost only if the kicking team gets it back, which leaves possession where it
         # started.
-        if KICK_TYPES.include?(type) || ruling.match?(/\b(?:punts|kicks)\b/)
+        if kick_play?(type, ruling)
           return (loose && !from.nil? && (from == to || from == scorer)) ? from : nil
         end
         return unless reversed ? loose : FUMBLE_LOST_TYPES.include?(type)

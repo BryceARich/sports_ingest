@@ -41,3 +41,5 @@ no `CSV` got defined.
 - Each source's folder must exist (Zeitwerk refuses missing root directories), so empty source
   folders carry a `.keep` file until they get code.
 - There are five loaders to eager-load when checking file names; the specs do this per source.
+
+College football loads the NFL module too ([ADR 0188](0188-college-games-reuse-the-nfl-readers.md)).

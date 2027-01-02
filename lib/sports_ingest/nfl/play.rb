@@ -32,7 +32,8 @@ module SportsIngest
     # @!attribute [r] home_score
     #   @return [Integer] the score after the play
     # @!attribute [r] away_score
-    #   @return [Integer] the score after the play
+    #   @return [Integer] the score after the play. In college games either score can already hold a
+    #     later one (ADR 0188)
     # @!attribute [r] marks
     #   @return [Array<Mark>] what the play did, turnover first; empty for most plays
     Play = Model.define(:id, :sequence, :quarter, :seconds_remaining, :type_id, :type, :text,
