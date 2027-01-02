@@ -157,7 +157,7 @@ module SportsIngest
           home = sides.fetch("home")
           away = sides.fetch("away")
 
-          phase = phase_for(type, status.fetch("period"), event.fetch("id"))
+          phase = phase_for(type, status.fetch("period"), event.fetch("id"), league)
           live = LIVE_PHASES.include?(phase)
           started = live || phase == :final
           situation = (live && competition["situation"]) || {}
@@ -190,7 +190,7 @@ module SportsIngest
 
         # A game ESPN lists as "in" stays live under a status name the gem doesn't know, so it
         # keeps being polled.
-        def phase_for(type, period, id)
+        def phase_for(type, period, id, league)
           name = type.fetch("name")
           case type.fetch("state")
           when "pre" then :pre
@@ -200,17 +200,17 @@ module SportsIngest
             when "STATUS_HALFTIME" then :halftime
             when "STATUS_END_PERIOD" then :end_of_quarter
             else
-              warn_unknown(name, id) unless PLAYING_STATUSES.include?(name)
+              warn_unknown(name, id, league) unless PLAYING_STATUSES.include?(name)
               (period > 4) ? :overtime : :in_progress
             end
           else :unknown
           end
         end
 
-        def warn_unknown(name, id)
+        def warn_unknown(name, id, league)
           return unless WARNED.add?(name)
 
-          Kernel.warn("sports_ingest: NFL game #{id} has an unknown status #{name.inspect}; " \
+          Kernel.warn("sports_ingest: #{league.upcase} game #{id} has an unknown status #{name.inspect}; " \
             "it reads as in play (see GameScore#codes)")
         end
 

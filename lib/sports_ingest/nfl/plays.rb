@@ -72,6 +72,17 @@ module SportsIngest
         ruling.scan(/recovered by [A-Z]{2,3}-(#{NAME})/io).flatten.last
       end
 
+      # The words that stand for the play, and whether a review changed the call.
+      def ruling_of(text)
+        return [text, false] unless text.include?(REVERSAL)
+
+        [text.split(REVERSAL, -1).last.delete_prefix("."), true]
+      end
+
+      def intercepted?(ruling)
+        ruling.include?("INTERCEPTED")
+      end
+
       def parse(summary, game_id)
         sides = summary.fetch("header").fetch("competitions").fetch(0).fetch("competitors")
           .to_h { |side| [side.fetch("homeAway"), side.fetch("id").to_s] }
@@ -136,8 +147,7 @@ module SportsIngest
 
       def marks(raw, before, after, teams, codes, scoring)
         text = raw["text"].to_s
-        reversed = text.include?(REVERSAL)
-        ruling = reversed ? text.split(REVERSAL, -1).last.delete_prefix(".") : text
+        ruling, reversed = ruling_of(text)
         scores = score_marks(raw, before, after, teams, ruling, scoring)
         turnover = turnover_mark(raw, teams, codes, ruling, reversed, scores)
         [turnover, *scores].compact
@@ -181,7 +191,7 @@ module SportsIngest
         to = raw.dig("end", "team", "id")&.to_s
         scorer = scores.find { |mark| mark.kind == :touchdown }&.team_id
 
-        if reversed ? ruling.include?("INTERCEPTED") : interception_types.include?(type)
+        if reversed ? intercepted?(ruling) : interception_types.include?(type)
           team = defense(raw) || to
           kind = :interception
           player = interceptor(ruling)

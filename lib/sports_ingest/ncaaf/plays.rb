@@ -33,6 +33,17 @@ module SportsIngest
         ruling.match?(/fumble|muff/i) && ruling.match?(/recovered by/i)
       end
 
+      # College writes the call that stands first, then "CALL OVERTURNED. (Original Play: ...)".
+      def ruling_of(text)
+        return super unless text.include?("CALL OVERTURNED")
+
+        [text.split("(Original Play:", 2).first, true]
+      end
+
+      def intercepted?(ruling)
+        ruling.match?(/intercepted/i)
+      end
+
       def interceptor(ruling)
         ruling[/intercepted by (?:#\d+ )?([A-Z][a-z]*\. ?[A-Z][\w'-]+)/i, 1]
       end
@@ -41,7 +52,13 @@ module SportsIngest
         ruling.scan(/recovered by [A-Z&-]{2,4} (?:#\d+ )?([A-Z][a-z]*\. ?[A-Z][\w'-]+)/).flatten.last
       end
 
-      def score_marks(_raw, _before, _after, teams, _ruling, scoring)
+      def score_marks(raw, before, after, teams, ruling, scoring)
+        # A scoring play ESPN left out of +scoringPlays+ is read from the running score, as the NFL's are.
+        if raw["scoringPlay"] && !scoring
+          Kernel.warn("sports_ingest: NCAAF play #{raw["id"]} scores but isn't in scoringPlays; marked from the score")
+          return super
+        end
+
         team = scoring&.dig("team", "id")&.to_s
         return [] unless team && teams.value?(team)
 

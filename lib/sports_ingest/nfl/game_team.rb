@@ -36,9 +36,13 @@ module SportsIngest
         raise ArgumentError, "tri_code must be a String, got #{tri_code.inspect}" unless tri_code.is_a?(String)
 
         self.class.check_integer(:rank, rank, min: 1, allow_nil: true)
+        raise ArgumentError, "name must be a String, got #{name.inspect}" unless name.nil? || name.is_a?(String)
+        unless Team::LEAGUES.fetch(:football).include?(league.to_s.to_sym)
+          raise ArgumentError, "league must be a football league, got #{league.inspect}"
+        end
 
         super(id: Identity::PlayerRef.coerce_id(id), tri_code: tri_code, score: score, timeouts: timeouts,
-              name: name, rank: rank, league: league.to_sym)
+              name: name, rank: rank, league: league.to_s.to_sym)
       end
 
       # @return [Team, nil] the team from the league's football table, or +nil+ for one it doesn't have,

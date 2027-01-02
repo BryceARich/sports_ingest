@@ -40,13 +40,17 @@ Seen in captures of finished games:
 - Overtime is `status.period` 5 and up. From the third overtime, teams trade two-point tries (play type 15).
 - A play's `homeScore` and `awayScore` can already hold a later score in overtime.
 - A plain interception is play type 63, and text says `fumbled` and `muffed` in lower case.
+- A reviewed play reads `<call that stands>. The previous play is under automatic review - "…". CALL OVERTURNED.
+  (Original Play: …)`, or ends `CALL UPHELD`.
 - Some games' play text is written another way (`J. Davison run for 1 yd, for a TD`), with no player read.
 
 **Not yet seen:** any college game in progress, so every `situation` field, the live status names, and where
 `yardLine` counts from are assumed to match the NFL's ([list](nfl.md#known-quirks)). Also unseen: a safety
-in `scoringPlays`, an overturned play's wording, and whether a finished game's rank is the rank at kickoff.
+in `scoringPlays`, an overturned turnover, a scoring play missing from `scoringPlays` (marked from the running
+score, which may name the wrong side in overtime), and whether a finished game's rank is the rank at kickoff.
 
 `spec/fixtures/nfl/college_scoreboard.json` and `college_plays.json` are trimmed from captures of 2027-01-01.
+Summaries read: 401856658, 401858432, 401858433, 401862694, 401866682, 401868108, 401868343 and 401874298.
 
 ## Terms of use
 
