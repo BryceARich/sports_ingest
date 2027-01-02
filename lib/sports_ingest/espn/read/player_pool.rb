@@ -39,7 +39,7 @@ module SportsIngest
         # becomes current (ADR 0034).
         RULES = {
           hockey: {id_offset: 1, rollover_month: 10},
-          football: {id_offset: 0, rollover_month: 8}
+          football: {id_offset: 0, rollover_month: Seasons::FOOTBALL_ROLLOVER_MONTH}
         }.freeze
 
         # ESPN's +statSourceId+ for each kind of season total (ADR 0035).

@@ -73,6 +73,23 @@ RSpec.describe SportsIngest::Nflverse::PlayerStats do
       expect(rows.map(&:season).uniq).to eq([2024, 2025, 2026])
     end
 
+    it "counts last: from the newest season with a file, in any month" do
+      %w[2024 2025].each { publish("stats_player_week_#{it}.csv", fixture("stats_player_week_2025.csv")) }
+      stub_request(:get, "#{base}/stats_player_week_2026.csv").to_return(status: 404)
+
+      [Date.new(2026, 4, 1), Date.new(2026, 8, 20)].each do |today|
+        rows = described_class.new(downloader: downloader, processed: nil, today: today).weekly(last: 2)
+
+        expect(rows.map(&:season).uniq).to eq([2024, 2025])
+      end
+    end
+
+    it "raises for a season asked for by year that has no file" do
+      stub_request(:get, "#{base}/stats_player_week_2026.csv").to_return(status: 404)
+
+      expect { stats.weekly(seasons: [2026]) }.to raise_error(SportsIngest::NotFound)
+    end
+
     it "saves each season to the processed cache" do
       rows = stats.weekly(seasons: [2025])
       entry = processed.read("nflverse/player_stats/weekly/2025", model: SportsIngest::Nflverse::PlayerWeekStats)

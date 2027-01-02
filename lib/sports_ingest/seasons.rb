@@ -9,6 +9,16 @@ module SportsIngest
   #   SportsIngest::Seasons.resolve(seasons: [2025, 2023], current: 2026) # => [2023, 2025]
   #   SportsIngest::Seasons.resolve(current: 2026, default_last: 3)       # => [2024, 2025, 2026]
   module Seasons
+    # The month a new NFL season becomes the current one: August, when its preseason and drafts start
+    # (ADR 0034). Every football source counts from here.
+    FOOTBALL_ROLLOVER_MONTH = 8
+
+    # @param today [Date] a date
+    # @return [Integer] the start year of the NFL season that date falls in
+    def self.football_current(today)
+      (today.month >= FOOTBALL_ROLLOVER_MONTH) ? today.year : today.year - 1
+    end
+
     # The start years a call asked for, oldest first.
     #
     # @param seasons [Array<Integer>, nil] an explicit list of start years

@@ -37,8 +37,9 @@ stats.season(last: 3).first.stats["passing_yards"]
 
 `seasons:` or `last:` work as everywhere else, `last: 3` by default. Stats are numeric columns keyed
 by their nflverse names (`"passing_yards"`, `"fantasy_points_ppr"`); blank and `NA` cells are left out
-([ADR 0041](docs/adr/0041-nflverse-player-stats-models.md)). A season whose file doesn't exist yet
-raises `SportsIngest::NotFound`.
+([ADR 0041](docs/adr/0041-nflverse-player-stats-models.md)). A season named in `seasons:` whose file
+doesn't exist raises `NotFound`. `last:` counts back from the current NFL season, which changes in August;
+until that season has a file, it counts from the one before.
 
 ### players and rosters
 

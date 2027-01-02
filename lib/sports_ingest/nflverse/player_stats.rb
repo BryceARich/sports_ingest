@@ -9,12 +9,11 @@ module SportsIngest
     # file per season (ADR 0041).
     #
     # - **Seasons:** +seasons: [2024, 2025]+ or +last: N+ (ADR 0006), +last: 3+ by default, counted
-    #   back from the current NFL season. A season starts in one calendar year and ends in the next,
-    #   so January and February belong to the year before.
+    #   back from the current NFL season, which changes in August ({Seasons.football_current}). Before
+    #   that season's first games there is no file for it, so +last:+ counts from the one before.
     # - **Files:** the downloads go through {ReleaseDownloader}, so each file is fetched once and
     #   reused until upstream changes. A stale copy (the network failed) is parsed as it is.
-    # - **Missing seasons:** a season whose file doesn't exist yet raises {NotFound}; ask for
-    #   +seasons:+ without it to skip it.
+    # - **Missing seasons:** a season named in +seasons:+ whose file doesn't exist raises {NotFound}.
     # - **Cache:** each season is saved to the processed cache under
     #   +nflverse/player_stats/weekly/<season>+ or +nflverse/player_stats/season/<season>+ (read
     #   with +model: PlayerWeekStats+ or +model: PlayerSeasonStats+).
@@ -67,7 +66,7 @@ module SportsIngest
       # @example
       #   stats.weekly(seasons: [2025]).count { it.week == 18 }
       def weekly(seasons: nil, last: nil)
-        years(seasons, last).flat_map { weekly_season(it) }
+        by_season(seasons, last) { weekly_season(it) }
       end
 
       # Regular-season totals, one per player per season.
@@ -78,7 +77,7 @@ module SportsIngest
       # @example
       #   stats.season(last: 3).select { it.stats.fetch("passing_yards", 0) > 4000 }
       def season(seasons: nil, last: nil)
-        years(seasons, last).flat_map { season_season(it) }
+        by_season(seasons, last) { season_season(it) }
       end
 
       # @return [String] a summary that never includes file contents
@@ -88,14 +87,19 @@ module SportsIngest
 
       private
 
-      def years(seasons, last)
-        Seasons.resolve(seasons: seasons, last: last, current: current_season, default_last: DEFAULT_LAST)
-      end
+      # The rows of each season asked for. When the caller named no seasons and the current one has no
+      # file yet, the window moves back a year, so +last:+ always means seasons that have stats.
+      def by_season(seasons, last)
+        current = Seasons.football_current(@today || Date.today)
+        years = Seasons.resolve(seasons: seasons, last: last, current: current, default_last: DEFAULT_LAST)
+        return years.flat_map { yield it } if seasons
 
-      # The NFL season a date falls in: its start year, which is the previous year before March.
-      def current_season
-        today = @today || Date.today
-        (today.month >= 3) ? today.year : today.year - 1
+        begin
+          newest = yield years.last
+        rescue NotFound
+          return years.flat_map { yield it - 1 }
+        end
+        years[...-1].flat_map { yield it } + newest
       end
 
       def weekly_season(year)
