@@ -43,23 +43,8 @@ module SportsIngest
 
       @last_sweeps = {}
       @sweep_mutex = Mutex.new
-      @write_warned = false
 
       class << self
-        # Reports a failed cache write, once per process (ADR 0158).
-        #
-        # @api private
-        # @param error [Error] why the write failed
-        # @return [void]
-        def warn_write_failed(error)
-          @sweep_mutex.synchronize do
-            next if @write_warned
-
-            @write_warned = true
-            Kernel.warn("sports_ingest: the cache isn't being written, so responses are fetched again: #{error.message}")
-          end
-        end
-
         # Whether the automatic sweep of a store is due, recording +now+ as its last sweep if so.
         #
         # @api private
@@ -170,7 +155,12 @@ module SportsIngest
       def prune(target = store)
         now = @clock.call
         target.keys.count do |key|
-          next false unless prunable?(target.read(key), evict_after_for_key(key), now)
+          begin
+            entry = target.read(key)
+          rescue Error
+            next false # a file that can't be read is left where it is
+          end
+          next false unless prunable?(entry, evict_after_for_key(key), now)
 
           target.delete(key)
           true
@@ -263,10 +253,19 @@ module SportsIngest
       end
 
       def save(target, key, response)
-        target.write(key, dump(response))
+        begin
+          target.write(key, dump(response))
+        rescue Error => e
+          Cache.warn_once(:raw_write, "the cache isn't being written, so responses are fetched again: #{e.message}")
+          return
+        end
+        sweep(target)
+      end
+
+      def sweep(target)
         prune(target) if self.class.sweep_due?(sweep_id(target), @clock.call)
       rescue Error => e
-        self.class.warn_write_failed(e)
+        Cache.warn_once(:clean_up, "old cache entries couldn't be cleaned up: #{e.message}")
       end
 
       def load(target, key)

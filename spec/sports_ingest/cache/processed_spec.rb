@@ -85,6 +85,14 @@ RSpec.describe SportsIngest::Cache::Processed do
   end
 
   describe "#write" do
+    it "returns the entry, warning once, when the store can't write" do
+      SportsIngest::Cache.instance_variable_set(:@warned, {})
+      allow(store).to receive(:write).and_raise(SportsIngest::Error, "No space left on device")
+
+      expect { 2.times { expect(cache.write(key, skaters, source: :nhl).models).to eq(skaters) } }
+        .to output(/\Asports_ingest: the processed cache isn't being written: No space left on device\n\z/).to_stderr
+    end
+
     it "replaces an earlier entry" do
       cache.write(key, skaters, source: :nhl)
       cache.write(key, skaters.take(1), source: :nhl)

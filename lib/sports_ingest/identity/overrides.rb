@@ -46,6 +46,8 @@ module SportsIngest
       rescue Psych::Exception => e
         # Also a date or an alias, which safe loading refuses.
         raise ParseError, "#{path} isn't valid YAML: #{e.message}"
+      rescue ArgumentError => e
+        raise ParseError, "#{path} has a bad override: #{e.message}"
       rescue SystemCallError => e
         raise ConfigurationError, "can't read overrides file #{path}: #{e.message}"
       end

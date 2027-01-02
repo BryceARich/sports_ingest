@@ -72,7 +72,8 @@ module SportsIngest
         @clock = clock
       end
 
-      # Saves a collection, replacing any entry under +key+.
+      # Saves a collection, replacing any entry under +key+. When the store can't write (a full disk),
+      # it warns once per process and still returns the entry, so an adapter keeps its result.
       #
       # @param key [String] the entry's key, for example +"nhl/skaters/2025"+
       # @param models [Array<Model>] instances of +model+ (or of the first item's class); may be
@@ -85,7 +86,6 @@ module SportsIngest
       # @raise [ConfigurationError] if +key+ isn't a safe relative path
       # @raise [ArgumentError] if +models+ isn't an Array of one named model class, +source+ isn't
       #   a lowercase snake_case name, or the collection doesn't read back unchanged from JSON
-      # @raise [Error] if the disk store can't write
       def write(key, models, source:, fetched_at: nil, model: nil)
         check_key(key)
         model = check_models(models, model)
@@ -101,7 +101,7 @@ module SportsIngest
         }
         json = JSON.parse(JSON.generate(entry))
         written = round_trip(json, models, model)
-        store.write(key, json)
+        save(key, json)
         written
       rescue JSON::GeneratorError => e
         raise ArgumentError, "#{model.name} can't be written as JSON: #{e.message}"
@@ -145,6 +145,14 @@ module SportsIngest
 
       def store
         @store || self.class.store_for(configuration.processed_cache, configuration)
+      end
+
+      def save(key, json)
+        store.write(key, json)
+      rescue ConfigurationError
+        raise
+      rescue Error => e
+        Cache.warn_once(:processed_write, "the processed cache isn't being written: #{e.message}")
       end
 
       def check_key(key)

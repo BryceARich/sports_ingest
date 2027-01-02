@@ -109,6 +109,9 @@ RSpec.describe SportsIngest::Identity::Overrides do
           expect { described_class.load(path) }.to raise_error(SportsIngest::ParseError, /isn't valid YAML/)
         end
       end
+      with_file("- {source: espn}\n") do |path|
+        expect { described_class.load(path) }.to raise_error(SportsIngest::ParseError, /bad override: .*canonical_id/)
+      end
       with_file("- [unclosed\n") do |path|
         expect { described_class.load(path) }.to raise_error(SportsIngest::ParseError, /isn't valid YAML/)
       end

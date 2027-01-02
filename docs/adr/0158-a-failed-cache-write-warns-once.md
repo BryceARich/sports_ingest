@@ -11,7 +11,9 @@ error. A cache file that couldn't be read leaked a system error, against ADR 001
 
 ## Decision
 
-- `Cache::Raw#get` returns the response when saving or sweeping fails, and warns on stderr once per process.
+- `Cache::Raw#get` returns the response when saving fails, and `Cache::Processed#write` returns the entry, so
+  adapters such as `NHL.player` keep their result. Each warns on stderr once per process.
+- A failed clean-up has its own warning. A file the clean-up can't read is skipped.
 - An entry the raw cache can't read is a miss.
 - `DiskStore#read` raises `SportsIngest::Error` for a file the system won't let it read, so the processed
   cache says so rather than looking empty.

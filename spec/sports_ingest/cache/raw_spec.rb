@@ -26,7 +26,7 @@ RSpec.describe SportsIngest::Cache::Raw do
     end
 
     it "returns the response, warning once, when it can't be cached" do
-      described_class.instance_variable_set(:@write_warned, false)
+      SportsIngest::Cache.instance_variable_set(:@warned, {})
       allow(store).to receive(:write).and_raise(SportsIngest::Error, "No space left on device")
 
       expect { 2.times { expect(fetch_once.body).to eq('{"ok":true}') } }
@@ -34,7 +34,7 @@ RSpec.describe SportsIngest::Cache::Raw do
     end
 
     it "treats a cache it can't read as a miss, on a real disk" do
-      described_class.instance_variable_set(:@write_warned, true)
+      SportsIngest::Cache.instance_variable_set(:@warned, {raw_write: true})
       Dir.mktmpdir do |dir|
         file = File.join(dir, "not-a-directory")
         File.write(file, "")
@@ -43,6 +43,18 @@ RSpec.describe SportsIngest::Cache::Raw do
         expect(blocked.get(url).body).to eq('{"ok":true}')
         expect { SportsIngest::Cache::DiskStore.new(file).read("nhl/ab/cd") }.to raise_error(SportsIngest::Error, /can't read cache file/)
       end
+    end
+
+    it "reports a failed clean-up apart from a failed write, and skips a file it can't read" do
+      SportsIngest::Cache.instance_variable_set(:@warned, {})
+      described_class.instance_variable_set(:@last_sweeps, {})
+      allow(store).to receive(:keys).and_raise(SportsIngest::Error, "no listing")
+
+      expect { fetch_once }.to output(/couldn't be cleaned up: no listing/).to_stderr
+
+      allow(store).to receive(:keys).and_return(["nhl/ab/cd"])
+      allow(store).to receive(:read).with("nhl/ab/cd").and_raise(SportsIngest::Error, "unreadable")
+      expect(cache.prune).to eq(0)
     end
 
     it "makes no HTTP request for a second identical call within the TTL" do
