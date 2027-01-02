@@ -24,6 +24,25 @@ module SportsIngest
     @memory_stores = {}
     @mutex = Mutex.new
 
+    @warned = {}
+    @warned_mutex = Mutex.new
+
+    # Reports a cache problem that mustn't cost the caller their result, once per process for each
+    # +kind+ (ADR 0158).
+    #
+    # @api private
+    # @param kind [Symbol] what failed: +:raw_write+, +:processed_write+ or +:clean_up+
+    # @param message [String] what happened, and why
+    # @return [void]
+    def self.warn_once(kind, message)
+      @warned_mutex.synchronize do
+        next if @warned[kind]
+
+        @warned[kind] = true
+        Kernel.warn("sports_ingest: #{message}")
+      end
+    end
+
     # The store for a tier and mode, shared by every cache of that tier that doesn't get its own.
     #
     # @param mode [Symbol] +:disk+, +:memory+ or +:off+

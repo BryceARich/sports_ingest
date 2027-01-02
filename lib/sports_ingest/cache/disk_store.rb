@@ -29,12 +29,15 @@ module SportsIngest
       end
 
       # @param key [String] the entry's key, e.g. +"nhl/ab/abcdef"+
-      # @return [Hash, nil] the entry, or +nil+ if there is none or its file is unreadable
+      # @return [Hash, nil] the entry, or +nil+ if there is none or its file is damaged
+      # @raise [Error] if the file is there but the system won't let it be read
       # @raise [ConfigurationError] if +key+ isn't a safe relative path
       def read(key)
         JSON.parse(path_for(key).read(encoding: Encoding::UTF_8))
       rescue Errno::ENOENT, Errno::EISDIR, JSON::ParserError, EncodingError
         nil
+      rescue SystemCallError, IOError => e
+        raise Error, "can't read cache file #{path_for(key)}: #{e.message}"
       end
 
       # @param key [String] the entry's key

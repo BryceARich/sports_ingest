@@ -109,7 +109,8 @@ module SportsIngest
         client.respond_to?(:source) ? client.source : nil
       end
 
-      # Fetches +url+ through the cache. Takes the same arguments as {HTTP::Client#get}.
+      # Fetches +url+ through the cache. Takes the same arguments as {HTTP::Client#get}. A response
+      # that arrived is returned even if it can't be cached, with one warning per process.
       #
       # @param url [String, URI::HTTP] an +http+ or +https+ URL
       # @param params [Hash{#to_s => #to_s}] query parameters
@@ -119,7 +120,6 @@ module SportsIngest
       # @raise [AuthError, NotFound, ParseError] as {HTTP::Client#get} does
       # @raise [HTTPError] as {HTTP::Client#get} does, when nothing unevicted is cached to fall
       #   back on
-      # @raise [Error] if the disk store can't write
       def get(url, params: {}, headers: {})
         key = key_for(url, params, headers)
         target = store
@@ -138,8 +138,7 @@ module SportsIngest
           return cached.with(stale: true)
         end
 
-        target.write(key, dump(response))
-        prune(target) if self.class.sweep_due?(sweep_id(target), @clock.call)
+        save(target, key, response)
         response
       end
 
@@ -156,7 +155,12 @@ module SportsIngest
       def prune(target = store)
         now = @clock.call
         target.keys.count do |key|
-          next false unless prunable?(target.read(key), evict_after_for_key(key), now)
+          begin
+            entry = target.read(key)
+          rescue Error
+            next false # a file that can't be read is left where it is
+          end
+          next false unless prunable?(entry, evict_after_for_key(key), now)
 
           target.delete(key)
           true
@@ -248,6 +252,22 @@ module SportsIngest
         }
       end
 
+      def save(target, key, response)
+        begin
+          target.write(key, dump(response))
+        rescue Error => e
+          Cache.warn_once(:raw_write, "the cache isn't being written, so responses are fetched again: #{e.message}")
+          return
+        end
+        sweep(target)
+      end
+
+      def sweep(target)
+        prune(target) if self.class.sweep_due?(sweep_id(target), @clock.call)
+      rescue Error => e
+        Cache.warn_once(:clean_up, "old cache entries couldn't be cleaned up: #{e.message}")
+      end
+
       def load(target, key)
         entry = target.read(key)
         return nil unless entry.is_a?(Hash) && entry["schema_version"] == SCHEMA_VERSION
@@ -256,8 +276,8 @@ module SportsIngest
         HTTP::Response.new(status: entry["status"], headers: entry["headers"].dup,
           body: body.force_encoding(entry["encoding"]), url: entry["url"],
           fetched_at: Time.iso8601(entry["fetched_at"]))
-      rescue ArgumentError, TypeError, NoMethodError
-        nil # a damaged entry reads as a miss
+      rescue ArgumentError, TypeError, NoMethodError, Error
+        nil # a damaged or unreadable entry reads as a miss
       end
     end
   end
