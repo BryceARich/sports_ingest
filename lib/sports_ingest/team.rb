@@ -17,7 +17,7 @@ module SportsIngest
   #   team.source_id(:espn)      # => "20"
   #   team.colors[:primary]      # => "#002868"
   Team = Model.define(:sport, :league, :id, :tri_code, :name, :place_name, :common_name, :short_name,
-    :conference, :division, :colors, :source_ids, :codes)
+    :conference, :division, :colors, :source_ids, :codes, schema_version: 2)
 
   # Reopened so constants and methods resolve inside the class.
   class Team
@@ -26,6 +26,9 @@ module SportsIngest
 
     # Each sport's pro league, which a team belongs to unless it says otherwise.
     PRO_LEAGUES = {hockey: :nhl, football: :nfl}.freeze
+
+    # Every league a sport's team can belong to.
+    LEAGUES = {hockey: %i[nhl].freeze, football: %i[nfl ncaaf].freeze}.freeze
 
     # A color: +#+ and six uppercase hex digits.
     COLOR = /\A#[0-9A-F]{6}\z/
@@ -76,7 +79,7 @@ module SportsIngest
     # @param division [String, nil] required outside college football
     # @param text [Hash{Symbol => String}] +name+, +place_name+, +common_name+ and +conference+
     # @raise [ArgumentError] if the sport is unknown, a field is blank or the wrong type, a color
-    #   isn't +#RRGGBB+, or a source name isn't lowercase snake_case
+    #   isn't +#RRGGBB+, a source name isn't lowercase snake_case, or the league isn't the sport's
     def initialize(sport:, id:, tri_code:, colors:, league: nil, short_name: nil, division: nil,
       source_ids: {}, codes: {}, **text)
       sport = Identity::PlayerRef.coerce_sport(sport)
@@ -88,6 +91,8 @@ module SportsIngest
       text = TEXT_FIELDS.to_h { |field| [field, self.class.coerce_text(field, text[field])] }
         .merge(text.except(*TEXT_FIELDS))
       league = league ? self.class.coerce_text(:league, league.to_s).to_sym : PRO_LEAGUES.fetch(sport)
+      raise ArgumentError, "no #{sport} league #{league.inspect}" unless LEAGUES.fetch(sport).include?(league)
+
       division = self.class.coerce_text(:division, division) unless division.nil? && league == :ncaaf
       short_name = short_name.nil? ? text[:common_name] : self.class.coerce_text(:short_name, short_name)
       ids = {canonical => id}.merge(Identity::PlayerRef.coerce_source_ids(source_ids)).sort.to_h

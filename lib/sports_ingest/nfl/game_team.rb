@@ -18,7 +18,7 @@ module SportsIngest
     #   @return [Integer, nil] the college poll rank, 1 to 25; +nil+ when unranked, and in the NFL
     # @!attribute [r] league
     #   @return [Symbol] +:nfl+ or +:ncaaf+
-    GameTeam = Model.define(:id, :tri_code, :score, :timeouts, :name, :rank, :league)
+    GameTeam = Model.define(:id, :tri_code, :score, :timeouts, :name, :rank, :league, schema_version: 2)
 
     # Reopened so methods resolve inside the class.
     class GameTeam

@@ -1,5 +1,8 @@
 # College football (ESPN)
 
+- **Last verified:** 2027-01-01, by hand with `curl`: the two team responses, and scoreboards and summaries of
+  finished games. **Nothing about a game in progress has been seen live.**
+
 The team table (`Teams`, `league: :ncaaf`, [ADR 0187](../adr/0187-college-football-is-a-league-of-its-own.md))
 comes from two public responses under `https://site.api.espn.com/apis`, read on 2027-01-01:
 
@@ -44,3 +47,8 @@ Seen in captures of finished games:
 in `scoringPlays`, an overturned play's wording, and whether a finished game's rank is the rank at kickoff.
 
 `spec/fixtures/nfl/college_scoreboard.json` and `college_plays.json` are trimmed from captures of 2027-01-01.
+
+## Terms of use
+
+As for the [NFL](nfl.md#terms-of-use): ESPN's site API is undocumented and unsupported. Read lightly and don't
+redistribute.

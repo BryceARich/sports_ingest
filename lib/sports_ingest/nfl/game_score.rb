@@ -41,7 +41,7 @@ module SportsIngest
     # @!attribute [r] codes
     #   @return [Hash{Symbol => String}] ESPN's raw status name and state, as +:status+ and +:state+
     GameScore = Model.define(:id, :start_time, :phase, :quarter, :seconds_remaining, :home_team, :away_team,
-      :possession, :down, :distance, :yard_line, :yards_to_endzone, :red_zone, :codes)
+      :possession, :down, :distance, :yard_line, :yards_to_endzone, :red_zone, :codes, schema_version: 2)
 
     # Reopened so constants and methods resolve inside the class.
     class GameScore

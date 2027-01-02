@@ -134,6 +134,17 @@ RSpec.describe SportsIngest::Teams do
       expect(described_class.find("DAL", sport: :football, league: :ncaaf)).to be_nil
     end
 
+    it "lets only a college team go without a division, and fills in the league and short name" do
+      row = {sport: :football, id: "1", tri_code: "AAA", name: "A Team", place_name: "A", common_name: "Team",
+             conference: "C", colors: {primary: "#000000", secondary: "#FFFFFF"}}
+      pro = SportsIngest::Team.new(**row, division: "C East")
+
+      expect([pro.league, pro.short_name]).to eq([:nfl, "Team"])
+      expect(SportsIngest::Team.new(**row, league: :ncaaf).division).to be_nil
+      expect { SportsIngest::Team.new(**row) }.to raise_error(ArgumentError, /division/)
+      expect { SportsIngest::Team.new(**row, league: :cfl) }.to raise_error(ArgumentError, /cfl/)
+    end
+
     it "rejects a league the sport has no table for" do
       expect { described_class.all(league: :ncaaf) }.to raise_error(ArgumentError, /ncaaf/)
       expect { described_class.all(sport: :football, league: :cfl) }.to raise_error(ArgumentError, /cfl/)
