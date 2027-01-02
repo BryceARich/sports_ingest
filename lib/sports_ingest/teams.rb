@@ -36,7 +36,7 @@ module SportsIngest
     SPORTS = %i[hockey football].freeze
 
     # Each sport's leagues with a team table, the default first.
-    LEAGUES = {hockey: %i[nhl].freeze, football: %i[nfl ncaaf].freeze}.freeze
+    LEAGUES = Team::LEAGUES
 
     # Where each league's rows are.
     TABLES = {nhl: :Hockey, nfl: :Football, ncaaf: :CollegeFootball}.freeze
