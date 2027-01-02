@@ -89,8 +89,13 @@ module SportsIngest
         def penalty(play, details)
           return {} unless play.fetch("typeDescKey") == "penalty"
 
-          {infraction: details["descKey"], severity: details["typeCode"], penalty_minutes: details["duration"],
-           penalized_player_id: details["committedByPlayerId"]}
+          {infraction: present(details["descKey"]), severity: present(details["typeCode"]),
+           penalty_minutes: details["duration"], penalized_player_id: details["committedByPlayerId"]}
+        end
+
+        # An empty detail is no detail, not a changed source that would lose the whole game.
+        def present(value)
+          value unless value == ""
         end
 
         def play_from(play, details, teams, score)

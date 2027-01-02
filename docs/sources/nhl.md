@@ -366,7 +366,7 @@ seconds at most while live.
 
 ## Penalty plays
 
-Verified 2027-01-02 on the first 120 games of 2025-26 (973 `penalty` plays). `details` has `descKey`,
+Verified 2027-01-02 on games 2025020001 to 2025020120 (973 `penalty` plays). `details` has `descKey`,
 `typeCode` and `duration` on all of them; `committedByPlayerId` is missing only on bench penalties
 (`BEN`), which carry `servedByPlayerId`. A `delayed-penalty` play names only the team.
 
@@ -379,9 +379,12 @@ Verified 2027-01-02 on the first 120 games of 2025-26 (973 `penalty` plays). `de
   `interference-goalkeeper`, `goalie-leave-crease`, `misconduct`, `game-misconduct`,
   `unsportsmanlike-conduct`, `abusive-language`, `abuse-of-officials`, `instigator`,
   `instigator-misconduct`, `roughing-removing-opponents-helmet`, `playing-without-a-helmet`, `bench`,
-  and on a penalty shot a `ps-` key such as `ps-tripping-on-breakaway`.
+  and on a penalty shot a `ps-` key. The one seen was `ps-tripping-on-breakaway`.
 
-The list isn't closed; a key not on it passes through.
+The list isn't closed; a key not on it passes through. An empty key or type reads as `nil`.
+
+Coincidental penalties are separate `penalty` plays sharing a period and `timeInPeriod`, each with its own
+`eventId` and team: 81 stoppages in these games had two or more, 77 of them against both teams.
 
 ## Terms of use
 

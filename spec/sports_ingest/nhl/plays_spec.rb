@@ -54,6 +54,15 @@ RSpec.describe SportsIngest::NHL::Plays do
       expect(changed_penalties[1]).to have_attributes(severity: "BEN", penalized_player_id: nil)
     end
 
+    it "reads an empty infraction or severity as none, keeping the rest of the game" do
+      blanked = changed(payload) do |list|
+        list.find { |play| play["typeDescKey"] == "penalty" }["details"].merge!("descKey" => "", "typeCode" => "")
+      end
+
+      expect(blanked.size).to eq(all.size)
+      expect(blanked.find { |play| play.type == "penalty" }).to have_attributes(infraction: nil, severity: nil, penalty_minutes: 2)
+    end
+
     it "reads a saved game back into the same plays" do
       expect(described_class.parse(JSON.parse(JSON.generate(payload)))).to eq(all)
     end
