@@ -1,6 +1,6 @@
 # 0028. Match source players to canonical IDs in four tiers, stopping at ambiguity
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-11-23
 - **Issue:** #28
 

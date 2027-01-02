@@ -1,6 +1,6 @@
 # 0010. Configure through env vars and a block; wrap secrets in a redacting type
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-11-22
 - **Issue:** #7
 

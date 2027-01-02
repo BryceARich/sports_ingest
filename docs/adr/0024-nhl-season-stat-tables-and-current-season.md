@@ -1,6 +1,6 @@
 # 0024. NHL season stat tables: one `SeasonTotal` per player per season, current season turns over in October
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-11-23
 - **Issue:** #24
 

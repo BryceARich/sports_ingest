@@ -1,6 +1,6 @@
 # 0030. Report unmatched and low-confidence records after an import, as console text and CSV
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-11-24
 - **Issue:** #30
 

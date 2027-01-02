@@ -1,6 +1,6 @@
 # 0170. NHL plays parsed, with the payload to save
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-12-29
 - **Issue:** #170
 

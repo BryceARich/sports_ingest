@@ -1,6 +1,6 @@
 # 0008. CI on macOS Intel and Ubuntu ARM64; mise reads `.ruby-version` via a setting
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-11-22
 - **Issue:** #5
 

@@ -1,6 +1,6 @@
 # 0167. Football teams use ESPN's IDs and codes
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-12-23
 - **Issue:** #167
 

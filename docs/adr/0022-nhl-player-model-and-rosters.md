@@ -1,6 +1,6 @@
 # 0022. Model NHL roster players as `NHL::Player` and return rosters as arrays
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-11-23
 - **Issue:** #22
 

@@ -1,6 +1,6 @@
 # 0025. Recommend an NHL poll interval from the game's phase
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-11-23
 - **Issue:** #25
 

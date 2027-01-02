@@ -1,6 +1,6 @@
 # 0169. NFL plays are marked from the score change and the final ruling
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-12-23
 - **Issue:** #169
 

@@ -1,6 +1,6 @@
 # 0011. Build models on Ruby's `Data`
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-11-22
 - **Issue:** #11
 

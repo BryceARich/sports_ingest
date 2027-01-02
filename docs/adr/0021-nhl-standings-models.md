@@ -1,6 +1,6 @@
 # 0021. Model NHL standings as typed rows with the team ID from the team table
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-11-23
 - **Issue:** #21
 

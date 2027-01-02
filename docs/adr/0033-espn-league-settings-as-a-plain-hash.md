@@ -1,6 +1,6 @@
 # 0033. Return ESPN league settings as a plain Hash, with hand-checked ID dictionaries
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-11-23
 - **Issue:** #33
 

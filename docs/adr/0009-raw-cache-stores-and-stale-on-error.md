@@ -1,6 +1,6 @@
 # 0009. Cache raw responses by wrapping the client, in a pluggable store, stale on network failure
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-11-22
 - **Issue:** #9
 

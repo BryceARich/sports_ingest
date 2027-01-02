@@ -1,6 +1,6 @@
 # 0038. Map ESPN players to canonical IDs: the matcher for hockey, the nflverse table for football
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-12-19
 - **Issue:** #38
 

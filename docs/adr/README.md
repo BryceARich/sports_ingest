@@ -10,8 +10,9 @@ didn't, and what follows. See [`../ARCHITECTURE.md`](../ARCHITECTURE.md) for how
    0001–0010 predate this and keep their names. If the number is already taken (by one of those,
    or another ADR from the same issue), keep it: the slug keeps the files apart, so link to the
    file. See [ADR 0072](0072-changelog-fragments-and-issue-numbered-adrs.md).
-2. Fill it in, keeping the first line as `# NNNN. Title`. Start with status **Proposed**; change
-   it to **Accepted** when the PR merges.
+2. Fill it in, keeping the first line as `# NNNN. Title`. Write the status as **Accepted**:
+   merging the pull request is the acceptance, and nothing has to be edited afterwards. Use
+   **Proposed** only for a decision that is still open when it merges.
 3. Don't edit the index below. `rake adr:index` rewrites it from the files at release, so parallel
    PRs don't conflict on it. `rake adr:check` (run in CI) fails if a row is wrong and lists ADRs
    still waiting for a row.
@@ -28,7 +29,7 @@ didn't, and what follows. See [`../ARCHITECTURE.md`](../ARCHITECTURE.md) for how
 | [0004](0004-canonical-player-ids.md) | Canonical player IDs with a per-source crosswalk | Accepted |
 | [0005](0005-licensed-data-never-committed.md) | Licensed data is never committed | Accepted |
 | [0006](0006-seasons-and-last-n-convention.md) | One time-range convention: `seasons:` or `last: N` | Accepted |
-| [0007](0007-ruby-toolchain.md) | Pin Ruby with mise, autoload with Zeitwerk, lint with Standard | Proposed |
-| [0008](0008-ci-matrix-and-mise-setting.md) | CI on macOS Intel and Ubuntu ARM64; mise reads `.ruby-version` via a setting | Proposed |
-| [0009](0009-one-zeitwerk-loader-per-source.md) | Give each source its own Zeitwerk loader | Proposed |
-| [0010](0010-configuration-and-secrets.md) | Configure through env vars and a block; wrap secrets in a redacting type | Proposed |
+| [0007](0007-ruby-toolchain.md) | Pin Ruby with mise, autoload with Zeitwerk, lint with Standard | Accepted |
+| [0008](0008-ci-matrix-and-mise-setting.md) | CI on macOS Intel and Ubuntu ARM64; mise reads `.ruby-version` via a setting | Accepted |
+| [0009](0009-one-zeitwerk-loader-per-source.md) | Give each source its own Zeitwerk loader | Accepted |
+| [0010](0010-configuration-and-secrets.md) | Configure through env vars and a block; wrap secrets in a redacting type | Accepted |

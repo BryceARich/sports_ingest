@@ -1,6 +1,6 @@
 # 0036. Read ESPN draft picks from the league view, and past seasons from leagueHistory
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-11-23
 - **Issue:** #36
 

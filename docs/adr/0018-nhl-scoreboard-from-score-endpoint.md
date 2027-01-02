@@ -1,6 +1,6 @@
 # 0018. Read NHL scores from `/score/{date}` into `NHL::GameScore`, wrapping `Game`
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-11-23
 - **Issue:** #18
 

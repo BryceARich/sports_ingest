@@ -1,6 +1,6 @@
 # 0134. List an account's ESPN leagues from the fan API, with the SWID redacted
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-12-19
 - **Issue:** #134
 

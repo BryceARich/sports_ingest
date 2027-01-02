@@ -3,8 +3,8 @@
 A Ruby gem for **reading** sports data and turning it into clean, cached Ruby models that other
 projects (fantasy tools, dashboards, a future API) consume.
 
-> **Status:** early development (M1 Foundation). The gem skeleton exists; no source adapters yet.
-> See [`docs/RESUME.md`](docs/RESUME.md) for current status and the next issues.
+> **Status:** in development. The NHL, NFL live game, ESPN Fantasy and nflverse readers work; the
+> Evolving-Hockey imports are partly built. See [`docs/RESUME.md`](docs/RESUME.md) for current status and the next issues.
 
 ## Goals
 
@@ -22,8 +22,6 @@ projects (fantasy tools, dashboards, a future API) consume.
 
 ## Sources
 
-| Source | Module | Notes |
-|---|---|---|
 | Source | Module | Notes |
 |---|---|---|
 | [NHL](docs/sources/nhl.md) (`api-web.nhle.com`, `api.nhle.com/stats/rest`) | `sports_ingest/nhl` | public, no auth |
