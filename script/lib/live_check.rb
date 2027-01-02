@@ -64,7 +64,7 @@ module LiveCheck
   # +keys+ are the columns the reader needs, so a renamed one shows up here.
   def self.nflverse_checks
     {
-      "players/players.csv" => SportsIngest::Nflverse::Players::REQUIRED | %w[espn_id pfr_id],
+      "players/players.csv" => SportsIngest::Nflverse::Players::REQUIRED | SportsIngest::Nflverse::IdMap::REQUIRED,
       "rosters/roster_2025.csv" => SportsIngest::Nflverse::Rosters::REQUIRED,
       "stats_player/stats_player_week_2025.csv" => SportsIngest::Nflverse::PlayerStats::WEEKLY_REQUIRED,
       "stats_player/stats_player_reg_2025.csv" => SportsIngest::Nflverse::PlayerStats::SEASON_REQUIRED

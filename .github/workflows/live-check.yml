@@ -1,7 +1,7 @@
 name: Live check
 
-# Asks the live NHL endpoints, once a day, whether the gem's requests still work (#145). CI is
-# offline (ADR 0013) and never sees the NHL change. This workflow is separate on purpose: it has no
+# Asks the live NHL endpoints, once a day, whether the gem's requests still work (#145), and reads
+# each nflverse file's header row (#155). CI is offline (ADR 0013) and never sees a source change. This workflow is separate on purpose: it has no
 # pull_request trigger, so it can never gate a PR. ESPN and the licensed sources are out of scope
 # (they need secrets, and Actions has none).
 
@@ -25,7 +25,7 @@ env:
 
 jobs:
   live-check:
-    name: NHL endpoints
+    name: NHL endpoints and nflverse headers
     # Scheduled runs on a fork would have nowhere to file the issue.
     if: github.repository == 'BryceARich/sports_ingest'
     runs-on: ubuntu-24.04

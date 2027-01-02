@@ -56,6 +56,17 @@ RSpec.describe SportsIngest::Nflverse::PlayerStats do
       expect { stats.season(seasons: [2025]) }.to raise_error(SportsIngest::SourceChangedError, /no recent_team column/)
     end
 
+    it "raises for any required weekly column that is missing" do
+      described_class::WEEKLY_REQUIRED.each do |column|
+        header, *rows = fixture("stats_player_week_2025.csv").lines
+        publish("stats_player_week_2025.csv", [header.sub(/(?<=\A|,)#{column}(?=,)/, "renamed"), *rows].join)
+        fresh = described_class.new(downloader: downloader, processed: nil, today: Date.new(2026, 11, 24))
+        FileUtils.rm_rf(dir)
+
+        expect { fresh.weekly(seasons: [2025]) }.to raise_error(SportsIngest::SourceChangedError, /#{column}/)
+      end
+    end
+
     it "maps identity and game fields, and keeps numeric stats as Integers and Floats" do
       qb = stats.weekly(seasons: [2025]).first
 
