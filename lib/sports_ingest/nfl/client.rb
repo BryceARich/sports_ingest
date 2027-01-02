@@ -24,7 +24,7 @@ module SportsIngest
       #   Ignored when +http:+ is given.
       # @raise [ConfigurationError] if +ttl+ isn't a non-negative Integer
       def initialize(http: nil, configuration: nil, ttl: nil)
-        @http = http || Cache::Raw.new(client: HTTP::Client.new(source: SOURCE, configuration: configuration),
+        @http = http || Cache::Raw.new(client: HTTP::Client.new(source: self.class::SOURCE, configuration: configuration),
           configuration: configuration, ttl: ttl)
       end
 
@@ -36,16 +36,16 @@ module SportsIngest
       # @raise [HTTPError] on any other failure, as {HTTP::Client#get} does
       # @raise [ParseError] if the body isn't JSON
       def get_json(path)
-        response = @http.get("#{BASE_URL}/#{path.to_s.delete_prefix("/")}")
+        response = @http.get("#{self.class::BASE_URL}/#{path.to_s.delete_prefix("/")}")
         JSON.parse(response.body)
       rescue JSON::ParserError => e
         raise ParseError.new("ESPN sent a body that isn't JSON from #{response.url}: #{e.message[0, 100]}",
-          source: SOURCE)
+          source: self.class::SOURCE)
       end
 
       # @return [String]
       def inspect
-        "#<#{self.class.name} #{BASE_URL}>"
+        "#<#{self.class.name} #{self.class::BASE_URL}>"
       end
     end
   end

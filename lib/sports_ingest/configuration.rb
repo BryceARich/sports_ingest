@@ -45,6 +45,7 @@ module SportsIngest
     DEFAULT_TTLS = {
       nhl: 3600,
       nfl: 3600,
+      ncaaf: 3600,
       espn: 900,
       nflverse: 86_400
     }.freeze

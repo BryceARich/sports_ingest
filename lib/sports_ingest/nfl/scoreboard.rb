@@ -21,17 +21,27 @@ module SportsIngest
       # @raise [SourceChangedError] if the payload isn't shaped as expected
       # @raise [HTTPError, ParseError] as {Client#get_json} does
       def current
-        events = @client.get_json("scoreboard").fetch("events")
-        raise TypeError, "events is a #{events.class}, not an Array" unless events.is_a?(Array)
-
-        events.map { |event| GameScore.parse(event) }.sort_by { |game| [game.start_time, game.id] }
-      rescue KeyError, TypeError, NoMethodError => e
-        raise SourceChangedError.new("NFL scores aren't shaped as expected: #{e.message}", source: Client::SOURCE)
+        games(@client.get_json("scoreboard"))
       end
 
       # @return [String]
       def inspect
         "#<#{self.class.name}>"
+      end
+
+      private
+
+      def league
+        :nfl
+      end
+
+      def games(payload)
+        events = payload.fetch("events")
+        raise TypeError, "events is a #{events.class}, not an Array" unless events.is_a?(Array)
+
+        events.map { |event| GameScore.parse(event, league: league) }.sort_by { |game| [game.start_time, game.id] }
+      rescue KeyError, TypeError, NoMethodError => e
+        raise SourceChangedError.new("#{league.upcase} scores aren't shaped as expected: #{e.message}", source: league)
       end
     end
   end

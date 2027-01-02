@@ -66,6 +66,34 @@ module SportsIngest
       GoalEvents.new(client: client).fetch(game_id)
     end
 
+    # One game's plays so far, live or finished. See {Plays}.
+    #
+    # @param game_id [Integer, String] the NHL game ID, all digits
+    # @param client [Client, nil] what the NHL is read through; +nil+ means a new {Client} that
+    #   keeps entries fresh for {Scoreboard::TTL} seconds
+    # @return [Array<Play>] in game order; empty before the first play
+    # @raise [ArgumentError] if +game_id+ isn't all digits
+    # @raise [NotFound] if the NHL has no such game
+    # @raise [SourceChangedError] if the payload isn't shaped as expected
+    # @raise [HTTPError, ParseError] if the request fails
+    # @example
+    #   SportsIngest::NHL.plays(2026020378).select(&:goal?).map { |p| [p.period, p.clock, p.team, p.scorer_id] }
+    def self.plays(game_id, client: nil)
+      Plays.new(client: client).of(game_id)
+    end
+
+    # One game's play-by-play as the NHL sends it, to save; {Plays.parse} reads it back.
+    #
+    # @param game_id [Integer, String] the NHL game ID, all digits
+    # @param client [Client, nil] what the NHL is read through; as for {.plays}
+    # @return [Hash] the parsed JSON
+    # @raise [ArgumentError] if +game_id+ isn't all digits
+    # @raise [NotFound] if the NHL has no such game
+    # @raise [HTTPError, ParseError] if the request fails
+    def self.play_by_play(game_id, client: nil)
+      Plays.new(client: client).payload(game_id)
+    end
+
     # One game's team stats so far, home and away: shots, hits, blocked shots, faceoffs, giveaways,
     # takeaways, penalty minutes and power play. See {TeamStats}.
     #
