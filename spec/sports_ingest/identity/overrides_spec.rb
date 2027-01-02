@@ -11,9 +11,9 @@ RSpec.describe SportsIngest::Identity::Overrides do
     end
 
     it "finds an override by source name, whatever the spelling" do
-      overrides = described_class.new([{"source" => "puckpedia", "source_name" => "Tim Stützle", "canonical_id" => 8482116}])
+      overrides = described_class.new([{"source" => "example", "source_name" => "Tim Stützle", "canonical_id" => 8482116}])
 
-      expect(overrides.find(source: :puckpedia, name: "STUTZLE, TIM")).to eq(["8482116", 'puckpedia name "tim stutzle"'])
+      expect(overrides.find(source: :example, name: "STUTZLE, TIM")).to eq(["8482116", 'example name "tim stutzle"'])
     end
 
     it "prefers an ID override over a name override" do

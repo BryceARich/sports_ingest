@@ -91,11 +91,12 @@ never committed), so each contributor uses their own and no account names live i
 
 ## The licensed-data rule
 
-Evolving-Hockey and PuckPedia data is licensed to the user personally. **It never enters git.**
+**Evolving-Hockey and PuckPedia data never enters git.** The Evolving-Hockey data is licensed to the
+user personally.
 
 - Never commit real EH or PuckPedia exports, or anything derived from them (cached JSON, snapshots).
 - Data and cache directories default to locations **outside the repo** (or gitignored paths).
-- Test fixtures for these sources use the **real column layouts with invented values**.
+- Evolving-Hockey test fixtures use the **real column layouts with invented values**.
 - Don't add code that scrapes or auto-downloads from either. Input is manually exported EH files.
 - PuckPedia is not an eligible source: no import, parser, fixture or column layout
   ([ADR 0052](docs/adr/0052-automated-access-to-licensed-sources.md)).

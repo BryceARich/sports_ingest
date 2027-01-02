@@ -81,5 +81,5 @@ per-source endpoints, limits and terms in [`docs/sources/`](docs/sources/README.
 ## License
 
 The code is available under the [MIT License](LICENSE.txt). The license covers this code only:
-data you read with it stays under each source's own terms, and Evolving-Hockey and PuckPedia
-exports are licensed to you personally and never belong in this repo.
+data you read with it stays under each source's own terms. Evolving-Hockey exports are licensed to
+you personally, and neither they nor any PuckPedia data belong in this repo.
