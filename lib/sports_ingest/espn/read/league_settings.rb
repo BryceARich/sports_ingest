@@ -19,6 +19,11 @@ module SportsIngest
       #   hold, such as +{"G" => 4}+. Positions with no limit (ESPN sends +-1+) are left out; a 0 is
       #   kept for a known position and dropped for an ID no player has
       # - +:teams+: one Hash per team: +:id+, +:abbrev+, +:name+, +:owners+ (display names)
+      # - +:draft_order+: the round-one order as team IDs, first pick first, or +nil+ when ESPN sends
+      #   none or the list isn't every team exactly once. ESPN can hold an order before a draw, so
+      #   read it with +:draft_order_type+
+      # - +:draft_order_type+: ESPN's +orderType+, such as +"MANUAL"+ or +"DRAFT_START"+, or +nil+
+      # - +:draft_time+: when the draft is set to start, as a UTC Time, or +nil+
       #
       # Member IDs (ESPN's +SWID+ values, one of which is the configured cookie) are left out.
       # Nothing is written to the processed cache; the raw cache holds the response.
@@ -86,7 +91,7 @@ module SportsIngest
             roster_slots: roster_slots(object(settings, "rosterSettings", "settings")),
             position_limits: position_limits(settings["rosterSettings"]),
             teams: teams(payload)
-          }
+          }.then { |parsed| parsed.merge(draft(settings, parsed[:teams].map { it[:id] })) }
         end
 
         # @return [String]
@@ -95,6 +100,22 @@ module SportsIngest
         end
 
         private
+
+        def draft(settings, team_ids)
+          draft = settings["draftSettings"] || {}
+          changed!("draftSettings should be an object, got #{draft.class}") unless draft.is_a?(Hash)
+
+          order = draft["pickOrder"]
+          complete = order.is_a?(Array) && order.all?(Integer) && order.sort == team_ids.sort_by(&:to_i)
+          type = draft["orderType"]
+          millis = draft["date"]
+
+          {
+            draft_order: (order if complete && !order.empty?),
+            draft_order_type: (type if type.is_a?(String)),
+            draft_time: (Time.at(Rational(millis, 1000)).utc if millis.is_a?(Integer) && millis.positive?)
+          }
+        end
 
         def scoring_by_slot(items)
           items.each_with_object({}) do |item, by_slot|

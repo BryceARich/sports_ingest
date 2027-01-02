@@ -29,6 +29,37 @@ RSpec.describe SportsIngest::ESPN::Read::LeagueSettings do
     end
   end
 
+  describe "the draft" do
+    # ESPN's public default football draft settings (10 teams, no date), captured 2027-01-02.
+    let(:captured) { JSON.parse(File.read(File.expand_path("../../../fixtures/espn/ffl_default_draft_settings.json", __dir__))) }
+    let(:team_ids) { payload["teams"].map { it["id"] } }
+
+    def draft_of(settings)
+      payload["settings"]["draftSettings"] = settings
+      league_settings.parse(payload).slice(:draft_order, :draft_order_type, :draft_time)
+    end
+
+    it "carries the order when it names every team once" do
+      order = team_ids.reverse
+
+      expect(draft_of(captured.merge("pickOrder" => order, "date" => 1_788_134_400_000)))
+        .to eq(draft_order: order, draft_order_type: "DRAFT_START", draft_time: Time.utc(2026, 8, 31, 0, 0))
+    end
+
+    it "is nil when ESPN has no draft settings" do
+      expect(draft_of(nil)).to eq(draft_order: nil, draft_order_type: nil, draft_time: nil)
+    end
+
+    it "is nil when the order doesn't match the teams" do
+      expect(draft_of(captured)[:draft_order]).to be_nil
+      expect(draft_of(captured.merge("pickOrder" => team_ids + team_ids.take(1)))[:draft_order]).to be_nil
+    end
+
+    it "raises when draftSettings isn't an object" do
+      expect { draft_of([1]) }.to raise_error(SportsIngest::SourceChangedError, /draftSettings/)
+    end
+  end
+
   describe "#fetch" do
     before do
       stub_request(:get, url).to_return(status: 200, body: body,
