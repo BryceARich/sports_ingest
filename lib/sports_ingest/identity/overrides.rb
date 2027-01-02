@@ -13,7 +13,7 @@ module SportsIngest
     #   - source: evolving_hockey
     #     source_id: ELIAS.PETTERSSON2
     #     canonical_id: 8483678
-    #   - source: puckpedia
+    #   - source: espn
     #     source_name: Sebastian Aho
     #     canonical_id: 8478427
     #

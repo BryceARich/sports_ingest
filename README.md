@@ -17,8 +17,8 @@ projects (fantasy tools, dashboards, a future API) consume.
   processed cache of normalized models, both JSON on disk. No database.
 - **Load only what you use.** `require "sports_ingest/nhl"` loads core plus NHL, nothing else.
 - **Runs on a Raspberry Pi.** Core has no native-extension dependencies.
-- **Respect licensed data.** Evolving-Hockey and PuckPedia exports are read from files you export
-  yourself and never enter git.
+- **Respect licensed data.** Evolving-Hockey exports are read from files you export yourself and
+  never enter git. (PuckPedia is not a source: [ADR 0052](docs/adr/0052-automated-access-to-licensed-sources.md).)
 
 ## Sources
 
@@ -30,7 +30,7 @@ projects (fantasy tools, dashboards, a future API) consume.
 | [NFL live games](docs/sources/nfl.md) (`site.api.espn.com`) | `sports_ingest/nfl` | public, no auth, no cookies |
 | [ESPN Fantasy](docs/sources/espn.md) | `sports_ingest/espn` | read-only; private leagues need `espn_s2` + `SWID` cookies |
 | [nflverse releases](docs/sources/nflverse.md) | `sports_ingest/nflverse` | GitHub release files |
-| [Evolving-Hockey + PuckPedia](docs/sources/advanced_hockey.md) | `sports_ingest/advanced_hockey` | licensed, manually exported files only |
+| [Evolving-Hockey](docs/sources/advanced_hockey.md) | `sports_ingest/advanced_hockey` | licensed, manually exported files only |
 
 They arrive in milestones M2 to M6. So far: the NHL adapter, NFL live scores and plays, the Evolving-Hockey skater GAR import,
 the ESPN Fantasy client and nflverse release downloads. Each source's usage examples are in its

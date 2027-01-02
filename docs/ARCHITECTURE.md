@@ -17,7 +17,7 @@ flowchart LR
         nfl_api["ESPN site API (NFL)<br/>site.api.espn.com"]
         espn_api["ESPN Fantasy<br/>lm-api-reads.fantasy.espn.com"]
         nflverse_rel["nflverse<br/>GitHub release files"]
-        licensed["Evolving-Hockey + PuckPedia<br/>manually exported files<br/>(licensed, outside the repo)"]
+        licensed["Evolving-Hockey<br/>manually exported files<br/>(licensed, outside the repo)"]
     end
 
     subgraph core["Core (sports_ingest)"]

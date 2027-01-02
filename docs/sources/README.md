@@ -11,7 +11,7 @@ so these notes are the only record of what we rely on (ADR 0015).
 | ESPN site API (NFL live games) | [nfl.md](nfl.md) | `sports_ingest/nfl` | 2026-12-23 (no game live) |
 | ESPN Fantasy (read-only) | [espn.md](espn.md) | `sports_ingest/espn` | 2026-11-22 (public endpoints only) |
 | nflverse data releases | [nflverse.md](nflverse.md) | `sports_ingest/nflverse` | 2026-11-22 |
-| Evolving-Hockey and PuckPedia (licensed exports) | [advanced_hockey.md](advanced_hockey.md) | `sports_ingest/advanced_hockey` | not yet (M6) |
+| Evolving-Hockey (licensed exports) | [advanced_hockey.md](advanced_hockey.md) | `sports_ingest/advanced_hockey` | not yet (M6) |
 
 ## Keeping them current
 
