@@ -39,6 +39,10 @@ lines share one model.
 - **Keep the raw CSV rows.** No parsing, but every consumer re-does the NA handling and the integer
   versus float question, and it wouldn't match the models the other sources return.
 
+**Amended 2027-01-02 (#156):** nflverse stats change to the new season in August, the same rollover as ESPN
+football (ADR 0034), not March. `last:` counts back from the newest season that has a file, so it still
+works before that season's first games.
+
 ## Consequences
 
 - Stat names are the nflverse names, so consumers look them up as strings and get `nil` for a column
