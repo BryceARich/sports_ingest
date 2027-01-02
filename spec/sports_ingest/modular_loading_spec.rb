@@ -7,6 +7,7 @@ RSpec.describe "Modular loading" do
   source_modules = {
     "nhl" => "NHL",
     "nfl" => "NFL",
+    "ncaaf" => "NCAAF",
     "espn" => "ESPN",
     "nflverse" => "Nflverse",
     "advanced_hockey" => "AdvancedHockey"
@@ -36,7 +37,9 @@ RSpec.describe "Modular loading" do
 
   source_modules.each do |source, mod|
     it "loads only #{mod} and no CSV on require \"sports_ingest/#{source}\"" do
-      expect(loaded_after.call("sports_ingest/#{source}")).to eq([mod, "no csv"])
+      # College reuses the NFL's models, so it loads both (ADR 0188).
+      expected = (source == "ncaaf") ? "NFL,#{mod}" : mod
+      expect(loaded_after.call("sports_ingest/#{source}")).to eq([expected, "no csv"])
     end
 
     it "maps every file under lib/sports_ingest/#{source}/ to the constant its path names" do

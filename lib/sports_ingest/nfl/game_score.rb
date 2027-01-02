@@ -8,7 +8,12 @@ module SportsIngest
     #
     # +quarter+ and the clock are +nil+ before the game starts. +possession+, +down+, +distance+,
     # +yard_line+, +yards_to_endzone+, +red_zone+ and each side's timeouts exist only while the
-    # game is in progress, and are +nil+ whenever ESPN doesn't give them.
+    # game is in progress, and are +nil+ whenever ESPN doesn't give them. All are +nil+ at
+    # halftime. All but the timeouts are +nil+ when no down is waiting to be played, as after a
+    # score (ADR 0166).
+    #
+    # Values are what ESPN reports at that read. A score or clock can go backwards when ESPN
+    # corrects itself (or briefly gets it wrong), so don't treat a decrease as impossible.
     #
     # @!attribute [r] id
     #   @return [String] ESPN's event ID
@@ -32,16 +37,15 @@ module SportsIngest
     #   @return [Integer, nil] yards to go
     # @!attribute [r] yard_line
     #   @return [Integer, nil] yards from the home team's goal line, +0+ to +100+
-    #     (assumed; not yet seen live, see +docs/sources/nfl.md+)
     # @!attribute [r] yards_to_endzone
     #   @return [Integer, nil] yards the side with the ball has left, from +yard_line+ and
-    #     +possession+; rests on the same assumption as +yard_line+
+    #     +possession+
     # @!attribute [r] red_zone
     #   @return [Boolean, nil] ESPN's red zone flag
     # @!attribute [r] codes
     #   @return [Hash{Symbol => String}] ESPN's raw status name and state, as +:status+ and +:state+
     GameScore = Model.define(:id, :start_time, :phase, :quarter, :seconds_remaining, :home_team, :away_team,
-      :possession, :down, :distance, :yard_line, :yards_to_endzone, :red_zone, :codes)
+      :possession, :down, :distance, :yard_line, :yards_to_endzone, :red_zone, :codes, schema_version: 2)
 
     # Reopened so constants and methods resolve inside the class.
     class GameScore
@@ -146,9 +150,10 @@ module SportsIngest
         # Builds a score from one event of ESPN's scoreboard payload.
         #
         # @param event [Hash] ESPN's event object
+        # @param league [Symbol] +:nfl+ or +:ncaaf+
         # @return [GameScore]
         # @raise [SourceChangedError] if a field is missing or the wrong type
-        def parse(event)
+        def parse(event, league: :nfl)
           status = event.fetch("status")
           type = status.fetch("type")
           competition = event.fetch("competitions").fetch(0)
@@ -156,12 +161,18 @@ module SportsIngest
           home = sides.fetch("home")
           away = sides.fetch("away")
 
-          phase = phase_for(type, status.fetch("period"), event.fetch("id"))
+          phase = phase_for(type, status.fetch("period"), event.fetch("id"), league)
           live = LIVE_PHASES.include?(phase)
           started = live || phase == :final
-          situation = (live && competition["situation"]) || {}
-          possession = side_with_ball(situation["possession"], home, away)
-          yard_line = in_range(situation["yardLine"], 0..100)
+          # At halftime ESPN reports 0 timeouts and then 3, with a placeholder down.
+          situation = (live && phase != :halftime && competition["situation"]) || {}
+          down = in_range(situation["down"], 1..4)
+          # After a score ESPN gives down -1, or a down 1 with no downDistanceText for the kickoff
+          # to come, along with a leftover spot, possession and red zone flag.
+          down = nil if situation["downDistanceText"].to_s.strip.empty?
+          spot = down ? situation : {}
+          possession = side_with_ball(spot["possession"], home, away)
+          yard_line = in_range(spot["yardLine"], 0..100)
 
           new(
             id: event.fetch("id"),
@@ -169,27 +180,27 @@ module SportsIngest
             phase: phase,
             quarter: started ? in_range(status.fetch("period"), 1..) : nil,
             seconds_remaining: started ? Float(status.fetch("clock")).ceil : nil,
-            home_team: parse_side(home, started, in_range(situation["homeTimeouts"], 0..)),
-            away_team: parse_side(away, started, in_range(situation["awayTimeouts"], 0..)),
+            home_team: parse_side(home, started, in_range(situation["homeTimeouts"], 0..), league),
+            away_team: parse_side(away, started, in_range(situation["awayTimeouts"], 0..), league),
             possession: possession,
-            down: in_range(situation["down"], 1..4),
-            distance: in_range(situation["distance"], 0..),
+            down: down,
+            distance: in_range(spot["distance"], 0..),
             yard_line: yard_line,
             yards_to_endzone: yards_left(yard_line, possession),
-            red_zone: situation["isRedZone"],
+            red_zone: spot["isRedZone"],
             codes: {status: type.fetch("name"), state: type.fetch("state")}
           )
         rescue ArgumentError, IndexError, TypeError, NoMethodError => e
           id = event["id"] if event.is_a?(Hash)
-          raise SourceChangedError.new("NFL game #{id.inspect} isn't shaped as expected: #{e.message}",
-            source: Client::SOURCE)
+          raise SourceChangedError.new("#{league.upcase} game #{id.inspect} isn't shaped as expected: #{e.message}",
+            source: league)
         end
 
         private
 
         # A game ESPN lists as "in" stays live under a status name the gem doesn't know, so it
         # keeps being polled.
-        def phase_for(type, period, id)
+        def phase_for(type, period, id, league)
           name = type.fetch("name")
           case type.fetch("state")
           when "pre" then :pre
@@ -199,23 +210,26 @@ module SportsIngest
             when "STATUS_HALFTIME" then :halftime
             when "STATUS_END_PERIOD" then :end_of_quarter
             else
-              warn_unknown(name, id) unless PLAYING_STATUSES.include?(name)
+              warn_unknown(name, id, league) unless PLAYING_STATUSES.include?(name)
               (period > 4) ? :overtime : :in_progress
             end
           else :unknown
           end
         end
 
-        def warn_unknown(name, id)
+        def warn_unknown(name, id, league)
           return unless WARNED.add?(name)
 
-          Kernel.warn("sports_ingest: NFL game #{id} has an unknown status #{name.inspect}; " \
+          Kernel.warn("sports_ingest: #{league.upcase} game #{id} has an unknown status #{name.inspect}; " \
             "it reads as in play (see GameScore#codes)")
         end
 
-        def parse_side(side, started, timeouts)
+        def parse_side(side, started, timeouts, league)
           team = side.fetch("team")
-          {id: team.fetch("id"), tri_code: team.fetch("abbreviation"),
+          # ESPN ranks an unranked team 99.
+          rank = side.dig("curatedRank", "current")
+          {id: team.fetch("id"), tri_code: team.fetch("abbreviation"), name: team["shortDisplayName"],
+           rank: (rank if (1..25).cover?(rank)), league: league,
            score: started ? Integer(side.fetch("score"), 10) : nil, timeouts: timeouts}
         end
 

@@ -34,3 +34,7 @@ was live when this was built.
 
 The names and meanings of the in-game fields are unverified until a live game is captured, and the
 specs for live states use invented payloads.
+
+**Since (#166):** a game has now been captured live, which confirmed those names and `yardLine`.
+It also showed a score drop by 3 for one read at halftime. `NFL.scores` reports what ESPN says, so
+consumers that react to score changes must expect a decrease.
