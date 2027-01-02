@@ -1,5 +1,6 @@
 # frozen_string_literal: true
 
+require "csv"
 require "date"
 
 # The daily live check of the NHL endpoints the gem reads (#145). It makes one small request per
@@ -59,6 +60,17 @@ module LiveCheck
       keys: %w[playerId goalieFullName gamesPlayed savePct])
   ].freeze
 
+  # The header row of each nflverse file the gem reads, from a season that always exists (#155). Its
+  # +keys+ are the columns the reader needs, so a renamed one shows up here.
+  def self.nflverse_checks
+    {
+      "players/players.csv" => SportsIngest::Nflverse::Players::REQUIRED | SportsIngest::Nflverse::IdMap::REQUIRED,
+      "rosters/roster_2025.csv" => SportsIngest::Nflverse::Rosters::REQUIRED,
+      "stats_player/stats_player_week_2025.csv" => SportsIngest::Nflverse::PlayerStats::WEEKLY_REQUIRED,
+      "stats_player/stats_player_reg_2025.csv" => SportsIngest::Nflverse::PlayerStats::SEASON_REQUIRED
+    }.map { |path, columns| Check.new(name: "nflverse #{File.basename(path, ".csv")}", host: :nflverse, path: path, rows: [], keys: columns) }
+  end
+
   # Runs every check.
   #
   # @param client [SportsIngest::NHL::Client] a client whose requests aren't cached
@@ -95,10 +107,20 @@ module LiveCheck
   # @param check [Check] the endpoint to fetch
   # @return [Hash, Array] the parsed JSON
   def self.fetch(client, check)
+    return header_of(client, check.path) if check.host == :nflverse
     return client.get_json(check.path) if check.host == :web
     return client.stats_json(check.path, params: {limit: 1}) if check.path == "team"
 
     client.stats_json(check.path, params: client.season_params(season_id: SEASON_ID, game_type_code: 2, limit: 1))
+  end
+
+  # @param client [#get] an HTTP client
+  # @param path [String] a release file, as +tag/name.csv+
+  # @return [Hash{String => nil}] the file's column names, as keys
+  def self.header_of(client, path)
+    body = client.get("#{SportsIngest::Nflverse::ReleaseDownloader::BASE_URL}/#{path}").body
+    line = body.dup.force_encoding(Encoding::UTF_8).delete_prefix("\uFEFF").lines.first.to_s
+    CSV.parse_line(line).to_a.to_h { |column| [column, nil] }
   end
 
   # A Markdown report for the +live-check+ issue.
@@ -107,12 +129,12 @@ module LiveCheck
   # @return [String] a table of the failures, or a line saying all passed
   def self.report(results)
     failed = results.reject(&:ok)
-    return "All #{results.size} NHL endpoints answered with the expected fields." if failed.empty?
+    return "All #{results.size} endpoints answered with the expected fields." if failed.empty?
 
     rows = failed.map do |r|
       "| `#{r.check.name}` | `#{r.check.path}` | #{r.status || "no response"} | #{r.detail.to_s.tr("|\n", "  ")[0, 300]} |"
     end
-    ["#{failed.size} of #{results.size} NHL endpoints failed.", "",
+    ["#{failed.size} of #{results.size} endpoints failed.", "",
       "| Endpoint | Path | Status | Error |", "|---|---|---|---|", *rows].join("\n")
   end
 end

@@ -109,10 +109,10 @@ so prefer the direct download URL and `timestamp.json` over listing.
   `season_type` (`REG` or `POST`) column and `opponent_team`; `stats_player_reg_<season>.csv` is
   regular season only, with no `week`. Both key players by GSIS `player_id`. Stat cells can be `NA`
   (a stat that doesn't apply to the position), which `PlayerStats` reads as missing
-  ([ADR 0041](../adr/0041-nflverse-player-stats-models.md)). Column names were not checked
-  against a live download when M5-02 was written; the specs use
-  invented fixtures in `spec/fixtures/nflverse/` with this layout. Check the header of a real file
-  before relying on a column name.
+  ([ADR 0041](../adr/0041-nflverse-player-stats-models.md)). Headers were checked against the live
+  files on 2027-01-02: the weekly file names the team `team`, the season file `recent_team`.
+  `script/live-check` reads each file's header row daily (#155); the specs' fixtures in
+  `spec/fixtures/nflverse/` use the real header rows with invented values.
 - **`player_stats` is the old tag.** Its `timestamp.json` stopped at 2025-05-07; current player
   stats are under `stats_player`. Don't read `player_stats`.
 - **Season files appear as the season goes**: `stats_player_week_2026.csv` exists during the 2026

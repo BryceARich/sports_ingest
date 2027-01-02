@@ -95,6 +95,6 @@ RSpec.describe SportsIngest::Nflverse::IdMap do
     stub_request(:get, "#{base}/players.csv").to_return(status: 200, body: "display_name,espn_id\nX,1\n",
       headers: {"Content-Type" => "text/csv"})
 
-    expect { map.players }.to raise_error(SportsIngest::SourceChangedError, /no gsis_id column/)
+    expect { map.players }.to raise_error(SportsIngest::SourceChangedError, /no gsis_id, .*column/)
   end
 end

@@ -32,6 +32,9 @@ module SportsIngest
       # Source name to the nflverse column that holds that source's ID.
       ID_COLUMNS = {"espn" => "espn_id", "pfr" => "pfr_id"}.freeze
 
+      # Columns the players file must have: every one an entry or a lookup is read from.
+      REQUIRED = ["gsis_id", "display_name", "position", *ID_COLUMNS.values].freeze
+
       # @param downloader [ReleaseDownloader, #fetch] fetches the file
       # @param processed [Cache::Processed, nil] where the table is saved; +nil+ skips saving
       def initialize(downloader: ReleaseDownloader.new, processed: Cache::Processed.new)
@@ -43,7 +46,7 @@ module SportsIngest
       #
       # @return [Array<PlayerId>] in GSIS ID order
       # @raise [ParseError] if the file isn't CSV
-      # @raise [SourceChangedError] if the file has no +gsis_id+ column
+      # @raise [SourceChangedError] if the file lacks one of {REQUIRED}
       # @raise [HTTPError] if the network fails and there's no local copy
       def players
         @players ||= load_players
@@ -95,7 +98,8 @@ module SportsIngest
 
       def parse(text)
         table = CSV.parse(text, headers: true)
-        raise SourceChangedError.new("#{FILE} has no gsis_id column", source: SOURCE) unless table.headers.include?("gsis_id")
+        missing = REQUIRED - table.headers
+        raise SourceChangedError.new("#{FILE} has no #{missing.join(", ")} column", source: SOURCE) unless missing.empty?
 
         table.filter_map do |row|
           gsis_id = cell(row["gsis_id"])
