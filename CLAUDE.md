@@ -14,6 +14,7 @@ Sources, in build order:
 |---|---|---|
 | NHL (`api-web.nhle.com`, `api.nhle.com/stats/rest`) | `sports_ingest/nhl` | public, no auth |
 | NFL live games (`site.api.espn.com`) | `sports_ingest/nfl` | public, no auth, no cookies |
+| College football live games (`site.api.espn.com`) | `sports_ingest/ncaaf` | public, no auth; loads `nfl` too |
 | ESPN Fantasy (`lm-api-reads.fantasy.espn.com`) | `sports_ingest/espn` | read-only; private leagues need `espn_s2` + `SWID` cookies |
 | nflverse releases | `sports_ingest/nflverse` | GitHub release files |
 | Evolving-Hockey + PuckPedia | `sports_ingest/advanced_hockey` | **licensed**, manually exported files only |
