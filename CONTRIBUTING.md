@@ -53,6 +53,12 @@ the full rules are in [`CLAUDE.md`](CLAUDE.md), and setup is in [`docs/SETUP.md`
 - `bundle exec rspec`, `bundle exec rubocop` and `bundle exec rake changelog:check adr:check`
   must pass, and specs must run offline.
 
+## GitHub Actions
+
+Pin every action to a full commit SHA with its version in a comment
+(`uses: actions/checkout@<40 hex characters> # v5.1.0`), never a tag, which can be moved to other code.
+Dependabot proposes the updates (`.github/dependabot.yml`).
+
 ## Releases
 
 1. Bump `SportsIngest::VERSION`.

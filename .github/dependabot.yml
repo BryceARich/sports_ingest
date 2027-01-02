@@ -1,0 +1,12 @@
+# Proposes updates to the pinned actions and the gems (#162). Actions are pinned to commit SHAs with
+# the version in a comment; Dependabot updates both.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+  - package-ecosystem: bundler
+    directory: /
+    schedule:
+      interval: weekly
