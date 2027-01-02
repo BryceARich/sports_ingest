@@ -25,6 +25,26 @@ RSpec.describe SportsIngest::Cache::Raw do
         headers: {"Content-Type" => "application/json", "Set-Cookie" => "session=xyz"})
     end
 
+    it "returns the response, warning once, when it can't be cached" do
+      described_class.instance_variable_set(:@write_warned, false)
+      allow(store).to receive(:write).and_raise(SportsIngest::Error, "No space left on device")
+
+      expect { 2.times { expect(fetch_once.body).to eq('{"ok":true}') } }
+        .to output(/\Asports_ingest: the cache isn't being written.*No space left on device\n\z/).to_stderr
+    end
+
+    it "treats a cache it can't read as a miss, on a real disk" do
+      described_class.instance_variable_set(:@write_warned, true)
+      Dir.mktmpdir do |dir|
+        file = File.join(dir, "not-a-directory")
+        File.write(file, "")
+        blocked = described_class.new(client: client, store: SportsIngest::Cache::DiskStore.new(file), configuration: config, clock: -> { now })
+
+        expect(blocked.get(url).body).to eq('{"ok":true}')
+        expect { SportsIngest::Cache::DiskStore.new(file).read("nhl/ab/cd") }.to raise_error(SportsIngest::Error, /can't read cache file/)
+      end
+    end
+
     it "makes no HTTP request for a second identical call within the TTL" do
       first = fetch_once
       now_later = now + 599

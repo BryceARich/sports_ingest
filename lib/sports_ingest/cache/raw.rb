@@ -43,8 +43,23 @@ module SportsIngest
 
       @last_sweeps = {}
       @sweep_mutex = Mutex.new
+      @write_warned = false
 
       class << self
+        # Reports a failed cache write, once per process (ADR 0158).
+        #
+        # @api private
+        # @param error [Error] why the write failed
+        # @return [void]
+        def warn_write_failed(error)
+          @sweep_mutex.synchronize do
+            next if @write_warned
+
+            @write_warned = true
+            Kernel.warn("sports_ingest: the cache isn't being written, so responses are fetched again: #{error.message}")
+          end
+        end
+
         # Whether the automatic sweep of a store is due, recording +now+ as its last sweep if so.
         #
         # @api private
@@ -109,7 +124,8 @@ module SportsIngest
         client.respond_to?(:source) ? client.source : nil
       end
 
-      # Fetches +url+ through the cache. Takes the same arguments as {HTTP::Client#get}.
+      # Fetches +url+ through the cache. Takes the same arguments as {HTTP::Client#get}. A response
+      # that arrived is returned even if it can't be cached, with one warning per process.
       #
       # @param url [String, URI::HTTP] an +http+ or +https+ URL
       # @param params [Hash{#to_s => #to_s}] query parameters
@@ -119,7 +135,6 @@ module SportsIngest
       # @raise [AuthError, NotFound, ParseError] as {HTTP::Client#get} does
       # @raise [HTTPError] as {HTTP::Client#get} does, when nothing unevicted is cached to fall
       #   back on
-      # @raise [Error] if the disk store can't write
       def get(url, params: {}, headers: {})
         key = key_for(url, params, headers)
         target = store
@@ -138,8 +153,7 @@ module SportsIngest
           return cached.with(stale: true)
         end
 
-        target.write(key, dump(response))
-        prune(target) if self.class.sweep_due?(sweep_id(target), @clock.call)
+        save(target, key, response)
         response
       end
 
@@ -248,6 +262,13 @@ module SportsIngest
         }
       end
 
+      def save(target, key, response)
+        target.write(key, dump(response))
+        prune(target) if self.class.sweep_due?(sweep_id(target), @clock.call)
+      rescue Error => e
+        self.class.warn_write_failed(e)
+      end
+
       def load(target, key)
         entry = target.read(key)
         return nil unless entry.is_a?(Hash) && entry["schema_version"] == SCHEMA_VERSION
@@ -256,8 +277,8 @@ module SportsIngest
         HTTP::Response.new(status: entry["status"], headers: entry["headers"].dup,
           body: body.force_encoding(entry["encoding"]), url: entry["url"],
           fetched_at: Time.iso8601(entry["fetched_at"]))
-      rescue ArgumentError, TypeError, NoMethodError
-        nil # a damaged entry reads as a miss
+      rescue ArgumentError, TypeError, NoMethodError, Error
+        nil # a damaged or unreadable entry reads as a miss
       end
     end
   end

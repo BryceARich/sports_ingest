@@ -43,8 +43,11 @@ module SportsIngest
         raise ParseError, "#{path} must hold a list of overrides" unless data.nil? || data.is_a?(Array)
 
         new(data || [])
-      rescue Psych::SyntaxError => e
+      rescue Psych::Exception => e
+        # Also a date or an alias, which safe loading refuses.
         raise ParseError, "#{path} isn't valid YAML: #{e.message}"
+      rescue SystemCallError => e
+        raise ConfigurationError, "can't read overrides file #{path}: #{e.message}"
       end
 
       # @param entries [Array<Hash>] entries as the file holds them; keys may be strings or symbols
