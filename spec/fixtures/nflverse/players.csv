@@ -1,7 +1,7 @@
-gsis_id,display_name,position,espn_id,pfr_id
-00-0000001,Example Quarterback,QB,1001,ExamQu00
-00-0000002,Example Receiver,WR,1002,ExamRe00
-00-0000003,Example Kicker,K,1003,
-00-0000004,Shared Id One,RB,1004,
-00-0000005,Shared Id Two,RB,1004,
-,No Gsis Row,TE,1006,
+gsis_id,display_name,common_first_name,first_name,last_name,short_name,football_name,suffix,esb_id,nfl_id,pfr_id,pff_id,otc_id,espn_id,smart_id,birth_date,position_group,position,ngs_position_group,ngs_position,height,weight,headshot,college_name,college_conference,jersey_number,rookie_season,last_season,latest_team,status,ngs_status,ngs_status_short_description,years_of_experience,pff_position,pff_status,draft_year,draft_round,draft_pick,draft_team
+00-0000001,Example Quarterback,,,,,,,,,ExamQu00,,,1001,,,,QB,,,,,,,,,,,,,,,,,,,,,
+00-0000002,Example Receiver,,,,,,,,,ExamRe00,,,1002,,,,WR,,,,,,,,,,,,,,,,,,,,,
+00-0000003,Example Kicker,,,,,,,,,,,,1003,,,,K,,,,,,,,,,,,,,,,,,,,,
+00-0000004,Shared Id One,,,,,,,,,,,,1004,,,,RB,,,,,,,,,,,,,,,,,,,,,
+00-0000005,Shared Id Two,,,,,,,,,,,,1004,,,,RB,,,,,,,,,,,,,,,,,,,,,
+,No Gsis Row,,,,,,,,,,,,1006,,,,TE,,,,,,,,,,,,,,,,,,,,,

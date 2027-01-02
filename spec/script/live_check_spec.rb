@@ -37,6 +37,20 @@ RSpec.describe LiveCheck do
 
   let(:check) { described_class::Check.new(name: "skater", host: :stats, path: "skater/summary", rows: ["data"], keys: %w[playerId points]) }
 
+  it "checks the header row of each nflverse file for the columns the gem reads" do
+    require "sports_ingest/nflverse"
+    checks = described_class.nflverse_checks
+    http = Object.new
+    body = "\uFEFF#{checks.flat_map(&:keys).uniq.join(",")}\n1,2\n".b
+    http.define_singleton_method(:get) { |_| Struct.new(:body).new(body) }
+
+    expect(described_class.run(http, checks: checks).map(&:ok)).to eq([true] * 4)
+
+    renamed = body.sub(",team,", ",squad,")
+    http.define_singleton_method(:get) { |_| Struct.new(:body).new(renamed) }
+    expect(described_class.run(http, checks: checks).reject(&:ok).map(&:detail).uniq).to eq(["missing fields: team"])
+  end
+
   it "passes when the first row has the expected fields" do
     result = described_class.run_one(client.new("skater/summary" => {"data" => [{"playerId" => 1, "points" => 2}]}), check)
     expect(result).to have_attributes(ok: true, status: 200)
@@ -72,7 +86,7 @@ RSpec.describe LiveCheck do
   describe ".report" do
     it "says everything passed" do
       ok = described_class::Result.new(check: check, ok: true, status: 200, detail: "ok")
-      expect(described_class.report([ok])).to eq("All 1 NHL endpoints answered with the expected fields.")
+      expect(described_class.report([ok])).to eq("All 1 endpoints answered with the expected fields.")
     end
 
     it "tables the failures with endpoint, status and error" do

@@ -48,6 +48,14 @@ RSpec.describe SportsIngest::Nflverse::PlayerStats do
       expect(rows.map { [it.week, it.player_id] }).to eq([[1, "00-0000001"], [1, "00-0000002"], [2, "00-0000002"]])
     end
 
+    it "raises when a column a model reads is renamed, in either file" do
+      publish("stats_player_week_2025.csv", fixture("stats_player_week_2025.csv").sub(",team,", ",squad,"))
+      publish("stats_player_reg_2025.csv", fixture("stats_player_reg_2025.csv").sub("recent_team", "squad"))
+
+      expect { stats.weekly(seasons: [2025]) }.to raise_error(SportsIngest::SourceChangedError, /no team column/)
+      expect { stats.season(seasons: [2025]) }.to raise_error(SportsIngest::SourceChangedError, /no recent_team column/)
+    end
+
     it "maps identity and game fields, and keeps numeric stats as Integers and Floats" do
       qb = stats.weekly(seasons: [2025]).first
 

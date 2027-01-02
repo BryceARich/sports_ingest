@@ -2,7 +2,7 @@
 # frozen_string_literal: true
 
 # Makes one small request per NHL endpoint the gem uses and checks for a 200 and the expected
-# fields (#145). Hits the live NHL, so it is not part of the test suite; the daily workflow
+# fields (#145), then reads the header row of each nflverse file (#155). Hits the live sources, so it is not part of the test suite; the daily workflow
 # .github/workflows/live-check.yml runs it.
 #
 #   script/live-check                      # prints one line per endpoint; exits 1 if any failed
@@ -11,6 +11,7 @@
 $LOAD_PATH.unshift File.expand_path("../lib", __dir__)
 require "optparse"
 require "sports_ingest/nhl"
+require "sports_ingest/nflverse"
 require_relative "lib/live_check"
 require_relative "lib/live_check_issue"
 
@@ -24,6 +25,9 @@ end.parse!
 # A client with no raw cache, so every run reaches the NHL.
 client = SportsIngest::NHL::Client.new(http: SportsIngest::HTTP::Client.new(source: :nhl))
 results = LiveCheck.run(client)
+# The release files are large, so this client waits longer.
+releases = SportsIngest::HTTP::Client.new(source: :nflverse, read_timeout: 120)
+results += LiveCheck.run(releases, checks: LiveCheck.nflverse_checks)
 results.each { |r| puts "#{r.ok ? "ok  " : "FAIL"} #{r.check.name} (#{r.check.path}): #{r.ok ? r.status : r.detail}" }
 File.write(report_path, LiveCheck.report(results) + "\n") if report_path
 if run_url

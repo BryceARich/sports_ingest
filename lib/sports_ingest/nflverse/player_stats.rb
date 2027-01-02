@@ -38,9 +38,16 @@ module SportsIngest
 
       # Columns that identify a row or describe it; every other column is a stat.
       ID_COLUMNS = %w[
-        player_id player_name player_display_name position position_group headshot_url recent_team
+        player_id player_name player_display_name position position_group headshot_url team recent_team
         season season_type week opponent_team
       ].freeze
+
+      # Columns a weekly file must have: every one a {PlayerWeekStats} field is read from. The weekly
+      # file names the team +team+.
+      WEEKLY_REQUIRED = %w[player_id player_display_name position team season_type week opponent_team].freeze
+
+      # Columns a season file must have. It names the team +recent_team+.
+      SEASON_REQUIRED = %w[player_id player_display_name position recent_team].freeze
 
       # Decimal and integer cells. Anything else ("NA", blank) isn't a stat value.
       NUMBER = /\A-?\d+(?:\.\d+)?(?:e[-+]?\d+)?\z/i
@@ -62,7 +69,7 @@ module SportsIngest
       # @raise [ArgumentError] for bad +seasons+ / +last+ (see {Seasons.resolve})
       # @raise [NotFound] if a season's file doesn't exist
       # @raise [HTTPError] if the network fails and there's no local copy
-      # @raise [SourceChangedError] if a file has no +player_id+ or +week+ column
+      # @raise [SourceChangedError] if a file lacks one of {WEEKLY_REQUIRED} or {SEASON_REQUIRED}
       # @raise [ParseError] if a file isn't CSV
       # @example
       #   stats.weekly(seasons: [2025]).count { it.week == 18 }
@@ -117,19 +124,19 @@ module SportsIngest
       end
 
       def parse_weekly(text, season:, file:)
-        table = parse_table(text, file: file, required: %w[player_id week])
+        table = parse_table(text, file: file, required: WEEKLY_REQUIRED)
         table.filter_map do |row|
           next if blank?(row["player_id"])
 
           PlayerWeekStats.new(player_id: row["player_id"], name: row["player_display_name"],
-            position: row["position"], team: row["recent_team"], season: season,
+            position: row["position"], team: row["team"], season: season,
             season_type: row["season_type"], week: week_of(row, file), opponent: row["opponent_team"],
             stats: stats_of(row))
         end.sort_by { [it.week, it.player_id] }
       end
 
       def parse_season(text, season:, file:)
-        table = parse_table(text, file: file, required: %w[player_id])
+        table = parse_table(text, file: file, required: SEASON_REQUIRED)
         table.filter_map do |row|
           next if blank?(row["player_id"])
 
