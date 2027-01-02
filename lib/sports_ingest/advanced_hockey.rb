@@ -3,7 +3,7 @@
 require_relative "../sports_ingest"
 
 module SportsIngest
-  # Evolving-Hockey and PuckPedia exports.
+  # Evolving-Hockey exports.
   module AdvancedHockey
     extend SourceLoader
 
