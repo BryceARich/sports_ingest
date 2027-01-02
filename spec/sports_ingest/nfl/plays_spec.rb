@@ -44,6 +44,64 @@ RSpec.describe SportsIngest::NFL::Plays do
       home_score: 7, away_score: 3, marks: [])
   end
 
+  describe "penalty flags" do
+    def flags(text, **options) = read(summary([play(1, text: text, **options)])).first.flags
+
+    def called(text, **options) = flags(text, **options).map { |f| [f.infraction, f.team_id, f.player, f.status, f.yards] }
+
+    it "reads an accepted flag, with the yards that were enforced" do
+      text = "(Shotgun) Pass short left.PENALTY on DAL-T.Smith, Offensive Holding, 4 yards, enforced at DAL 8 - No Play."
+
+      expect(called(text)).to eq([["offensive-holding", "6", "T.Smith", :accepted, 4]])
+      expect(flags(text).first).to have_attributes(name: "Offensive Holding", recognized?: true)
+    end
+
+    it "reads two flags on one play, one of them declined" do
+      text = "J.Doe to PHI 9.PENALTY on PHI-A.Roe, Face Mask, 15 yards, enforced at PHI 9.Penalty on PHI-B.Poe, Defensive Offside, declined."
+
+      expect(called(text)).to eq([["face-mask", "21", "A.Roe", :accepted, 15], ["defensive-offside", "21", "B.Poe", :declined, nil]])
+    end
+
+    it "reads offsetting flags and a team's own flag" do
+      text = "Penalty on DAL-T.Smith, Offensive Holding, offsetting, enforced at DAL 30 - No Play.Penalty on PHI, Defensive Too Many Men on Field, offsetting."
+
+      expect(called(text)).to eq([["offensive-holding", "6", "T.Smith", :offsetting, nil],
+        ["defensive-too-many-men-on-field", "21", nil, :offsetting, nil]])
+    end
+
+    it "reads a pre-snap flag, a spot foul and a flag after a score" do
+      expect(called("(Shotgun) PENALTY on DAL-T.Smith, False Start, 5 yards, enforced at DAL 30 - No Play."))
+        .to eq([["false-start", "6", "T.Smith", :accepted, 5]])
+      expect(called("Pass deep right incomplete.PENALTY on PHI-A.Roe, Defensive Pass Interference, 38 yards, enforced at DAL 40 - No Play."))
+        .to eq([["defensive-pass-interference", "21", "A.Roe", :accepted, 38]])
+      expect(called("J.Doe for 11 yards, TOUCHDOWN.PENALTY on DAL-J.Doe, Unsportsmanlike Conduct, 15 yards, enforced between downs.", scoring: true, home: 6))
+        .to eq([["unsportsmanlike-conduct", "6", "J.Doe", :accepted, 15]])
+    end
+
+    it "reads a kickoff foul, which has a spot in place of yards" do
+      expect(called("Kicks 70 yards.Penalty on DAL-K.Kim, Kickoff Out of Bounds, placed at PHI 40."))
+        .to eq([["kickoff-out-of-bounds", "6", "K.Kim", :accepted, nil]])
+    end
+
+    it "takes only the flags in the ruling that stands after a review" do
+      text = "J.Doe run.PENALTY on DAL-T.Smith, Offensive Holding, 10 yards.Review, and the play was REVERSED.J.Doe run.PENALTY on PHI-A.Roe, Face Mask, 15 yards."
+
+      expect(called(text).map(&:first)).to eq(["face-mask"])
+    end
+
+    it "keeps a flag it can't read, with its words, and one for a code that is neither team's" do
+      unread = flags("Run.Penalty on DAL-T.Smith, Something New, superseded.").first
+
+      expect(unread).to have_attributes(recognized?: false, infraction: nil, team_id: nil,
+        text: "Penalty on DAL-T.Smith, Something New, superseded.")
+      expect(called("Penalty on XYZ, Brand New Foul, 5 yards.")).to eq([["brand-new-foul", nil, nil, :accepted, 5]])
+    end
+
+    it "has no flags on a play without one" do
+      expect(flags("Rush up the middle.")).to eq([])
+    end
+  end
+
   it "has no down, distance or spot for a play without a snap" do
     expect(read(summary([play(1, type: "21", down: -1, yards: 0)])).first)
       .to have_attributes(down: nil, distance: nil, yards_to_endzone: nil)

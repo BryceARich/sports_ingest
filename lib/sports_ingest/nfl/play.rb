@@ -36,14 +36,18 @@ module SportsIngest
     #     later one (ADR 0188)
     # @!attribute [r] marks
     #   @return [Array<Mark>] what the play did, turnover first; empty for most plays
+    # @!attribute [r] flags
+    #   @return [Array<Flag>] the penalty flags that stood or were announced on the play; empty for most
     Play = Model.define(:id, :sequence, :quarter, :seconds_remaining, :type_id, :type, :text,
-      :team_id, :down, :distance, :yards_to_endzone, :home_score, :away_score, :marks)
+      :team_id, :down, :distance, :yards_to_endzone, :home_score, :away_score, :marks, :flags,
+      schema_version: 2)
 
     # Reopened so methods resolve inside the class.
     class Play
       # @param marks [Array<Mark, Hash>]
-      def initialize(marks: [], **fields)
-        super(marks: marks.map { |mark| Mark.coerce(mark) }, **fields)
+      # @param flags [Array<Flag, Hash>]
+      def initialize(marks: [], flags: [], **fields)
+        super(marks: marks.map { |mark| Mark.coerce(mark) }, flags: flags.map { |flag| Flag.coerce(flag) }, **fields)
       end
 
       # @return [Boolean] whether the play has a mark of this kind

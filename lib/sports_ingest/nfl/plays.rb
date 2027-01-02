@@ -94,7 +94,7 @@ module SportsIngest
 
         raw_plays(summary).map do |raw|
           after = {home: Integer(raw.fetch("homeScore")), away: Integer(raw.fetch("awayScore"))}
-          play = build(raw, after, marks(raw, score, after, teams, codes, scorers[raw.fetch("id")]))
+          play = build(raw, after, marks(raw, score, after, teams, codes, scorers[raw.fetch("id")]), flags(raw, codes))
           score = after
           play
         end
@@ -110,7 +110,7 @@ module SportsIngest
         all.to_h { |play| [play.fetch("id"), play] }.values.sort_by { |play| Integer(play.fetch("sequenceNumber"), 10) }
       end
 
-      def build(raw, score, marks)
+      def build(raw, score, marks, flags)
         start = raw["start"] || {}
         down = in_range(start["down"], 1..4)
         distance = in_range(start["distance"], 0..)
@@ -124,7 +124,7 @@ module SportsIngest
           type_id: raw.fetch("type").fetch("id").to_s, type: raw.fetch("type").fetch("text"),
           text: raw["text"].to_s, team_id: start.dig("team", "id")&.to_s,
           down: down, distance: down && distance, yards_to_endzone: down && yards,
-          home_score: score[:home], away_score: score[:away], marks: marks
+          home_score: score[:home], away_score: score[:away], marks: marks, flags: flags
         )
       end
 
@@ -152,6 +152,34 @@ module SportsIngest
         turnover = turnover_mark(raw, teams, codes, ruling, reversed, scores)
         [turnover, *scores].compact
       end
+
+      # Every flag in the final ruling's words. ESPN's own +penalty+ field names only one, and no team.
+      def flags(raw, codes)
+        ruling, = ruling_of(raw["text"].to_s)
+        ids = codes.invert
+        ruling.split(FLAG_START).drop(1).map { |words| flag(words.strip, ids) }
+      end
+
+      def flag(words, ids)
+        text = "Penalty on #{words}"
+        match = words.match(FLAG)
+        return Flag.new(text: text) unless match
+
+        code = match[:code].upcase
+        yards = match[:yards]
+        Flag.new(text: text, infraction: match[:name].downcase.gsub(/[^a-z0-9]+/, "-").delete_suffix("-"), name: match[:name],
+          team_id: ids[code] || ids[TEXT_CODES[code]], player: match[:player],
+          status: match[:outcome] ? match[:outcome].downcase.to_sym : :accepted, yards: yards && Integer(yards, 10))
+      end
+
+      # Where each flag's words begin.
+      FLAG_START = /penalty on /i
+      private_constant :FLAG_START
+
+      # A flag after {FLAG_START}: the team, its player if one is named, the infraction and what came of it.
+      # A kickoff foul says where the ball goes (+"placed at"+) in place of yards.
+      FLAG = /\A(?<code>[A-Z]{2,4})(?:-(?<player>[^,]+?))?, (?<name>[^,]+?), (?:(?<outcome>declined|offsetting)|(?<placed>placed at)|(?<yards>\d+) yards?)\b/i
+      private_constant :FLAG
 
       # What ESPN writes between an overturned ruling and the one that stands.
       REVERSAL = "the play was REVERSED"
@@ -227,7 +255,7 @@ module SportsIngest
       end
 
       # Codes play text writes differently from the team's own.
-      TEXT_CODES = {"ARZ" => "ARI", "BLT" => "BAL", "CLV" => "CLE", "HST" => "HOU"}.freeze
+      TEXT_CODES = {"ARZ" => "ARI", "BLT" => "BAL", "CLV" => "CLE", "HST" => "HOU", "LA" => "LAR", "WAS" => "WSH"}.freeze
       private_constant :TEXT_CODES
 
       # A player as play text writes one, such as +D.Thieneman+ or +A.St. Brown+.
