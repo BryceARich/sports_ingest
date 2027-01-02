@@ -3,8 +3,9 @@
 require "json"
 require "sports_ingest/nfl"
 
-# Offline. The fixture is two games of real scoreboards from 2026-12-23, trimmed to the fields the
-# gem reads; no game was live then, so live states are built here from ESPN's field names.
+# Offline. +scoreboard.json+ is two games of real scoreboards from 2026-12-23 and
+# +live_scoreboard.json+ is reads of a live game (see spec/fixtures/nfl/README.md), both trimmed.
+# Cases the capture didn't hit are built here from ESPN's field names.
 RSpec.describe SportsIngest::NFL::Scoreboard do
   subject(:scoreboard) { described_class.new(client: client) }
 
@@ -41,6 +42,7 @@ RSpec.describe SportsIngest::NFL::Scoreboard do
 
   def situation(**overrides)
     {"possession" => "6", "down" => 2, "distance" => 7, "yardLine" => 88, "isRedZone" => true,
+     "downDistanceText" => "2nd & 7 at PHI 12",
      "homeTimeouts" => 3, "awayTimeouts" => 1}.merge(overrides.transform_keys(&:to_s))
   end
 
@@ -71,6 +73,71 @@ RSpec.describe SportsIngest::NFL::Scoreboard do
       cache.write("nfl/scores", games, source: :nfl)
 
       expect(cache.read("nfl/scores", model: SportsIngest::NFL::GameScore).models).to eq(games)
+    end
+  end
+
+  describe "a recorded live game" do
+    let(:recorded) do
+      JSON.parse(File.read(File.expand_path("../../fixtures/nfl/live_scoreboard.json", __dir__), encoding: "UTF-8"))
+    end
+
+    def game(name)
+      stub_scoreboard("events" => [recorded.fetch(name)])
+      scoreboard.current.first
+    end
+
+    def timeouts(score) = [score.home_team.timeouts, score.away_team.timeouts]
+
+    def points(score) = [score.home_team.score, score.away_team.score]
+
+    {"scheduled" => :pre, "in_play" => :in_progress, "end_of_period" => :end_of_quarter,
+     "halftime" => :halftime, "final" => :final, "final_overtime" => :final,
+     "overtime_hand_made" => :overtime}.each do |name, phase|
+      it "reads #{name} as #{phase}" do
+        expect(game(name).phase).to eq(phase)
+      end
+    end
+
+    it "reads a down in play, measuring the spot from the home goal line" do
+      expect(game("in_play")).to have_attributes(possession: :home, down: 2, distance: 8, yard_line: 23,
+        yards_to_endzone: 77, red_zone: false)
+    end
+
+    it "reads a red zone drive by the away side" do
+      expect(game("red_zone")).to have_attributes(possession: :away, down: 1, distance: 10,
+        yards_to_endzone: 16, red_zone: true)
+    end
+
+    it "has a spot but no possession on a kickoff" do
+      expect(game("opening_kickoff")).to have_attributes(possession: nil, down: 1, yard_line: 21,
+        yards_to_endzone: nil)
+    end
+
+    it "counts a used timeout" do
+      expect(timeouts(game("team_timeout"))).to eq([2, 3])
+    end
+
+    %w[after_touchdown after_extra_point].each do |name|
+      it "has no down, spot or red zone #{name.tr("_", " ")}, but keeps timeouts" do
+        score = game(name)
+
+        expect(score).to have_attributes(possession: nil, down: nil, distance: nil, yard_line: nil,
+          yards_to_endzone: nil, red_zone: nil)
+        expect(timeouts(score)).to eq([3, 3])
+      end
+    end
+
+    it "has no situation at halftime, not even timeouts" do
+      score = game("halftime")
+
+      expect(score).to have_attributes(down: nil, yard_line: nil, red_zone: nil)
+      expect(timeouts(score)).to eq([nil, nil])
+    end
+
+    it "reports a score that drops and comes back, as ESPN did" do
+      reads = %w[score_before_drop score_dropped score_restored].map { |name| points(game(name)) }
+
+      expect(reads).to eq([[7, 10], [7, 7], [7, 10]])
     end
   end
 
@@ -122,9 +189,27 @@ RSpec.describe SportsIngest::NFL::Scoreboard do
     end
 
     it "drops the placeholders ESPN sends between plays" do
-      game = read(situation: {"down" => -1, "distance" => -1, "yardLine" => 35})
+      game = read(situation: situation(down: -1, distance: -1))
 
-      expect(game).to have_attributes(down: nil, distance: nil, yard_line: 35, yards_to_endzone: nil)
+      expect(game).to have_attributes(possession: nil, down: nil, distance: nil, yard_line: nil,
+        yards_to_endzone: nil, red_zone: nil)
+      expect([game.home_team.timeouts, game.away_team.timeouts]).to eq([3, 1])
+    end
+
+    it "keeps a distance of 0 on a real down" do
+      game = read(situation: situation(down: 4, distance: 0, downDistanceText: "4th & 0 at PHI 12"))
+
+      expect(game).to have_attributes(down: 4, distance: 0)
+    end
+
+    ["", "  "].each do |text|
+      it "has no down or spot when downDistanceText is #{text.inspect}" do
+        game = read(situation: situation(downDistanceText: text))
+
+        expect(game).to have_attributes(possession: nil, down: nil, distance: nil, yard_line: nil,
+          yards_to_endzone: nil, red_zone: nil)
+        expect([game.home_team.timeouts, game.away_team.timeouts]).to eq([3, 1])
+      end
     end
 
     it "reads out-of-range timeouts as nil" do

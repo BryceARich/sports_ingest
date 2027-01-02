@@ -85,6 +85,72 @@ RSpec.describe SportsIngest::Teams do
     expect(table).to eq(recorded)
   end
 
+  describe "college football" do
+    let(:teams) { described_class.all(sport: :football, league: :ncaaf) }
+    let(:recorded) do
+      JSON.parse(File.read(File.expand_path("../fixtures/nfl/college_teams.json", __dir__), encoding: "UTF-8"))
+    end
+
+    def college(code) = described_class.fetch(code, sport: :football, league: :ncaaf)
+
+    it "matches ESPN's recorded teams and conferences" do
+      conferences = recorded["conferences"].flat_map do |conference|
+        in_divisions = conference["divisions"].flat_map do |division|
+          division["teams"].map { |id| [id, [conference["name"], division["name"]]] }
+        end
+        conference["teams"].map { |id| [id, [conference["name"], nil]] } + in_divisions
+      end.to_h
+      expected = recorded["teams"].to_h do |team|
+        colors = ["##{team["color"]}".upcase, "##{team["alternateColor"]}".upcase]
+        [team["id"], [*team.values_at("abbreviation", "displayName", "location", "name", "shortDisplayName"),
+          *colors, *conferences.fetch(team["id"])]]
+      end
+      table = teams.to_h do |team|
+        [team.id, [team.tri_code, team.name, team.place_name, team.common_name, team.short_name,
+          *team.colors.values_at(:primary, :secondary), team.conference, team.division]]
+      end
+
+      expect(table).to eq(expected)
+    end
+
+    it "finds all 138 FBS teams by code and ESPN ID" do
+      expect(teams.size).to eq(138)
+      teams.each do |team|
+        expect(team.league).to eq(:ncaaf)
+        expect(college(team.tri_code)).to eq(team)
+        expect(described_class.find_by_source_id(:espn, team.id, sport: :football, league: :ncaaf)).to eq(team)
+      end
+    end
+
+    it "keeps long codes and punctuation as ESPN gives them" do
+      expect(college("wash").tri_code).to eq("WASH")
+      expect(college("TA&M").tri_code).to eq("TA&M")
+      expect(college("M-OH").tri_code).to eq("M-OH")
+    end
+
+    it "is apart from the NFL's table" do
+      expect(described_class.find("MICH", sport: :football)).to be_nil
+      expect(described_class.fetch("DAL", sport: :football).league).to eq(:nfl)
+      expect(described_class.find("DAL", sport: :football, league: :ncaaf)).to be_nil
+    end
+
+    it "lets only a college team go without a division, and fills in the league and short name" do
+      row = {sport: :football, id: "1", tri_code: "AAA", name: "A Team", place_name: "A", common_name: "Team",
+             conference: "C", colors: {primary: "#000000", secondary: "#FFFFFF"}}
+      pro = SportsIngest::Team.new(**row, division: "C East")
+
+      expect([pro.league, pro.short_name]).to eq([:nfl, "Team"])
+      expect(SportsIngest::Team.new(**row, league: :ncaaf).division).to be_nil
+      expect { SportsIngest::Team.new(**row) }.to raise_error(ArgumentError, /division/)
+      expect { SportsIngest::Team.new(**row, league: :cfl) }.to raise_error(ArgumentError, /cfl/)
+    end
+
+    it "rejects a league the sport has no table for" do
+      expect { described_class.all(league: :ncaaf) }.to raise_error(ArgumentError, /ncaaf/)
+      expect { described_class.all(sport: :football, league: :cfl) }.to raise_error(ArgumentError, /cfl/)
+    end
+  end
+
   it "gives every team well-formed colors" do
     teams.each do |team|
       expect(team.colors.keys).to eq(%i[primary secondary])
