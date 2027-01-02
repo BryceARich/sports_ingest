@@ -55,6 +55,13 @@ RSpec.describe SportsIngest::ESPN::Read::LeagueSettings do
       expect(draft_of(captured.merge("pickOrder" => team_ids + team_ids.take(1)))[:draft_order]).to be_nil
     end
 
+    it "raises when ESPN sends a field as another type" do
+      {"pickOrder" => "1,2,3", "orderType" => 3, "date" => "2026-08-31"}.each do |key, value|
+        expect { draft_of(captured.merge(key => value)) }.to raise_error(SportsIngest::SourceChangedError)
+      end
+      expect { draft_of(captured.merge("pickOrder" => ["1", "2"])) }.to raise_error(SportsIngest::SourceChangedError, /pickOrder/)
+    end
+
     it "raises when draftSettings isn't an object" do
       expect { draft_of([1]) }.to raise_error(SportsIngest::SourceChangedError, /draftSettings/)
     end

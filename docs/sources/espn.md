@@ -81,7 +81,8 @@ here with what it returns when an adapter starts using it.
 - **Round-one order** (M4-16): `mSettings` carries `settings.draftSettings` with `pickOrder` (team
   IDs), `orderType` and, on a scheduled league, `date` (epoch milliseconds). The public league defaults
   send `pickOrder` 1 to 10 with `orderType` `DRAFT_START` and no date (2027-01-02), so an order can be
-  there before anyone draws it. What a real league holds before its draw, and `date`, are unchecked.
+  there before anyone draws it. **Open question (from #171):** what a real league holds before its draw,
+  and its `date` field, are unchecked. Capture an undrafted league's `mSettings` to settle both.
 - **`mDraftDetail`** (M4-05) adds `draftDetail` to the league and to each `leagueHistory` entry:
   `drafted`, `inProgress` and `picks`. Each pick has `overallPickNumber`, `roundId`,
   `roundPickNumber`, `teamId` (the fantasy team in that league), `playerId` (ESPN's player ID) and

@@ -105,15 +105,17 @@ module SportsIngest
           draft = settings["draftSettings"] || {}
           changed!("draftSettings should be an object, got #{draft.class}") unless draft.is_a?(Hash)
 
-          order = draft["pickOrder"]
-          complete = order.is_a?(Array) && order.all?(Integer) && order.sort == team_ids.sort_by(&:to_i)
-          type = draft["orderType"]
-          millis = draft["date"]
+          order, type, millis = draft.values_at("pickOrder", "orderType", "date")
+          changed!("pickOrder should be an array of team IDs") unless order.nil? || (order.is_a?(Array) && order.all?(Integer))
+          changed!("orderType should be a string, got #{type.class}") unless type.nil? || type.is_a?(String)
+          changed!("a draft date should be an integer, got #{millis.class}") unless millis.nil? || millis.is_a?(Integer)
+
+          complete = order && !order.empty? && order.sort == team_ids.sort_by(&:to_i)
 
           {
-            draft_order: (order if complete && !order.empty?),
-            draft_order_type: (type if type.is_a?(String)),
-            draft_time: (Time.at(Rational(millis, 1000)).utc if millis.is_a?(Integer) && millis.positive?)
+            draft_order: (order if complete),
+            draft_order_type: type,
+            draft_time: (Time.at(Rational(millis, 1000)).utc if millis&.positive?)
           }
         end
 
