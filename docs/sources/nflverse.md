@@ -122,6 +122,11 @@ so prefer the direct download URL and `timestamp.json` over listing.
   `rosters` (`roster_2025.csv`): the column names and the blank cells are as described.
 - Downloads follow a redirect; the HTTP client must follow it.
 
+## Legacy player IDs
+
+Checked 2027-01-02: 6,069 of 26,515 rows in `players.csv` have a `gsis_id` of three letters and six digits.
+The gem skips them (ADR 0154).
+
 ## Terms of use
 
 The repository is licensed CC-BY-4.0: reuse is fine with attribution to nflverse. Credit nflverse

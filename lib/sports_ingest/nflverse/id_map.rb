@@ -39,7 +39,7 @@ module SportsIngest
         @processed = processed
       end
 
-      # Every player in the file that has a GSIS ID.
+      # Every player in the file that has a GSIS ID, legacy ones left out (ADR 0154).
       #
       # @return [Array<PlayerId>] in GSIS ID order
       # @raise [ParseError] if the file isn't CSV
@@ -99,7 +99,7 @@ module SportsIngest
 
         table.filter_map do |row|
           gsis_id = cell(row["gsis_id"])
-          next unless gsis_id
+          next unless gsis_id && !CsvReader.legacy_gsis_id?(gsis_id)
 
           ids = ID_COLUMNS.filter_map { |source, column| (id = cell(row[column])) && [source, id] }.to_h
           PlayerId.new(gsis_id: gsis_id, name: cell(row["display_name"]), position: cell(row["position"]), ids: ids)
