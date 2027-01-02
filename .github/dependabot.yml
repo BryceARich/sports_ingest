@@ -1,0 +1,18 @@
+# Proposes updates to the pinned actions and the gems (#162). Actions are pinned to commit SHAs with
+# the version in a comment; Dependabot updates both.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    # Wait a week, so a bad or compromised release has time to be noticed and pulled.
+    cooldown:
+      default-days: 7
+  - package-ecosystem: bundler
+    directory: /
+    schedule:
+      interval: weekly
+    # Wait a week, so a bad or compromised release has time to be noticed and pulled.
+    cooldown:
+      default-days: 7
