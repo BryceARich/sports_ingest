@@ -33,8 +33,18 @@ module SportsIngest
     #   @return [Integer] the score after the play; a shootout doesn't change it
     # @!attribute [r] away_score
     #   @return [Integer] the score after the play
+    # @!attribute [r] infraction
+    #   @return [String, nil] what a penalty was for, as the NHL keys it, such as +"holding"+; +nil+ on any
+    #     other play, a delayed penalty included
+    # @!attribute [r] severity
+    #   @return [String, nil] the NHL's penalty type, such as +"MIN"+, +"MAJ"+, +"BEN"+ or +"PS"+
+    # @!attribute [r] penalty_minutes
+    #   @return [Integer, nil] how long the penalty is; +0+ for a penalty shot
+    # @!attribute [r] penalized_player_id
+    #   @return [Integer, nil] who committed it, by NHL player ID; +nil+ for a bench penalty
     Play = Model.define(:id, :sequence, :period, :period_type, :time_in_period, :clock, :type,
-      :team_id, :team, :side, :scorer_id, :home_score, :away_score)
+      :team_id, :team, :side, :scorer_id, :home_score, :away_score,
+      :infraction, :severity, :penalty_minutes, :penalized_player_id, schema_version: 2)
 
     # Reopened so methods resolve inside the class.
     class Play
@@ -45,10 +55,13 @@ module SportsIngest
       # @raise [ArgumentError] if a field is the wrong type or out of range, or a goal that counts has
       #   no side or scorer
       def initialize(id:, sequence:, period:, period_type:, time_in_period:, clock:, type:, home_score:, away_score:,
-        team_id: nil, team: nil, side: nil, scorer_id: nil)
+        team_id: nil, team: nil, side: nil, scorer_id: nil,
+        infraction: nil, severity: nil, penalty_minutes: nil, penalized_player_id: nil)
         {id: id, sequence: sequence, home_score: home_score, away_score: away_score}.each { |name, value| check_integer(name, value, min: 0) }
         check_integer(:period, period, min: 1)
         {team_id: team_id, scorer_id: scorer_id}.each { |name, value| check_integer(name, value, min: 0) unless value.nil? }
+        {penalty_minutes: penalty_minutes, penalized_player_id: penalized_player_id}.each { |name, value| check_integer(name, value, min: 0) unless value.nil? }
+        {infraction: infraction, severity: severity}.each { |name, value| check_text(name, value) unless value.nil? }
         {time_in_period: time_in_period, clock: clock}.each { |name, value| check_clock(name, value) }
         raise ArgumentError, "period_type must be one of #{PERIOD_TYPES.join(", ")}, got #{period_type.inspect}" unless PERIOD_TYPES.include?(period_type)
         raise ArgumentError, "type must be a String, got #{type.inspect}" unless type.is_a?(String) && !type.empty?
@@ -58,7 +71,8 @@ module SportsIngest
         super(
           id: id, sequence: sequence, period: period, period_type: period_type, time_in_period: time_in_period,
           clock: clock, type: type, team_id: team_id, team: team, side: side&.to_sym, scorer_id: scorer_id,
-          home_score: home_score, away_score: away_score
+          home_score: home_score, away_score: away_score, infraction: infraction, severity: severity,
+          penalty_minutes: penalty_minutes, penalized_player_id: penalized_player_id
         )
       end
 
@@ -73,6 +87,12 @@ module SportsIngest
         return if value.is_a?(Integer) && value >= min
 
         raise ArgumentError, "#{name} must be an Integer of at least #{min}, got #{value.inspect}"
+      end
+
+      def check_text(name, value)
+        return if value.is_a?(String) && !value.empty?
+
+        raise ArgumentError, "#{name} must be a String, got #{value.inspect}"
       end
 
       def check_clock(name, value)

@@ -34,6 +34,35 @@ RSpec.describe SportsIngest::NHL::Plays do
       expect(all.last).to have_attributes(home_score: 3, away_score: 2)
     end
 
+    it "says what each penalty was for, and nothing of the kind on any other play" do
+      penalties = all.select { |play| play.type == "penalty" }
+
+      expect(penalties.map(&:infraction)).to eq(%w[holding hooking delaying-game-puck-over-glass tripping cross-checking])
+      expect(penalties.first).to have_attributes(severity: "MIN", penalty_minutes: 2, penalized_player_id: 8478542)
+      expect((all - penalties).flat_map { |play| [play.infraction, play.severity, play.penalty_minutes, play.penalized_player_id] }.uniq).to eq([nil])
+    end
+
+    it "passes a new infraction through, and reads a bench penalty with no player" do
+      changed_penalties = changed(payload) do |list|
+        first, second = list.select { |play| play["typeDescKey"] == "penalty" }
+        first["details"]["descKey"] = "not-seen-before"
+        second["details"].delete("committedByPlayerId")
+        second["details"]["typeCode"] = "BEN"
+      end.select { |play| play.type == "penalty" }
+
+      expect(changed_penalties.first.infraction).to eq("not-seen-before")
+      expect(changed_penalties[1]).to have_attributes(severity: "BEN", penalized_player_id: nil)
+    end
+
+    it "reads an empty infraction or severity as none, keeping the rest of the game" do
+      blanked = changed(payload) do |list|
+        list.find { |play| play["typeDescKey"] == "penalty" }["details"].merge!("descKey" => "", "typeCode" => "")
+      end
+
+      expect(blanked.size).to eq(all.size)
+      expect(blanked.find { |play| play.type == "penalty" }).to have_attributes(infraction: nil, severity: nil, penalty_minutes: 2)
+    end
+
     it "reads a saved game back into the same plays" do
       expect(described_class.parse(JSON.parse(JSON.generate(payload)))).to eq(all)
     end

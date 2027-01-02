@@ -85,6 +85,19 @@ module SportsIngest
           {home_score: details.fetch("homeScore"), away_score: details.fetch("awayScore")}
         end
 
+        # The details of a penalty that was called; a delayed one has none yet.
+        def penalty(play, details)
+          return {} unless play.fetch("typeDescKey") == "penalty"
+
+          {infraction: present(details["descKey"]), severity: present(details["typeCode"]),
+           penalty_minutes: details["duration"], penalized_player_id: details["committedByPlayerId"]}
+        end
+
+        # An empty detail is no detail, not a changed source that would lose the whole game.
+        def present(value)
+          value unless value == ""
+        end
+
         def play_from(play, details, teams, score)
           descriptor = play.fetch("periodDescriptor")
           team_id = details["eventOwnerTeamId"]
@@ -93,7 +106,7 @@ module SportsIngest
             id: play.fetch("eventId"), sequence: play.fetch("sortOrder"), period: descriptor.fetch("number"),
             period_type: descriptor.fetch("periodType"), time_in_period: play.fetch("timeInPeriod"),
             clock: play.fetch("timeRemaining"), type: play.fetch("typeDescKey"), team_id: team_id,
-            scorer_id: details["scoringPlayerId"], **owner, **score
+            scorer_id: details["scoringPlayerId"], **owner, **score, **penalty(play, details)
           )
         end
       end
